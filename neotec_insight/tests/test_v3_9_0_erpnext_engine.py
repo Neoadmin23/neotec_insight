@@ -104,3 +104,16 @@ class ErpRounding(ErpEngine):
              "parent_account": None, "lft": 5, "rgt": 6, "account_type": ""}]
         r = self.ee.trial_balance(company="DSC", fiscal_year_start="2026-01-01", as_of_date="2026-12-31")
         self.assertEqual(r["totals"]["closing_debit"], r["totals"]["closing_credit"])
+
+
+class ErpGroups(ErpEngine):
+    """v3.9.4 — group rows survive when the chart list holds posting accounts only."""
+
+    def test_groups_from_account_table(self):
+        import neotec_insight.neotec_insight.utils.balance_execution as be
+        be._load_chart_of_accounts = lambda company: [dict(a) for a in COA if not a["is_group"]]
+        self.site.table("Account")["6/0 - Expenses"] = {**COA[0], "company": "DSC", "is_group": 1}
+        r = self.ee.trial_balance(company="DSC", fiscal_year_start="2026-01-01", as_of_date="2026-12-31")
+        g = next(a for a in r["accounts"] if a["name"] == "6/0 - Expenses")
+        self.assertEqual((g["is_group"], g["depth"], g["closing_debit"]), (1, 0, 4.25))
+        self.assertEqual((r["totals"]["closing_debit"], r["totals"]["closing_credit"]), (4.25, 0.0))   # net, from the group

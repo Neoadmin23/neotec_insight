@@ -1,3 +1,24 @@
+## v3.9.5 — 2026-11-12 — Trial Balance: Insight is the default engine
+
+- **Default:** *Calculation* defaults to **Insight**, on screen and on the server when no engine is given. Since v3.9.3 Insight matches ERPNext exactly, and it is faster and handles several cost centres and projects.
+- **ERP:** stays available as a cross-check.
+- **Saved choice:** uses a fresh browser setting, so every user starts on Insight; a later switch to ERP is remembered.
+
+## v3.9.4 — 2026-11-12 — ERP engine: group rows restored (tree, visuals, net totals)
+
+### Fixed
+With *Calculation = ERP (default)*, group accounts (Assets, Liabilities, …) were missing: 163 rows against Insight's 229. The adapter looked ERP's rows up in Insight's chart list, which holds posting accounts only. Without group rows:
+- **No tree:** there were no bold group rows, expand/collapse or group subtotals.
+- **Gross totals:** the opening and closing totals fell back to ERP's gross Total row (50,480,533.73 instead of 46,941,856.33).
+
+Group accounts are now loaded too, so the ERP view has Insight's full tree and visuals, and its totals are net.
+
+### Confirmed
+With full precision (v3.9.3), the Insight engine now matches ERPNext exactly on the reported data: 46,941,856.33 / 78,113,874.19 / 58,365,706.37, Net 0.000.
+
+### Tests
+1 new; 776 total.
+
 ## v3.9.3 — 2026-11-12 — Trial Balance: full precision (the 0.01); "ERP (default)"
 
 ### Fixed: the remaining 0.01

@@ -64,6 +64,12 @@ def trial_balance(*, company, fiscal_year_start, as_of_date, from_date=None, cos
     out = execute(filters)
     data = out[1] if isinstance(out, (list, tuple)) else []
     coa = {a["name"]: a for a in _load_chart_of_accounts(company)}
+    # v3.9.4 — Insight's chart list holds posting accounts only; add the group
+    # accounts so ERP's group rows (and the tree, bold groups, net totals) survive
+    for g in frappe.get_all("Account", filters={"company": company, "is_group": 1},
+                            fields=["name", "account_name", "account_number", "root_type", "account_type",
+                                    "parent_account", "lft", "rgt"], limit_page_length=0, order_by="lft asc"):
+        coa.setdefault(g["name"], {**g, "is_group": 1})
     accounts, totals = [], {}
     for r in data or []:
         if not r:

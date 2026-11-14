@@ -57,7 +57,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
   const [erpPcvCurrent, setErpPcvCurrent] = useState(true);
   const [erpUnclosedPl, setErpUnclosedPl] = useState(false);
   const [erpDefaultFb, setErpDefaultFb] = useState(true);
-  const [engine, setEngine] = useState<string>(() => localStorage.getItem('insight.tbEngine') || 'erpnext');   // v3.9.1
+  const [engine, setEngine] = useState<string>(() => localStorage.getItem('insight.tbEngine.v395') || 'insight');   // v3.9.5 — Insight by default   // v3.9.1
   // v1.9.61 — dimFilters values widened to string | string[] for multi-
   // select consistency with native dims. Backend (_sanitise_dimension_filters)
   // already accepts both shapes since v1.9.58.
@@ -658,11 +658,11 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
           <label className="chk" title={t('Opening and closing as one net figure per row; the Total adds the netted top-level groups (as ERPNext)')}>
             <input type="checkbox" checked={netValues} onChange={(e) => setNetValues(e.target.checked)} /> {t('Net values (as ERPNext)')}
           </label>
-          <label className="chk" title={t("ERP (default): the ERP's own Trial Balance — identical figures. Insight: Insight's engine (several cost centres, root-type subsets).")}>
+          <label className="chk" title={t("Insight (default): Insight's engine — fast, several cost centres and projects. ERP: the ERP's own Trial Balance, as a cross-check.")}>
             {t('Calculation')}
-            <select value={engine} onChange={(e) => { setEngine(e.target.value); localStorage.setItem('insight.tbEngine', e.target.value); }}>
-              <option value="erpnext">{t('ERP (default)')}</option>
-              <option value="insight">{t('Insight')}</option>
+            <select value={engine} onChange={(e) => { setEngine(e.target.value); localStorage.setItem('insight.tbEngine.v395', e.target.value); }}>
+              <option value="insight">{t('Insight (default)')}</option>
+              <option value="erpnext">{t('ERP')}</option>
             </select>
           </label>
           <label className="chk"><input type="checkbox" checked={erpPcvOpening} onChange={(e) => setErpPcvOpening(e.target.checked)} /> {t('With Period Closing Entry for opening balances')}</label>

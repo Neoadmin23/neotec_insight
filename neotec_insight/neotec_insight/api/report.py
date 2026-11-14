@@ -735,7 +735,7 @@ def run_trial_balance(
     period_closing_entry_for_current_period: int = 1,
     show_unclosed_fy_pl_balances: int = 0,
     include_default_book_entries: int = 1,
-    engine: str = "erpnext",
+    engine: str = "insight",   # v3.9.5 — Insight by default; "erpnext" runs the ERP's own report
 ) -> dict:
     """Run a trial balance.
 
@@ -793,7 +793,7 @@ def run_trial_balance(
         pc=presentation_currency or "",
         erp=f"{cint(with_period_closing_entry_for_opening)}{cint(period_closing_entry_for_current_period)}"
             f"{cint(show_unclosed_fy_pl_balances)}{cint(include_default_book_entries)}",
-        engine=engine or "erpnext",
+        engine=engine or "insight",
         kind="trial_balance",
     )
     if cint(use_cache):
@@ -807,7 +807,7 @@ def run_trial_balance(
         # v3.9.1 — ERPNext's own Trial Balance (exact figures) when the selection fits;
         # Insight's engine (ERPNext rules since v3.8.6) for what ERPNext's report cannot do.
         from neotec_insight.neotec_insight.utils import erpnext_engine as _erp
-        ok, why = _erp.fits(cost_center, project, rt_list) if (engine or "erpnext") == "erpnext" else (False, "")
+        ok, why = _erp.fits(cost_center, project, rt_list) if (engine or "insight") == "erpnext" else (False, "")
         result = None
         if ok:
             try:
