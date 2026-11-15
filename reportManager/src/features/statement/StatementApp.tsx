@@ -59,6 +59,10 @@ export default function StatementApp() {
   const [cols, setCols] = useState<string[]>(() => JSON.parse(localStorage.getItem(LS('gl')) || 'null') || DEFAULTS.gl);
   const [picker, setPicker] = useState(false);
   const [oneLine, setOneLine] = useState(() => localStorage.getItem('ni-statement-oneline') !== '0');
+  // v3.9.6 — ERPNext's General Ledger options (same server function as the General Ledger)
+  const [glo, setGlo] = useState(() => ({ noOpening: false, openingEntries: true, defaultFb: true, cancelled: false,
+    ignoreErr: false, ignoreNotes: false, financeBook: '', voucherNo: '', againstVoucherNo: '' }));
+  const setG = (k: string, v: any) => setGlo((g) => ({ ...g, [k]: v }));
   // v3.4.1 — account choice (blank = all receivable / payable accounts)
   const [accts, setAccts] = useState<{ name: string; label: string; type: string }[]>([]);
   const [acctSel, setAcctSel] = useState<string[]>([]);
@@ -122,7 +126,13 @@ export default function StatementApp() {
       if (source === 'gl') {
         const r = await api.generalLedger({
           company, accounts: acctSel, from_date: fromDate, to_date: toDate, with_description: 1,
-          show_opening_entries: 1,   // v3.8.6 — a statement keeps listing opening invoices as lines
+          // v3.9.6 — ERPNext's General Ledger options; opening entries listed by default (v3.8.6)
+          show_opening_entries: glo.openingEntries && !glo.noOpening ? 1 : 0,
+          disable_opening_balance_calculation: glo.noOpening ? 1 : 0,
+          include_default_book_entries: glo.defaultFb ? 1 : 0, finance_book: glo.financeBook.trim() || null,
+          show_cancelled_entries: glo.cancelled ? 1 : 0, ignore_err: glo.ignoreErr ? 1 : 0,
+          ignore_cr_dr_notes: glo.ignoreNotes ? 1 : 0,
+          voucher_no: glo.voucherNo.trim() || null, against_voucher_no: glo.againstVoucherNo.trim() || null,
           customer: partyType === 'Customer' ? [party] : null, supplier: partyType === 'Supplier' ? [party] : null,
         } as any);
         setData({ kind: 'gl', ...r });
@@ -266,6 +276,23 @@ export default function StatementApp() {
                 onChange={(e) => { setOneLine(e.target.checked); localStorage.setItem('ni-statement-oneline', e.target.checked ? '1' : '0'); }} />
               {' '}{t('One line per voucher')}
             </label>
+          )}
+          {source === 'gl' && (
+            <div className="st-erp" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', width: '100%' }}>
+              {([['noOpening', 'Disable Opening Balance Calculation'], ['openingEntries', 'Show Opening Entries'],
+                ['defaultFb', 'Include Default FB Entries'], ['cancelled', 'Show Cancelled Entries'],
+                ['ignoreErr', 'Ignore Exchange Rate Revaluation and Gain / Loss Journals'],
+                ['ignoreNotes', 'Ignore System Generated Credit / Debit Notes']] as const).map(([k, l]) => (
+                <label key={k} className="chk"><input type="checkbox" checked={(glo as any)[k]}
+                  onChange={(e) => setG(k, e.target.checked)} /> {t(l)}</label>
+              ))}
+              <label><span className="flbl">{t('Finance Book')}</span>
+                <input value={glo.financeBook} onChange={(e) => setG('financeBook', e.target.value)} /></label>
+              <label><span className="flbl">{t('Voucher No')}</span>
+                <input value={glo.voucherNo} onChange={(e) => setG('voucherNo', e.target.value)} /></label>
+              <label><span className="flbl">{t('Against Voucher No')}</span>
+                <input value={glo.againstVoucherNo} onChange={(e) => setG('againstVoucherNo', e.target.value)} /></label>
+            </div>
           )}
           <button type="button" className="bk-btn bk-primary" disabled={busy} onClick={run}>{busy ? t('Loading…') : t('Generate')}</button>
         </div>

@@ -23,7 +23,7 @@ class ScreenLedger(unittest.TestCase):
 
         def sql(q, p=None, as_dict=False):
             if "Payment Ledger Entry" in q:
-                return [dict(r) for r in (SUPPLIER if p[1] == "Supplier" else CUSTOMER)]
+                return [dict(r) for r in (SUPPLIER if (p["party_type"] if isinstance(p, dict) else p[1]) == "Supplier" else CUSTOMER)]
             return []
         frappe.db.sql = sql
         from neotec_insight.neotec_insight.api import ageing, packs

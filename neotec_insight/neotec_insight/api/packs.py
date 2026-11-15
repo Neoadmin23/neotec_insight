@@ -156,6 +156,12 @@ SHEET_TYPES += [
         {"key": "amounts", "label": "Invoiced / Paid columns cover", "kind": "select", "default": "open",
          "choices": [["open", "Open invoices only"], ["all", "All invoices"]]},
         {"key": "min_balance", "label": "Ignore leftover balances below (exchange / rounding)", "kind": "number", "default": 1},
+        {"key": "party_account", "label": "Party account (blank = all)", "kind": "text", "default": ""},
+        {"key": "cost_center", "label": "Cost Center (blank = all)", "kind": "text", "default": ""},
+        {"key": "finance_book", "label": "Finance Book (blank = all)", "kind": "text", "default": ""},
+        {"key": "party_group", "label": "Customer / Supplier Group (blank = all)", "kind": "text", "default": ""},
+        {"key": "in_party_currency", "label": "In party currency", "kind": "check", "default": 0},
+        {"key": "ignore_err", "label": "Ignore exchange rate revaluation and gain / loss journals", "kind": "check", "default": 0},
         {"key": "details", "label": "Add a detail sheet (documents behind each party, clickable)", "kind": "check", "default": 1}]},
     {"type": "ap_ageing", "label": "Accounts Payable Ageing", "options": _AGEING_OPTS + [
         {"key": "split_not_due", "label": "Show “Not Yet Due” separately", "kind": "check", "default": 1},
@@ -163,6 +169,12 @@ SHEET_TYPES += [
         {"key": "amounts", "label": "Invoiced / Paid columns cover", "kind": "select", "default": "open",
          "choices": [["open", "Open invoices only"], ["all", "All invoices"]]},
         {"key": "min_balance", "label": "Ignore leftover balances below (exchange / rounding)", "kind": "number", "default": 1},
+        {"key": "party_account", "label": "Party account (blank = all)", "kind": "text", "default": ""},
+        {"key": "cost_center", "label": "Cost Center (blank = all)", "kind": "text", "default": ""},
+        {"key": "finance_book", "label": "Finance Book (blank = all)", "kind": "text", "default": ""},
+        {"key": "party_group", "label": "Customer / Supplier Group (blank = all)", "kind": "text", "default": ""},
+        {"key": "in_party_currency", "label": "In party currency", "kind": "check", "default": 0},
+        {"key": "ignore_err", "label": "Ignore exchange rate revaluation and gain / loss journals", "kind": "check", "default": 0},
         {"key": "details", "label": "Add a detail sheet (documents behind each party, clickable)", "kind": "check", "default": 1}]},
 ]
 _TYPES = {t["type"]: t for t in SHEET_TYPES}
@@ -333,6 +345,50 @@ def _has_ple() -> bool:
         return False
 
 
+def _as_list(v):
+    import json as _json
+    if v in (None, "", []):
+        return []
+    if isinstance(v, str):
+        try:
+            v = _json.loads(v) if v.strip().startswith("[") else [v]
+        except Exception:
+            v = [v]
+    return [str(x) for x in v if x]
+
+
+def ple_filters(party_type, opts) -> tuple[str, dict]:
+    """SQL conditions (and params) for ERPNext's AR/AP report filters (v3.9.6):
+    party account, cost centre, finance book (+ default book), customer/supplier
+    group, and leaving out exchange revaluation / gain-loss journals."""
+    conds, params = [], {}
+    accs = _as_list(opts.get("party_account"))
+    if accs:
+        conds.append("ple.account in %(f_accounts)s")
+        params["f_accounts"] = tuple(accs)
+    ccs = _as_list(opts.get("cost_center"))
+    if ccs:
+        conds.append("ple.cost_center in %(f_ccs)s")
+        params["f_ccs"] = tuple(ccs)
+    fb = opts.get("finance_book")
+    if fb:
+        if int(opts.get("include_default_book_entries", 1) or 0):
+            conds.append("(ple.finance_book = %(f_fb)s or ifnull(ple.finance_book, '') = ''"
+                         " or ple.finance_book = (select c.default_finance_book from `tabCompany` c where c.name = ple.company))")
+        else:
+            conds.append("ple.finance_book = %(f_fb)s")
+        params["f_fb"] = fb
+    groups = _as_list(opts.get("party_group"))
+    if groups:
+        tbl, col = ("Customer", "customer_group") if party_type == "Customer" else ("Supplier", "supplier_group")
+        conds.append(f"ple.party in (select p.name from `tab{tbl}` p where p.{col} in %(f_groups)s)")
+        params["f_groups"] = tuple(groups)
+    if int(opts.get("ignore_err") or 0):
+        conds.append("not exists (select 1 from `tabJournal Entry` je where je.name = ple.voucher_no"
+                     " and je.voucher_type in ('Exchange Rate Revaluation', 'Exchange Gain Or Loss'))")
+    return "".join(" and " + c for c in conds), params
+
+
 def ledger_rows(company, as_of, party_type, opts):
     """v3.7.2 — AR / AP rows from ERPNext's Payment Ledger, document by document,
     as ERPNext's own Accounts Receivable / Payable report: each payment, return
@@ -344,14 +400,18 @@ def ledger_rows(company, as_of, party_type, opts):
     mode = opts.get("mode") or "days"
     based_on = opts.get("based_on") or "due"
     inv_dt = "Sales Invoice" if party_type == "Customer" else "Purchase Invoice"
+    # v3.9.6 — ERPNext's Accounts Receivable / Payable filters
+    extra, params = ple_filters(party_type, opts)
+    amount_col = "ple.amount_in_account_currency" if int(opts.get("in_party_currency") or 0) else "ple.amount"
     ple = frappe.db.sql(
-        """select ple.party, ple.voucher_type, ple.voucher_no, ple.against_voucher_type, ple.against_voucher_no,
-                  ple.posting_date, ple.due_date, ple.amount
+        f"""select ple.party, ple.voucher_type, ple.voucher_no, ple.against_voucher_type, ple.against_voucher_no,
+                  ple.posting_date, ple.due_date, {amount_col} as amount
            from `tabPayment Ledger Entry` ple
            join `tabAccount` a on a.name = ple.account
-           where ple.company = %s and ple.party_type = %s and ple.delinked = 0 and ple.posting_date <= %s
-             and a.account_type = %s""",
-        (company, party_type, as_of, "Receivable" if party_type == "Customer" else "Payable"), as_dict=True)
+           where ple.company = %(company)s and ple.party_type = %(party_type)s and ple.delinked = 0
+             and ple.posting_date <= %(as_of)s and a.account_type = %(acct_type)s {extra}""",
+        {"company": company, "party_type": party_type, "as_of": as_of,
+         "acct_type": "Receivable" if party_type == "Customer" else "Payable", **params}, as_dict=True)
     # sign guard: invoices must increase what is owed; normalise if a site stores them the other way
     own_inv = sum(flt(r["amount"]) for r in ple if r["voucher_type"] == inv_dt and r["voucher_no"] == r.get("against_voucher_no"))
     if own_inv < 0:

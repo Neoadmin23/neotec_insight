@@ -57,7 +57,9 @@ def _slab_index(age, bounds):
 @frappe.whitelist()
 def ar_ap_ageing(company=None, as_of=None, party_type="Customer", based_on="due",
                  mode="days", slabs="30,60,90,120", top_n=0, exclude_parties=None,
-                 allocation="actual", include_parties=None, split_not_due=0):
+                 allocation="actual", include_parties=None, split_not_due=0,
+                 party_account=None, cost_center=None, finance_book=None, include_default_book_entries=1,
+                 party_group=None, in_party_currency=0, ignore_err=0):   # v3.9.6 — ERPNext's AR/AP filters
     company = company or _default_company()
     if not frappe.has_permission("GL Entry", "read"):
         frappe.throw(_("Not permitted."))
@@ -157,7 +159,10 @@ def ar_ap_ageing(company=None, as_of=None, party_type="Customer", based_on="due"
     if ledger:
         _data, lrows = _packs.ledger_rows(company, str(as_of), party_type, {
             "slabs": slabs, "mode": mode, "based_on": based_on, "amounts": "open",
-            "split_not_due": int(split_not_due or 0)})
+            "split_not_due": int(split_not_due or 0),
+            "party_account": party_account, "cost_center": cost_center, "finance_book": finance_book,
+            "include_default_book_entries": include_default_book_entries, "party_group": party_group,
+            "in_party_currency": in_party_currency, "ignore_err": ignore_err})
         for r in lrows:
             if r["party"] in excl or (incl and r["party"] not in incl):
                 continue

@@ -1,3 +1,24 @@
+## v3.9.6 — 2026-11-15 — ERPNext's options on the Statement of Account and the Ageing
+
+### Statement of Account (Statement from = General Ledger)
+ERPNext's General Ledger options, sent to the same server function as the General Ledger:
+- **Options:** Disable Opening Balance Calculation, Show Opening Entries (on by default, as before), Include Default FB Entries, Show Cancelled Entries, Ignore Exchange Rate Revaluation and Gain / Loss Journals, Ignore System Generated Credit / Debit Notes.
+- **Filters:** Finance Book, Voucher No, Against Voucher No.
+
+### Ageing (AR / AP)
+ERPNext's Accounts Receivable / Payable filters, applied to the Payment Ledger calculation shared by the Ageing screen and the ageing pack:
+- **Party account:** receivable or payable account.
+- **Cost Center:** one or several.
+- **Finance Book:** with *Include Default FB Entries*.
+- **Group:** Customer / Supplier Group.
+- **In Party Currency:** amounts in the account's currency.
+- **Ignore Exchange Rate Revaluation and Gain / Loss Journals.**
+
+The pack designer offers the same filters on each AR / AP sheet. They apply with *Allocation: Actual*; the FIFO estimate does not use them.
+
+### Tests
+4 new; 780 total. Earlier ageing test stand-ins now accept named query parameters.
+
 ## v3.9.5 — 2026-11-12 — Trial Balance: Insight is the default engine
 
 - **Default:** *Calculation* defaults to **Insight**, on screen and on the server when no engine is given. Since v3.9.3 Insight matches ERPNext exactly, and it is faster and handles several cost centres and projects.

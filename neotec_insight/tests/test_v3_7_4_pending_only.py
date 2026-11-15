@@ -35,7 +35,7 @@ class PendingOnly(unittest.TestCase):
         frappe.local.response = types.SimpleNamespace()
         frappe.utils.get_url = lambda *a: "https://x"
         frappe.db.sql = lambda q, p=None, as_dict=False: (
-            [dict(r) for r in SUPPLIER + EXTRA] if "Payment Ledger Entry" in q and p[1] == "Supplier" else [])
+            [dict(r) for r in SUPPLIER + EXTRA] if "Payment Ledger Entry" in q and (p["party_type"] if isinstance(p, dict) else p[1]) == "Supplier" else [])
         from neotec_insight.neotec_insight.api import packs
         self.packs = packs
         packs._has_ple = lambda: True

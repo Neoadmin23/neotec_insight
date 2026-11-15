@@ -43,6 +43,15 @@ export default function AgeingTab() {
   // null = all parties (summary default); array = explicit selection
   const [treeSel, setTreeSel] = useState<string[] | null>(null);
   const [data, setData] = useState<any>(null);
+  // v3.9.6 — ERPNext's Accounts Receivable / Payable filters
+  const [erp, setErp] = useState(() => ({ party_account: '', cost_center: '', finance_book: '', party_group: '',
+    include_default_book_entries: true, in_party_currency: false, ignore_err: false }));
+  const setE = (k: string, v: any) => setErp((x) => ({ ...x, [k]: v }));
+  const erpArgs = () => ({
+    party_account: erp.party_account.trim() || null, cost_center: erp.cost_center.trim() || null,
+    finance_book: erp.finance_book.trim() || null, party_group: erp.party_group.trim() || null,
+    include_default_book_entries: erp.include_default_book_entries ? 1 : 0,
+    in_party_currency: erp.in_party_currency ? 1 : 0, ignore_err: erp.ignore_err ? 1 : 0 });
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -80,7 +89,7 @@ export default function AgeingTab() {
     // The slabs the user typed persist until they change them again.
     put(m === 'days' ? LS.slabsDays : LS.slabsMonths, sl);
     put(LS.topN, tn); put(LS.basedOn, b); put(LS.alloc, al);
-    api.arApAgeing(c || null, asOf, s, b, m, sl, parseInt(tn) || 0, ex, al, inc || [])
+    api.arApAgeing(c || null, asOf, s, b, m, sl, parseInt(tn) || 0, ex, al, inc || [], erpArgs())
       .then((d) => { setData(d); if (d?.company && !company) setCompany(d.company); })
       .catch((e: any) => setErr(String(e?.message || e)))
       .finally(() => setLoading(false));
@@ -172,6 +181,20 @@ export default function AgeingTab() {
             <option value="posting">{t('Posting date')}</option>
           </select>
         </label>
+        <label><span className="flbl">{side === 'Customer' ? t('Receivable account') : t('Payable account')}</span>
+          <input value={erp.party_account} placeholder={t('All')} onChange={(e) => setE('party_account', e.target.value)} /></label>
+        <label><span className="flbl">{t('Cost Center')}</span>
+          <input value={erp.cost_center} placeholder={t('All')} onChange={(e) => setE('cost_center', e.target.value)} /></label>
+        <label><span className="flbl">{t('Finance Book')}</span>
+          <input value={erp.finance_book} placeholder={t('All')} onChange={(e) => setE('finance_book', e.target.value)} /></label>
+        <label><span className="flbl">{side === 'Customer' ? t('Customer Group') : t('Supplier Group')}</span>
+          <input value={erp.party_group} placeholder={t('All')} onChange={(e) => setE('party_group', e.target.value)} /></label>
+        <label className="chk"><input type="checkbox" checked={erp.include_default_book_entries}
+          onChange={(e) => setE('include_default_book_entries', e.target.checked)} /> {t('Include Default FB Entries')}</label>
+        <label className="chk"><input type="checkbox" checked={erp.in_party_currency}
+          onChange={(e) => setE('in_party_currency', e.target.checked)} /> {t('In Party Currency')}</label>
+        <label className="chk"><input type="checkbox" checked={erp.ignore_err}
+          onChange={(e) => setE('ignore_err', e.target.checked)} /> {t('Ignore Exchange Rate Revaluation and Gain / Loss Journals')}</label>
         <label><span className="flbl">{t('Top')}</span>
           <select value={topN} onChange={(e) => setTopN(e.target.value)}>
             <option value="5">{t('Top 5')}</option>

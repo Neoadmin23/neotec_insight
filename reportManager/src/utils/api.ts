@@ -401,8 +401,8 @@ export const api = {
   vatSuggestAccounts: (company?: string | null) =>
     call<any>('vat.suggest_vat_accounts', { company: company ?? null }),
 
-  arApAgeing: (company: string | null, asOf: string, partyType: string, basedOn: string, mode: string, slabs: string, topN: number, excludeParties?: string[], allocation?: string, includeParties?: string[]) =>
-    call<any>('ageing.ar_ap_ageing', { company: company ?? null, as_of: asOf, party_type: partyType, based_on: basedOn, mode, slabs, top_n: topN, exclude_parties: JSON.stringify(excludeParties || []), allocation: allocation || 'actual', include_parties: JSON.stringify(includeParties || []) }),
+  arApAgeing: (company: string | null, asOf: string, partyType: string, basedOn: string, mode: string, slabs: string, topN: number, excludeParties?: string[], allocation?: string, includeParties?: string[], erp?: Record<string, any>) =>
+    call<any>('ageing.ar_ap_ageing', { company: company ?? null, as_of: asOf, party_type: partyType, based_on: basedOn, mode, slabs, top_n: topN, exclude_parties: JSON.stringify(excludeParties || []), allocation: allocation || 'actual', include_parties: JSON.stringify(includeParties || []), ...(erp || {}) }),
   partyTree: (partyType: string) => call<any[]>('ageing.party_tree', { party_type: partyType }),
   ageingListParties: (company: string | null, partyType: string, query: string) =>
     call<any[]>('ageing.list_parties', { company: company ?? null, party_type: partyType, query }),
