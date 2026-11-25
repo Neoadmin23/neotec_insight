@@ -18,6 +18,7 @@
   "confidence",
   "match_source",
   "match_status",
+  "draft_journal",
   "note"
  ],
  "fields": [
@@ -114,6 +115,15 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "draft_journal",
+   "fieldtype": "Link",
+   "options": "Journal Entry",
+   "label": "Draft Journal",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The bank-charge journal drafted for this line (kept across re-reads and re-matching)."
+  },
+  {
    "fieldname": "note",
    "fieldtype": "Data",
    "label": "Note"
@@ -121,7 +131,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-01 00:00:00",
+ "modified": "2026-11-25 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Bank Statement Line",

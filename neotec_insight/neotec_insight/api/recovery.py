@@ -23,6 +23,8 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 RD = "Insight Report Definition"
 MODULE = "Neotec Insight"
 VOLATILE = {"creation", "modified", "modified_by", "owner", "docstatus", "idx", "doctype",
@@ -152,7 +154,7 @@ def _collect_versions(report: str) -> list[dict]:
     return rank_versions(list(seen.values()))
 
 
-@frappe.whitelist()
+@insight_api()
 def report_versions(report):
     """Earlier versions of a report, best candidate first."""
     _sm()
@@ -167,7 +169,7 @@ def report_versions(report):
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def restore_report_version(report, version_id):
     """Put an earlier version back over the current report. Snapshot first."""
     _sm()
@@ -203,7 +205,7 @@ def _title(data: dict) -> str:
     return data.get("name") or ""
 
 
-@frappe.whitelist()
+@insight_api()
 def deleted_summary():
     """Deleted, not yet restored, Insight records per doctype."""
     _sm()
@@ -227,7 +229,7 @@ def deleted_summary():
              "first": str(r["first"])[:16], "last": str(r["last"])[:16]} for r in rows]
 
 
-@frappe.whitelist()
+@insight_api()
 def deleted_list(doctype, limit=500):
     _sm()
     if doctype not in _insight_doctypes():
@@ -247,7 +249,7 @@ def deleted_list(doctype, limit=500):
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def restore_deleted(names, on_conflict="skip"):
     """Restore deleted Insight records. A record whose name is in use again is
     skipped, or with on_conflict=replace written over the current one."""
@@ -318,7 +320,7 @@ def _snapshot_mappings(name: str, report: str) -> list[dict]:
     return [m for m in (b.get("data") or {}).get(AFM) or [] if m.get("report") == report]
 
 
-@frappe.whitelist()
+@insight_api()
 def mapping_sources(report):
     """Where this report's account mappings can be brought back from."""
     _sm()
@@ -350,7 +352,7 @@ def mapping_sources(report):
     return {"report": report, "current": current, "sources": sources}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def restore_mappings(report, kind, ref=None):
     """Bring a report's account mappings back. Adds what is missing; an account
     already mapped on this report is left as it is. Never deletes."""

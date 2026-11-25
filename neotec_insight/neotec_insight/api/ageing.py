@@ -17,6 +17,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 from .health import _default_company
 
 
@@ -54,7 +56,7 @@ def _slab_index(age, bounds):
     return len(bounds)
 
 
-@frappe.whitelist()
+@insight_api()
 def ar_ap_ageing(company=None, as_of=None, party_type="Customer", based_on="due",
                  mode="days", slabs="30,60,90,120", top_n=0, exclude_parties=None,
                  allocation="actual", include_parties=None, split_not_due=0,
@@ -230,7 +232,7 @@ def ar_ap_ageing(company=None, as_of=None, party_type="Customer", based_on="due"
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def list_parties(company=None, party_type="Customer", query=""):
     """Party search for exclusions and the Bill-wise selection."""
     party_type = "Supplier" if party_type == "Supplier" else "Customer"
@@ -245,7 +247,7 @@ def list_parties(company=None, party_type="Customer", query=""):
                                        order_by=label, limit_page_length=30), {"label": label})
 
 
-@frappe.whitelist()
+@insight_api()
 def billwise(company=None, party_type="Customer", parties=None, as_of=None,
              based_on="due", mode="days", slabs="30,60,90,120", max_parties=20):
     """Bill-wise analysis (v2.32.0) — per-party document statement in the
@@ -403,7 +405,7 @@ def billwise(company=None, party_type="Customer", parties=None, as_of=None,
             "blocks": blocks}
 
 
-@frappe.whitelist()
+@insight_api()
 def party_tree(party_type="Customer"):
     """Customers/Suppliers grouped for the multi-select tree picker."""
     party_type = "Supplier" if party_type == "Supplier" else "Customer"
@@ -433,7 +435,7 @@ LINKED_REPORTS = [
 ]
 
 
-@frappe.whitelist()
+@insight_api()
 def linked_reports(side=None):
     from neotec_insight.neotec_insight.utils.access import require_finance_read
     from neotec_insight.neotec_insight.utils.compat import desk_url

@@ -17,6 +17,7 @@ from datetime import timedelta
 import frappe
 from frappe import _
 from frappe.utils import flt, getdate, nowdate
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 _SINV_RE = re.compile(r"\bS?INV[\s/_-]*\d{4}[\s/_-]*\d{3,6}\b", re.I)
 _IBAN_RE = re.compile(r"\bSA\d{22}\b")
@@ -225,7 +226,7 @@ def _require_write(doctype: str) -> None:
 
 
 
-@frappe.whitelist()
+@insight_api()
 def find_matches(bank_account: str, from_date: str | None = None, to_date: str | None = None,
                  window_before: int = 3, window_after: int = 7, limit: int = 100) -> dict:
     _require_write("Insight Bank Slip")
@@ -282,7 +283,7 @@ def _set_clearance(voucher_type: str, voucher_name: str, date) -> None:
                          message=frappe.get_traceback())
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def confirm_match(bank_transaction: str, voucher_type: str, voucher_name: str,
                   allocated_amount: float | None = None) -> dict:
     """Reconcile one Bank Transaction with a chosen voucher. Submits the Bank
@@ -310,7 +311,7 @@ def confirm_match(bank_transaction: str, voucher_type: str, voucher_name: str,
             "unallocated_amount": flt(bt.unallocated_amount)}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def unmatch(bank_transaction: str) -> dict:
     """Remove all allocations from a Bank Transaction (undo a confirm)."""
     _require_write("Bank Transaction")
@@ -322,7 +323,7 @@ def unmatch(bank_transaction: str) -> dict:
 
 # ---- bank-charge split + settings ------------------------------------------
 
-@frappe.whitelist()
+@insight_api()
 def get_reconcile_settings() -> dict:
     _require_read()
     s = frappe.get_single("Insight AI Settings")
@@ -332,7 +333,7 @@ def get_reconcile_settings() -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_reconcile_settings(bank_charges_account: str | None = None,
                            input_vat_account: str | None = None) -> dict:
     _require_read()
@@ -345,7 +346,7 @@ def set_reconcile_settings(bank_charges_account: str | None = None,
     return {"ok": True}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def book_bank_charge(bank_transaction: str, bank_charges_account: str,
                      input_vat_account: str | None = None,
                      fee: float | None = None, vat: float | None = None) -> dict:
@@ -392,7 +393,7 @@ def book_bank_charge(bank_transaction: str, bank_charges_account: str,
             "status": bt.status}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def backfill_clearance(bank_account: str) -> dict:
     """Stamp clearance_date (= bank value date) on vouchers already reconciled to
     this account's bank transactions but missing it."""
@@ -413,7 +414,7 @@ def backfill_clearance(bank_account: str) -> dict:
 
 # ---- reconciled view + CFO summary -----------------------------------------
 
-@frappe.whitelist()
+@insight_api()
 def list_reconciled(bank_account: str, limit: int = 100) -> dict:
     _require_read()
     bts = frappe.get_all(
@@ -436,7 +437,7 @@ def list_reconciled(bank_account: str, limit: int = 100) -> dict:
     return {"bank_account": bank_account, "count": len(out), "transactions": out}
 
 
-@frappe.whitelist()
+@insight_api()
 def reconciliation_summary(bank_account: str, from_date: str | None = None,
                            to_date: str | None = None) -> dict:
     """Compact status for the CFO/CEO views: reconciled vs open, bank charges +
@@ -473,7 +474,7 @@ def reconciliation_summary(bank_account: str, from_date: str | None = None,
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def reconciliation_report(bank_account: str, from_date: str | None = None,
                           to_date: str | None = None, include_open: int = 1) -> dict:
     """Document-style reconciliation report: every bank line with the voucher it
@@ -536,7 +537,7 @@ def reconciliation_report(bank_account: str, from_date: str | None = None,
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def get_print_header() -> dict:
     _require_read()
     s = frappe.get_single("Insight AI Settings")
@@ -552,7 +553,7 @@ def get_print_header() -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_print_header(org_name: str | None = None, org_address: str | None = None,
                      logo_url: str | None = None) -> dict:
     _require_read()
@@ -625,7 +626,7 @@ def _unreconciled_bank(bank_account, as_of):
             "count": len(rows)}
 
 
-@frappe.whitelist()
+@insight_api()
 def reconciliation_bridge(bank_account: str, as_of: str | None = None,
                           statement_balance: float | None = None) -> dict:
     """Book-to-bank balance bridge. Starts from the GL (book) balance, adds back

@@ -5,6 +5,7 @@ name so the `api.report.<name>` endpoint addresses keep working."""
 
 import frappe
 from frappe.utils import cint
+from neotec_insight.neotec_insight.utils.access import insight_api
 from neotec_insight.neotec_insight.api.report_shared import _check_edit_permission, _require_read
 
 
@@ -39,7 +40,7 @@ def _opening_movement_type_names() -> set[str]:
     return set(rows)
 
 
-@frappe.whitelist()
+@insight_api()
 def list_equity_components() -> list[dict]:
     """Public endpoint — used by the frontend to populate the component
     dropdown. Returns components in admin-configured display order.
@@ -53,7 +54,7 @@ def list_equity_components() -> list[dict]:
     ), {"value": "name", "label": "name"})
 
 
-@frappe.whitelist()
+@insight_api()
 def list_equity_movement_types() -> list[dict]:
     """Public endpoint — used by the frontend to populate the movement-type
     dropdown. Includes the is_opening_balance flag so the UI can hint or
@@ -68,7 +69,7 @@ def list_equity_movement_types() -> list[dict]:
     ), {"value": "name", "label": "name"})
 
 
-@frappe.whitelist()
+@insight_api()
 def get_equity_movement(
     company: str,
     fiscal_year: str | int,
@@ -184,7 +185,7 @@ def get_equity_movement(
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_equity_movement(payload: str | dict) -> dict:
     """Create or update an Insight Equity Movement entry."""
     _check_edit_permission()
@@ -211,7 +212,7 @@ def save_equity_movement(payload: str | dict) -> dict:
     return {"name": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_equity_movement(name: str) -> dict:
     _check_edit_permission()
     if not name:

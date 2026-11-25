@@ -288,7 +288,7 @@ class TestHC05Formulas(Site):
         src = (APP / "utils" / "execution.py").read_text()
         self.assertIn('"formula_errors": formula_errors', src)
         self.assertIn('formula_errors[key]["months"][str(m)]', src)
-        self.assertIn('"formula_errors": current.get("formula_errors")', (APP / "api" / "report.py").read_text())
+        self.assertIn('current.get("formula_errors")', (APP / "api" / "report.py").read_text())
 
 
 # ── HC-06 caches ─────────────────────────────────────────────────────────────
@@ -414,8 +414,9 @@ class TestHC09Dependencies(unittest.TestCase):
         self.assertNotIn("frappe-react-sdk", deps)
         self.assertEqual(deps["jspdf"], "4.2.1")
         self.assertEqual(deps["jspdf-autotable"], "5.0.8")
-        self.assertEqual(deps["vite"], "6.4.3")
+        self.assertEqual(deps["vite"], "6.4.6")                 # v3.9.9 — advisories fixed in 6.4.4+
         self.assertEqual(pkg["overrides"]["postcss"], "8.5.28")
+        self.assertEqual(pkg["overrides"]["@typescript-eslint/typescript-estree"], {"minimatch": "11.0.3"})
         lock = json.loads((REPO / "reportManager/package-lock.json").read_text())
         self.assertFalse(any("socket.io" in k or k.endswith("/axios") for k in lock["packages"]))
 
@@ -455,7 +456,7 @@ class TestHC11Methods(unittest.TestCase):
             t = ast.parse(f.read_text())
             defs = {n.name: n for n in t.body if isinstance(n, ast.FunctionDef)}
             for n in defs.values():
-                dec = next((d for d in n.decorator_list if "whitelist" in ast.unparse(d)), None)
+                dec = next((d for d in n.decorator_list if ("whitelist" in ast.unparse(d) or "insight_api" in ast.unparse(d))), None)
                 if dec is None:
                     continue
                 seen, calls, todo = {n.name}, set(), [n]

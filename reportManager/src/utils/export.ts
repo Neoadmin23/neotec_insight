@@ -1140,14 +1140,12 @@ function escHtml(s: string): string {
  * Unchanged helpers — Map export plain, dashboard PDF stays canvas-based.
  * ───────────────────────────────────────────────────────────────────────── */
 export async function exportMapXlsx(rows: Array<{ account_code?: string; account_name?: string; flag?: string }>, fileName = 'neotec_insight_map.xlsx') {
-  const XLSX = await import('xlsx');
-  const wb = XLSX.utils.book_new();
+  const { downloadXlsx } = await import('./sheet');
   const out: any[][] = [[null, 'Chart of account', 'P&L Classification']];
   rows.forEach((r) => {
     out.push([null, `${r.account_code || ''} - ${r.account_name || ''}`, r.flag || '']);
   });
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(out), 'MAP');
-  XLSX.writeFile(wb, fileName);
+  downloadXlsx([{ name: 'MAP', rows: out }], fileName);
 }
 
 export async function exportDashboardPdf(title: string, subtitle: string, canvasSelectors: string, fileName = 'neotec_insight_dashboard.pdf', letterhead?: LetterheadPayload) {

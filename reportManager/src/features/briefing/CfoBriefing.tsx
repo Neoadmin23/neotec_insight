@@ -1282,6 +1282,7 @@ function TrendSection({ report, fy, currency }: { report: string; fy: number; cu
   // Section-level status: based on whether revenue is trending up or down.
   const revRow = (data?.rows || []).find((r: any) => r.key === 'total_revenue');
   const status: 'green' | 'amber' | 'red' = useMemo(() => {
+    if ((data?.failed || []).length) return 'amber';     // v3.9.9 — incomplete data
     if (!revRow || revRow.values?.length < 2) return 'green';
     const first = revRow.values[0];
     const last = revRow.values[revRow.values.length - 1];
@@ -1290,7 +1291,7 @@ function TrendSection({ report, fy, currency }: { report: string; fy: number; cu
     if (change < -0.10) return 'red';   // shrinking by more than 10% over the window
     if (change < 0.02) return 'amber';  // broadly flat (-2% to +2%)
     return 'green';
-  }, [revRow]);
+  }, [revRow, data]);
 
   return (
     <section ref={sectionRef as any} className="briefing-section">
@@ -1311,6 +1312,13 @@ function TrendSection({ report, fy, currency }: { report: string; fy: number; cu
         <>
           {data.synthesis && (
             <div className="briefing-headline">{data.synthesis}</div>
+          )}
+          {(data.failed || []).length > 0 && (
+            <div className="alloc-warn" style={{ margin: '8px 0' }}>
+              <strong>{t('Some years could not be produced in full and show 0 or partial figures:')}</strong>{' '}
+              {(data.failed as string[]).slice(0, 8).join('; ')}{data.failed.length > 8 ? '…' : ''}.{' '}
+              {t('Check them before relying on the trend.')}
+            </div>
           )}
 
           <div className="trend-controls">

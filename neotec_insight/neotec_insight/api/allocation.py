@@ -15,6 +15,7 @@ import re
 import frappe
 from frappe import _
 from frappe.utils import flt
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 from neotec_insight.neotec_insight.utils.fiscal_year import calendar_month_for_fy_month
 from neotec_insight.neotec_insight.utils.allocation import (
@@ -35,7 +36,7 @@ def _guard(write: bool = False):
 
 
 
-@frappe.whitelist()
+@insight_api()
 def list_rules(company=None):
     _guard()
     filters = {"is_active": 1}
@@ -72,7 +73,7 @@ def classify_rules_state(company, rules, orphans, deleted, error=None):
     return "none_exist"
 
 
-@frappe.whitelist()
+@insight_api()
 def rules_diagnostic(company=None):
     """Why the rule picker is empty: every rule on the site, however filtered."""
     _guard()
@@ -121,7 +122,7 @@ def classify_entries_state(own, orphans, deleted):
     return "none"
 
 
-@frappe.whitelist()
+@insight_api()
 def entries_diagnostic(rule, year=None):
     """Where a rule's head-count entries went, when its grid comes back empty."""
     _guard()
@@ -162,7 +163,7 @@ def entries_diagnostic(rule, year=None):
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def reattach_entries(from_rule, to_rule):
     """Point orphaned entries (their rule no longer exists) at an existing rule."""
     frappe.only_for("System Manager")
@@ -183,7 +184,7 @@ def reattach_entries(from_rule, to_rule):
     return {"ok": True, "moved": moved, "skipped": skipped}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def restore_deleted_entries(rule):
     """Restore deleted head-count entries of one rule from the Deleted Document log."""
     frappe.only_for("System Manager")
@@ -240,6 +241,35 @@ def parse_head_count_table(text):
     return rows
 
 
+def head_count_problems(text):
+    """Cells in rows that carry figures but cannot be read as numbers. Pure.
+    v3.9.9 — such a cell used to be skipped silently; a header row (no figures
+    at all) is not a problem."""
+    out = []
+    for n, line in enumerate((text or "").replace("\ufeff", "").splitlines(), start=1):
+        if not line.strip():
+            continue
+        if "\t" in line:
+            parts = line.split("\t")
+        elif line.count(",") >= 3:
+            parts = line.split(",")
+        else:
+            parts = re.split(r"\s{2,}", line.strip())
+        parts = [p.strip() for p in parts]
+        good, bad = 0, []
+        for i, v in enumerate(parts[1:13]):
+            if v in ("", "-"):
+                continue
+            try:
+                float(v.replace(",", ""))
+                good += 1
+            except ValueError:
+                bad.append(f"line {n} ({parts[0]}), month {i + 1}: {v[:20]}")
+        if good and bad:
+            out.extend(bad)
+    return out
+
+
 def _norm_cc(s):
     return re.sub(r"\s*-\s*", " - ", re.sub(r"\s+", " ", (s or "").strip().lower()))
 
@@ -260,7 +290,7 @@ def match_cost_centre(label, options):
     return next(iter(hits)) if len(hits) == 1 else None
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def import_head_counts(rule, year, text, overwrite=0, dry_run=1, basis="head_count"):
     """Write head counts pasted from a table. Cost centres are matched by name.
 
@@ -283,6 +313,10 @@ def import_head_counts(rule, year, text, overwrite=0, dry_run=1, basis="head_cou
         from neotec_insight.neotec_insight.utils import snapshots
         snapshots.guard("pre_change", sections=["Insight Allocation Rule", "Insight Allocation Entry"],
                         label=f"Before paste-overwrite {rule} {year}", required=True)
+    problems = head_count_problems(text)
+    out["problems"] = problems
+    if problems and not out["dry_run"]:
+        frappe.throw(_("Nothing was written. These cells are not numbers: {0}").format("; ".join(problems[:20])))
     for label, months in parse_head_count_table(text):
         cc = match_cost_centre(label, options)
         if not cc:
@@ -318,7 +352,7 @@ def import_head_counts(rule, year, text, overwrite=0, dry_run=1, basis="head_cou
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def list_cost_centers(company=None):
     """Leaf cost centres — the report spreads across these, horizontally."""
     _guard()
@@ -331,7 +365,7 @@ def list_cost_centers(company=None):
     return [{"name": r["name"], "label": r.get("cost_center_name") or r["name"]} for r in rows]
 
 
-@frappe.whitelist()
+@insight_api()
 def get_grid(rule, year, company=None):
     """The driver grid for one rule and year: cost centres × months.
 
@@ -405,7 +439,7 @@ def get_grid(rule, year, company=None):
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_grid(rule, year, company=None, cells=None, manual_pool=None, basis=None, remove=None,
               loaded_count=None, confirm_bulk=0):
     """Bulk upsert of one rule-year, under the rules in utils/allocation_guard.py.
@@ -637,7 +671,7 @@ def _pool_with_status(rule_doc, company, year):
     return out, st("ok", "")
 
 
-@frappe.whitelist()
+@insight_api()
 def list_report_rows(report):
     """Rows of a report, for picking which one carries the pool."""
     _guard()
@@ -686,7 +720,7 @@ def _pool_from_flag(rule_doc, company, year):
     return monthly
 
 
-@frappe.whitelist()
+@insight_api()
 def run(rule, year, company=None):
     """The allocation report: cost centres across, months down."""
     _guard()
@@ -770,7 +804,7 @@ def run(rule, year, company=None):
 # ── Driver capture (v2.63.0) ────────────────────────────────────────────────
 
 
-@frappe.whitelist()
+@insight_api()
 def capture_preview(rule, year, months=None):
     """What a capture would do. Writes nothing."""
     _guard()
@@ -780,7 +814,7 @@ def capture_preview(rule, year, months=None):
     return driver_capture.preview(rule, int(year), months)
 
 
-@frappe.whitelist()
+@insight_api()
 def capture_status(rule, year):
     """Which months are empty, manual, captured or frozen — for the picker."""
     _guard()
@@ -788,7 +822,7 @@ def capture_status(rule, year):
     return driver_capture.month_status(rule, int(year))
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def capture_commit(rule, year, months=None, freeze=0, refresh_drift=0):
     """Accept a capture. Frozen and overridden rows are left alone, unless
     refresh_drift is set to re-open and rewrite frozen rows that differ."""
@@ -806,7 +840,7 @@ def capture_commit(rule, year, months=None, freeze=0, refresh_drift=0):
     return res
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_cc_excluded(rule, cost_center, excluded=1, reason=None):
     """Take a cost centre out of (or put it back into) a rule's allocation."""
     _guard(write=True)
@@ -824,7 +858,7 @@ def set_cc_excluded(rule, cost_center, excluded=1, reason=None):
     return {"ok": True, "excluded": [d.cost_center for d in doc.excluded_ccs]}
 
 
-@frappe.whitelist()
+@insight_api()
 def get_evidence(rule, cost_center, year, month):
     """The people (or leads) behind one cell.
 
@@ -863,7 +897,7 @@ def get_evidence(rule, cost_center, year, month):
     return ev
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def freeze_months(rule, year, months, frozen=1):
     """Close (or reopen) months so later captures report drift, not changes."""
     _guard(write=True)
@@ -882,7 +916,7 @@ def freeze_months(rule, year, months, frozen=1):
     return {"ok": True, "updated": n}
 
 
-@frappe.whitelist()
+@insight_api()
 def unassigned_employees(rule, year, months=None):
     """Pre-flight: who has no cost centre, and what it distorts."""
     _guard()
@@ -894,7 +928,7 @@ def unassigned_employees(rule, year, months=None):
 
 # ── v2.89.0: recover a rule's entries from an automatic snapshot ─────────────
 
-@frappe.whitelist()
+@insight_api()
 def snapshot_candidates(rule, year=None):
     """Automatic snapshots that hold entries for this rule (and year), newest
     first, read from each snapshot's small index — nothing is unpacked."""
@@ -921,7 +955,7 @@ def snapshot_candidates(rule, year=None):
     return {"ready": True, "rows": out}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def restore_from_snapshot(rule, snapshot, year=None, overwrite=0, dry_run=0):
     """Bring one rule's entries back from a snapshot.
 
@@ -986,7 +1020,7 @@ def restore_from_snapshot(rule, snapshot, year=None, overwrite=0, dry_run=0):
 
 # ── v2.89.2: pool row picker and a cost-centre layout that outlives figures ──
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_pool_row(rule, key):
     """Point the rule at a different row of its pool report, and remember the
     row's label so a later rebuild of the report can be followed by label."""
@@ -1069,7 +1103,7 @@ def _year_of(pm) -> int:
     return pm.year if hasattr(pm, "year") else int(str(pm)[:4])
 
 
-@frappe.whitelist()
+@insight_api()
 def diagnose(rule, year, company=None):
     """Every link from stored figures to an allocated result, checked in order.
 
@@ -1203,7 +1237,7 @@ def diagnose(rule, year, company=None):
     return {"checks": checks, "rule": rule, "year": year}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def move_entries_year(rule, from_year, to_year, overwrite=0):
     """Move a rule's figures from one year to another, month for month.
     Months already filled in the target are kept unless overwrite is set;

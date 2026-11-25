@@ -263,8 +263,8 @@ class Document:
         SITE.table(self.doctype)[self.name] = rec
         return self
 
-    def db_set(self, d):
-        self.update(d)
+    def db_set(self, d, value=None, **_kw):
+        self.update(d if isinstance(d, dict) else {d: value})
         self.save()
 
 
@@ -555,3 +555,28 @@ def uninstall():
     for k in [k for k in sys.modules if k == "frappe" or k.startswith("frappe.")
               or k.startswith("neotec_insight")]:
         del sys.modules[k]
+
+
+def stage_files(testcase, content=b"%PDF-1.4 test", owner=None):
+    """v3.9.8 — give every File record a real file inside a temporary site's
+    files folder, so code that reads uploads through access.readable_file (the
+    File permission check, type, size and location limits) runs as on a site."""
+    import os
+    import tempfile
+    import frappe
+    tmp = tempfile.mkdtemp(prefix="insight-site-")
+    for sub in ("public", "private"):
+        os.makedirs(os.path.join(tmp, sub, "files"))
+    frappe.get_site_path = lambda *p: os.path.join(tmp, *p)
+
+    def full_path(doc):
+        url = doc.get("file_url") or ""
+        sub = "private" if url.startswith("/private/") else "public"
+        path = os.path.join(tmp, sub, "files", os.path.basename(url))
+        if not os.path.exists(path):
+            with open(path, "wb") as fh:
+                fh.write(content)
+        return path
+    Document.get_full_path = full_path
+    testcase.addCleanup(lambda: delattr(Document, "get_full_path") if "get_full_path" in Document.__dict__ else None)
+    return tmp

@@ -18,6 +18,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 from .classify import tag_map
 from .health import _default_company
 from .vat import STANDARD_RATE, _vat_accounts
@@ -38,7 +40,7 @@ def _account_labels(names: list[str]) -> list[dict]:
     return sorted(rows, key=lambda r: (r.get("account_number") or "", r["name"]))
 
 
-@frappe.whitelist()
+@insight_api()
 def vat_settings(company=None):
     """Everything governing this company's VAT return, in one read."""
     company = company or _default_company()
@@ -106,7 +108,7 @@ def vat_settings(company=None):
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_gtpl_rule(company=None, payload=None):
     """Create or update a GTPL rule.
 
@@ -155,7 +157,7 @@ def save_gtpl_rule(company=None, payload=None):
     return {"ok": True, "name": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_gtpl_rule_active(name=None, active=1):
     """Activate or deactivate a rule without deleting it.
 
@@ -172,7 +174,7 @@ def set_gtpl_rule_active(name=None, active=1):
     return {"ok": True, "name": doc.name, "is_active": doc.is_active}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_gtpl_rule(name=None):
     if not frappe.has_permission("Insight GTPL Rule", "delete"):
         frappe.throw(_("Not permitted."))
@@ -181,7 +183,7 @@ def delete_gtpl_rule(name=None):
     return {"ok": True}
 
 
-@frappe.whitelist()
+@insight_api()
 def payment_orders(company=None, limit=200):
     """Recorded payment orders, newest first, with the invoice they release."""
     company = company or _default_company()
@@ -199,7 +201,7 @@ def payment_orders(company=None, limit=200):
     return rows
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_payment_order(company=None, payload=None):
     company = company or _default_company()
     if not frappe.has_permission("Insight Payment Order", "write"):
@@ -233,7 +235,7 @@ def save_payment_order(company=None, payload=None):
     return {"ok": True, "name": doc.name, "basis": basis, "inert": inert}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_payment_order(name=None):
     if not frappe.has_permission("Insight Payment Order", "delete"):
         frappe.throw(_("Not permitted."))
@@ -242,7 +244,7 @@ def delete_payment_order(name=None):
     return {"ok": True}
 
 
-@frappe.whitelist()
+@insight_api()
 def deferred_invoices(company=None, as_of=None):
     """Government invoices not yet released — the candidates for a payment order.
 
@@ -326,7 +328,7 @@ def _link_label(doctype: str, row: dict) -> dict:
             "meta": f"{abs(flt(row.get('base_grand_total'))):,.2f}", "is_group": False}
 
 
-@frappe.whitelist()
+@insight_api()
 def link_options(doctype=None, company=None, parent=None, query=None, limit=50):
     """Children of a tree node, or flat search results.
 
@@ -364,7 +366,7 @@ def link_options(doctype=None, company=None, parent=None, query=None, limit=50):
             "options": [_link_label(doctype, r) for r in rows]}
 
 
-@frappe.whitelist()
+@insight_api()
 def exclude_from_vat(company=None, account=None, restore=0):
     """Tag an account 'Not VAT', or clear that tag.
 

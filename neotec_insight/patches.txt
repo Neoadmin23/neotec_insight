@@ -7,3 +7,4 @@ neotec_insight.patches.v2_89.allocation_rule_layout_fields
 neotec_insight.patches.v2_90.security_fields
 neotec_insight.patches.v2_96.ai_provider_fields
 neotec_insight.patches.v2_96.ai_fallback_fields
+neotec_insight.patches.v3_9.bank_draft_link

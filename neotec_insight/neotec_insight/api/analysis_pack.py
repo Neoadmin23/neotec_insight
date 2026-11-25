@@ -10,6 +10,7 @@ from frappe import _
 from frappe.utils import add_days, add_months, flt, getdate
 
 from neotec_insight.neotec_insight.utils import analysis_core as ac
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 ANALYSES = [
     ("profit_bridge", "Profit bridge", "How revenue turns into net profit, cost group by cost group."),
@@ -185,12 +186,12 @@ def compute(key, company=None, from_date=None, to_date=None, compare="prior_year
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def list_analyses():
     return [{"key": k, "title": _(t), "description": _(d)} for k, t, d in ANALYSES]
 
 
-@frappe.whitelist()
+@insight_api()
 def run_analysis(key=None, company=None, from_date=None, to_date=None, compare="prior_year"):
     return compute(key, company, from_date, to_date,
                    compare if compare in ("prior_year", "prior_period") else "prior_year")

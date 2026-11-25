@@ -1159,11 +1159,13 @@ export const api = {
     report: string, fiscal_year: number, companies: string[],
     presentation_currency?: string,
     dimension_filters?: Record<string, string | string[]> | null,
+    reference_company?: string,
   ) =>
     call<any>('report.get_group_dashboard', {
       report, fiscal_year,
       companies: JSON.stringify(companies),
       presentation_currency: presentation_currency || '',
+      ...(reference_company ? { reference_company } : {}),
       ...(dimension_filters && Object.keys(dimension_filters).length > 0
         ? { dimension_filters: JSON.stringify(dimension_filters) }
         : {}),

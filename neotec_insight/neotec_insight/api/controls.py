@@ -11,6 +11,7 @@ from frappe import _
 from frappe.utils import add_days, flt, now_datetime, nowdate
 
 from neotec_insight.neotec_insight.utils import controls_core as core
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 RULE, FIND = "Insight Control Rule", "Insight Control Finding"
 
@@ -279,7 +280,7 @@ def _require_manager():
         frappe.throw(_("Only Accounts Managers can change controls."), frappe.PermissionError)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def run_now(company=None):
     _require_manager()
     from neotec_insight.neotec_insight.utils.access import check_company
@@ -288,7 +289,7 @@ def run_now(company=None):
     return run_all([company] if company else None)
 
 
-@frappe.whitelist()
+@insight_api()
 def findings(company=None, status="Active", severity=None, rule=None):
     from neotec_insight.neotec_insight.utils.access import check_company, require_finance_read
     require_finance_read()
@@ -319,14 +320,25 @@ def findings(company=None, status="Active", severity=None, rule=None):
                                     order_by="name asc", limit_page_length=0)}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_status(names=None, status=None, note=None):
     import json
     _require_manager()
     if status not in (core.OPEN, core.ACK, core.FIXED, core.DISMISSED):
         frappe.throw(_("Unknown status."))
     names = json.loads(names) if isinstance(names, str) else (names or [])
-    for n in names[:500]:
+    names = list(dict.fromkeys(str(n) for n in names))[:500]
+    # v3.9.8 (H4) — every finding is resolved and authorised before any is changed:
+    # one outside the user's companies refuses the whole batch, leaving all intact.
+    from neotec_insight.neotec_insight.utils.access import check_company
+    for n in names:
+        company = frappe.db.get_value(FIND, n, "company")
+        if company is None and not frappe.db.exists(FIND, n):
+            frappe.throw(_("Finding {0} was not found.").format(n))
+        check_company(company)
+        if not frappe.has_permission(FIND, "write", doc=n):
+            frappe.throw(_("You cannot change finding {0}.").format(n), frappe.PermissionError)
+    for n in names:
         values = {"status": status}
         if note:
             values["note"] = str(note)[:1000]
@@ -335,10 +347,10 @@ def set_status(names=None, status=None, note=None):
         else:
             values.update({"resolved_by": None, "resolved_on": None})
         frappe.db.set_value(FIND, n, values)
-    return {"updated": len(names[:500])}
+    return {"updated": len(names)}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_rule(name=None, enabled=None, severity=None, threshold=None, lookback_days=None):
     _require_manager()
     if not frappe.db.exists(RULE, name):

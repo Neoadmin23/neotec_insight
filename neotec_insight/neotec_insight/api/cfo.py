@@ -14,6 +14,7 @@ import json
 import frappe
 from frappe import _
 from frappe.utils import flt, getdate, nowdate, add_days, add_months, get_first_day, get_last_day
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 
 def _require_read() -> None:
@@ -320,7 +321,7 @@ def _defined_monthly(company, as_of=None):
     return round(sum(per_emp.values()), 2), per_emp
 
 
-@frappe.whitelist()
+@insight_api()
 def hr_defined_detail(company: str | None = None, as_of: str | None = None) -> dict:
     """Per-employee check of the defined (master) payroll total."""
     _require_people()
@@ -594,7 +595,7 @@ def _ollama_cfg():
     return {"url": url.rstrip("/"), "model": model or "qwen2.5", "timeout": 60}
 
 
-@frappe.whitelist()
+@insight_api()
 def morning_brief(company: str | None = None, as_of: str | None = None,
                   narrative: int = 1) -> dict:
     _require_read()
@@ -639,7 +640,7 @@ def morning_brief(company: str | None = None, as_of: str | None = None,
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def hr_summary(company: str | None = None, as_of: str | None = None,
                period: str = "this_month") -> dict:
     """People & payroll view. Point-in-time snapshot (headcount, EOSB) plus a
@@ -717,7 +718,7 @@ def hr_summary(company: str | None = None, as_of: str | None = None,
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def eosb_breakdown(company: str | None = None, as_of: str | None = None,
                    limit: int = 1000) -> dict:
     """Slab-wise End-of-Service provision per Saudi Labour Law: ½ month per year
@@ -822,7 +823,7 @@ def _provisions(company, as_of, emps, wage):
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def provision_field_options(company: str | None = None) -> dict:
     """Numeric Employee fields and Salary Components, for the source pickers."""
     _require_people()
@@ -838,13 +839,13 @@ def provision_field_options(company: str | None = None) -> dict:
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def get_provision_config() -> dict:
     _require_people()
     return _provision_config()
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_provision_config(vacation_days: int | None = None, ticket_source: str | None = None,
                          insurance_source: str | None = None) -> dict:
     _require_people()

@@ -61,6 +61,12 @@ def parse_statement_template_sheet(file_bytes: bytes, sheet_name: str | None = N
     match any three-letter month prefix and are skipped automatically,
     without needing to special-case their exact labels."""
     wb = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True)
+    # v3.9.9 — the same file with formulas, to tell a blank cell from a formula
+    # whose result was never saved (data_only shows both as empty)
+    try:
+        formulas = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=False)
+    except Exception:
+        formulas = None
     warnings: list[str] = []
 
     if sheet_name and sheet_name in wb.sheetnames:
@@ -119,6 +125,7 @@ def parse_statement_template_sheet(file_bytes: bytes, sheet_name: str | None = N
                 break
 
     lines: list[dict] = []
+    invalid: list[str] = []
     month_cols = _month_columns(header_row)
     if not month_cols:
         warnings.append(f"No recognizable month columns found in the header row at row {header_row}.")
@@ -150,12 +157,27 @@ def parse_statement_template_sheet(file_bytes: bytes, sheet_name: str | None = N
 
         budgets = {}
         for month_no, bcol in month_cols.items():
-            bval = ws.cell(row=r, column=bcol).value
-            if bval not in (None, ""):
-                try:
-                    budgets[month_no] = float(bval)
-                except (TypeError, ValueError):
-                    pass
+            cell = ws.cell(row=r, column=bcol)
+            bval = cell.value
+            if bval in (None, "") or (isinstance(bval, str) and not bval.strip()):
+                if formulas is not None and formulas[sheet_used].cell(row=r, column=bcol).data_type == "f":
+                    invalid.append(f"{cell.coordinate} ({label}): formula without a saved result "
+                                   "(open and save the file in Excel first)")
+                continue                         # blank: that month is left as it is
+            # v3.9.9 — an error value, text or TRUE/FALSE is reported, never
+            # dropped silently (and never taken as 0)
+            if isinstance(bval, bool):
+                invalid.append(f"{cell.coordinate} ({label}): {bval} is not an amount")
+                continue
+            try:
+                num = float(str(bval).replace(",", "")) if isinstance(bval, str) else float(bval)
+            except (TypeError, ValueError):
+                invalid.append(f"{cell.coordinate} ({label}): {str(bval)[:30]} is not an amount")
+                continue
+            if num != num or num in (float("inf"), float("-inf")):
+                invalid.append(f"{cell.coordinate} ({label}): not a finite number")
+                continue
+            budgets[month_no] = num
         lines.append({
             "label": label, "direction": current_direction,
             "section": current_section or current_direction,
@@ -163,8 +185,10 @@ def parse_statement_template_sheet(file_bytes: bytes, sheet_name: str | None = N
         })
         r += 1
 
+    if invalid:
+        warnings.append(f"{len(invalid)} amount cell(s) are not numbers; the import is refused until they are fixed.")
     return {"lines": lines, "warnings": warnings, "sheet_used": sheet_used,
-            "fiscal_year_guess": fy_guess}
+            "fiscal_year_guess": fy_guess, "invalid": invalid}
 
 
 # Column headers this parser recognizes, matched case-insensitively and

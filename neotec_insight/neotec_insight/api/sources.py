@@ -17,6 +17,7 @@ from frappe.utils import now_datetime
 from neotec_insight.neotec_insight.utils import copilot_core as core
 from neotec_insight.neotec_insight.utils import external_sources as ext
 from neotec_insight.neotec_insight.utils import sql_guard
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 DS = "Insight Data Source"
 SR = "Insight Source Report"
@@ -49,7 +50,7 @@ def _password(src) -> str:
         return ""
 
 
-@frappe.whitelist()
+@insight_api()
 def list_sources():
     """Sources the current user may ask about."""
     out = []
@@ -60,7 +61,7 @@ def list_sources():
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def test_source(name):
     """Connect, read the table structure, store it (System Manager)."""
     frappe.only_for("System Manager")
@@ -137,7 +138,7 @@ def ask_source(question: str, source: str, chat) -> dict:
             "source_name": src.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_source_report(title=None, source=None, sql=None, question=None, view="table"):
     src = get_source(source)
     clean = sql_guard.check(sql, sql_guard.parse_allowlist(src.allowed_tables))
@@ -152,7 +153,7 @@ def save_source_report(title=None, source=None, sql=None, question=None, view="t
     return {"name": doc.name}
 
 
-@frappe.whitelist()
+@insight_api()
 def list_source_reports():
     out = []
     for r in frappe.get_all(SR, fields=["name", "source", "view", "question"], order_by="modified desc",
@@ -165,7 +166,7 @@ def list_source_reports():
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def run_source_report(name=None):
     rep = frappe.get_doc(SR, name)
     src = get_source(rep.source)

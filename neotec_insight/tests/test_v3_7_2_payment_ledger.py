@@ -6,6 +6,7 @@ import io
 import shutil
 import subprocess
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -14,9 +15,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE))
 import _fakefrappe as ff  # noqa: E402
+import _lo_recalc  # noqa: E402
 
 PI, SI = "Purchase Invoice", "Sales Invoice"
-OUT = Path("/tmp/ple_pack_test.xlsx")
+OUT = Path(tempfile.mkdtemp(prefix="insight-test-")) / "ple_pack_test.xlsx"
 
 
 def E(party, vt, vn, avt, avn, date, amount, due=None):
@@ -94,13 +96,13 @@ class PaymentLedgerPack(unittest.TestCase):
         self.assertEqual(row[7], -500.0)                                          # the advance, aged by its date
         self.assertEqual(row[11], 600.0)
 
-    @unittest.skipUnless(shutil.which("soffice") or shutil.which("libreoffice"), "LibreOffice not installed")
+    @unittest.skipUnless(_lo_recalc.SOFFICE, "LibreOffice not installed")
     def test_recalculated_workbook_reconciles(self):
         self.build()
-        subprocess.run([sys.executable, "/mnt/skills/public/xlsx/scripts/recalc.py", str(OUT), "60"],
-                       capture_output=True, text=True, timeout=120)
+        calc = _lo_recalc.recalculated_copy(OUT)
+        self.assertEqual(_lo_recalc.formula_errors(calc), [])
         import openpyxl
-        wb = openpyxl.load_workbook(OUT, data_only=True)
+        wb = openpyxl.load_workbook(calc, data_only=True)
         for name in ("AR Ageing", "AP Ageing"):
             ws = wb[name]
             self.assertEqual(round(ws["G10"].value, 2), {"AR Ageing": 3100.0, "AP Ageing": 395312.51}[name])

@@ -19,6 +19,7 @@ import re
 import frappe
 from frappe import _
 from frappe.utils import getdate, flt
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 from .health import _default_company
 from .vat import (STANDARD_RATE, _apply_adjustments, _non_invoice_vouchers,
@@ -186,13 +187,13 @@ def _require_read() -> None:
     require_finance_read(_("You are not permitted to view financial data."))
 
 
-@frappe.whitelist()
+@insight_api()
 def list_sheet_types():
     _require_read()
     return SHEET_TYPES
 
 
-@frappe.whitelist()
+@insight_api()
 def list_packs():
     _require_read()
     return frappe.get_all("Insight Export Pack",
@@ -200,7 +201,7 @@ def list_packs():
                           order_by="modified desc", limit_page_length=100)
 
 
-@frappe.whitelist()
+@insight_api()
 def load_pack(slug=None):
     _require_read()
     if not slug or not frappe.db.exists("Insight Export Pack", slug):
@@ -210,7 +211,7 @@ def load_pack(slug=None):
             "config": json.loads(doc.config_json or "{}")}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_pack(pack=None):
     if not frappe.has_permission("Insight Export Pack", "write"):
         frappe.throw(_("Not permitted."))
@@ -238,7 +239,7 @@ def save_pack(pack=None):
     return {"slug": doc.slug}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_pack(slug=None):
     if not frappe.has_permission("Insight Export Pack", "delete"):
         frappe.throw(_("Not permitted."))
@@ -712,7 +713,7 @@ def _gst_register_rows(company, from_date, to_date, doctype):
 
 # ── Workbook generator ───────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def generate_pack(slug=None, company=None, from_date=None, to_date=None, letter_head=None, overrides=None):
     from datetime import datetime
 
@@ -720,11 +721,12 @@ def generate_pack(slug=None, company=None, from_date=None, to_date=None, letter_
     from openpyxl.styles import Alignment, Font, PatternFill, Side, Border
     from openpyxl.utils import get_column_letter
 
+    from neotec_insight.neotec_insight.utils.access import check_company, require_finance_read
+    require_finance_read()                  # v3.9.9 — the shared finance rule (not People-only users)
     company = company or _default_company()
+    check_company(company)
     if not from_date or not to_date:
         frappe.throw(_("from_date and to_date are required."))
-    if not frappe.has_permission("GL Entry", "read"):
-        frappe.throw(_("Not permitted."))
     # v3.2.1 — the Ageing screen downloads this pack directly; create it if the
     # site has not migrated since it was introduced (or it was deleted).
     if slug == "ar_ap_ageing" and not frappe.db.exists("Insight Export Pack", "ar_ap_ageing"):
@@ -1434,7 +1436,7 @@ def generate_pack(slug=None, company=None, from_date=None, to_date=None, letter_
     frappe.local.response.type = "binary"
 
 
-@frappe.whitelist()
+@insight_api()
 def list_gl_accounts(company=None):
     """Leaf accounts for the pack designer's ledger picker."""
     company = company or _default_company()

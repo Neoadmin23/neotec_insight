@@ -48,6 +48,9 @@ export function GroupApp() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [presCur, setPresCur] = useState<string>('');
+  // v3.9.9 — whose fiscal calendar the group year follows (every company is
+  // measured over those same calendar months)
+  const [refCompany, setRefCompany] = useState<string>('');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>('');
@@ -114,7 +117,8 @@ export function GroupApp() {
     }
     setLoading(true);
     setError('');
-    api.getGroupDashboard(report, fy, selectedList, presCur, compactDimFilters(dimFilters) || null)
+    const ref = refCompany && selected.has(refCompany) ? refCompany : selectedList[0];
+    api.getGroupDashboard(report, fy, selectedList, presCur, compactDimFilters(dimFilters) || null, ref)
       .then((r) => setData(r))
       .catch((e: any) => { setError(String(e?.message || e || 'Failed to load group data.')); setData(null); })
       .finally(() => setLoading(false));
@@ -157,6 +161,13 @@ export function GroupApp() {
             <span className="flbl">{t('Presentation Currency')}</span>
             <select value={presCur} onChange={(e) => setPresCur(e.target.value)}>
               {distinctCurrencies.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+          <label>
+            <span className="flbl">{t('Fiscal calendar of')}</span>
+            <select value={refCompany && selected.has(refCompany) ? refCompany : (selectedList[0] || '')}
+                    onChange={(e) => setRefCompany(e.target.value)} disabled={selected.size === 0}>
+              {selectedList.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </label>
           <button className="dash-run-btn" onClick={run} disabled={selected.size === 0 || loading}>
@@ -213,19 +224,53 @@ function GroupResults({ data }: { data: any }) {
   const group = data.group || {};
   const byCompany = data.by_company || [];
   const fxGaps = data.fx_gaps || [];
+  // v3.9.8 — figures by calendar month; the group total is withheld when a company
+  // failed or a month has no exchange rate (never zero-filled or translated at 1.0)
+  const complete = data.complete !== false;
+  const periods: string[] = data.periods || [];
+  const periodLabel = (p: string) => {
+    const [y, m] = p.split('-');
+    return `${MONTHS[Number(m) - 1] || m} ${y.slice(2)}`;
+  };
+  const cols = periods.length ? periods.map(periodLabel) : MONTHS;
 
   return (
     <>
-      {/* FX gap warning */}
+      {data.period && (
+        <div className="group-banner">
+          <i className="ti ti-calendar" aria-hidden />
+          <div>
+            <strong>{t('Period')}:</strong> {periodLabel(data.period.from)} – {periodLabel(data.period.to)}, {t('the fiscal year of')} {data.period.calendar_of}.
+            {(data.period.restated_companies || []).length > 0 && (
+              <> {t('Restated to these months (their own fiscal year differs)')}: {data.period.restated_companies.join(', ')}.</>
+            )}
+          </div>
+        </div>
+      )}
+      {(data.failed_companies || []).length > 0 && (
+        <div className="group-banner group-banner-warn">
+          <i className="ti ti-alert-triangle" aria-hidden />
+          <div>
+            <strong>Incomplete group.</strong> These companies could not be produced, so the group total is
+            withheld: {(data.failed_companies || []).join(', ')}. See the Error Log.
+          </div>
+        </div>
+      )}
+      {!complete && (data.failed_companies || []).length === 0 && fxGaps.length === 0 && (
+        <div className="group-banner group-banner-warn">
+          <i className="ti ti-alert-triangle" aria-hidden />
+          <div><strong>{t('Some group figures are withheld.')}</strong> {data.withheld_reason}</div>
+        </div>
+      )}
       {fxGaps.length > 0 && (
         <div className="group-banner group-banner-warn">
           <i className="ti ti-currency-exchange" aria-hidden />
           <div>
-            <strong>Missing exchange rates.</strong> No Currency Exchange records found for these conversions —
-            figures use 1.0 as a fallback and are <em>indicative only</em>:
+            <strong>Missing exchange rates.</strong> Add Currency Exchange records for these months; the group
+            total is withheld until then:
             <ul style={{ margin: '4px 0 0 18px' }}>
               {fxGaps.map((g: any, i: number) => (
-                <li key={i}>{g.company}: {g.from} → {g.to}</li>
+                <li key={i}>{g.company}: {g.from} → {g.to}{g.months?.length ? ` (${g.months.map(periodLabel).join(', ')})` : ''}</li>
               ))}
             </ul>
           </div>
@@ -235,7 +280,8 @@ function GroupResults({ data }: { data: any }) {
       {/* Group KPI tiles in presentation currency */}
       <div className="dash-tiles">
         {KPI_KEYS.map((k) => {
-          const v = group[k]?.total || 0;
+          const v = group[k]?.total;
+          const ok = group[k]?.status !== 'withheld';
           const monthly = group[k]?.monthly || [];
           return (
             <div key={k} className="dash-tile">
@@ -243,9 +289,9 @@ function GroupResults({ data }: { data: any }) {
                 <span className="dash-tile-lbl">{KPI_LABELS[k]}</span>
                 <span className="dash-tile-cur">{presCur}</span>
               </div>
-              <div className="dash-tile-val">{fmt(v)}</div>
+              <div className="dash-tile-val" title={ok ? undefined : data.withheld_reason}>{ok && v != null ? fmt(v) : '—'}</div>
               <div className="dash-tile-spark">
-                <MiniSpark data={monthly} />
+                {ok && <MiniSpark data={monthly} />}
               </div>
             </div>
           );
@@ -272,14 +318,23 @@ function GroupResults({ data }: { data: any }) {
             </tr>
           </thead>
           <tbody>
-            {byCompany.map((row: any) => (
+            {byCompany.map((row: any) => row.status === 'failed' ? (
               <tr key={row.company}>
                 <td>{row.company}</td>
                 <td className="num">{row.currency}</td>
-                {KPI_KEYS.map((k) => (
-                  <td key={k} className="num">{fmt(row.kpis?.[k]?.native_total || 0)}</td>
-                ))}
-                <td className="num">{fmt(row.kpis?.net_income?.presentation_total || 0)}</td>
+                <td colSpan={KPI_KEYS.length + 1} className="num" title={row.error}>{t('Failed')} — {row.error}</td>
+              </tr>
+            ) : (
+              <tr key={row.company}>
+                <td>{row.company}</td>
+                <td className="num">{row.currency}</td>
+                {KPI_KEYS.map((k) => {
+                  const kp = row.kpis?.[k];
+                  return kp && kp.status && kp.status !== 'ok'
+                    ? <td key={k} className="num" title={kp.message}>{t(kp.status === 'missing' ? 'Not in report' : 'Calculation failed')}</td>
+                    : <td key={k} className="num">{fmt(kp?.native_total ?? 0)}</td>;
+                })}
+                <td className="num">{row.kpis?.net_income?.presentation_total == null ? '—' : fmt(row.kpis.net_income.presentation_total)}</td>
               </tr>
             ))}
           </tbody>
@@ -298,21 +353,22 @@ function GroupResults({ data }: { data: any }) {
           <thead>
             <tr>
               <th>{t('KPI')}</th>
-              {MONTHS.map((m) => <th key={m} className="num">{m}</th>)}
+              {cols.map((m) => <th key={m} className="num">{m}</th>)}
               <th className="num">{t('Total')}</th>
             </tr>
           </thead>
           <tbody>
             {KPI_KEYS.map((k) => {
               const monthly = group[k]?.monthly || [];
-              const total = group[k]?.total || 0;
+              const total = group[k]?.total;
+              const ok = group[k]?.status !== 'withheld';
               return (
                 <tr key={k}>
                   <td>{KPI_LABELS[k]}</td>
-                  {MONTHS.map((_, i) => (
-                    <td key={i} className="num">{fmtShort(monthly[i] || 0)}</td>
+                  {cols.map((_, i) => (
+                    <td key={i} className="num">{ok && monthly[i] != null ? fmtShort(monthly[i]) : '—'}</td>
                   ))}
-                  <td className="num"><strong>{fmt(total)}</strong></td>
+                  <td className="num"><strong>{ok && total != null ? fmt(total) : '—'}</strong></td>
                 </tr>
               );
             })}

@@ -17,6 +17,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 from .health import _default_company
 
 SYSTEM_TAGS = [
@@ -52,7 +54,7 @@ def tagged_accounts(company: str, tag: str) -> list:
     return [a for a, t in tag_map(company).items() if t == tag]
 
 
-@frappe.whitelist()
+@insight_api()
 def get_classification(company=None):
     """Every leaf account with its resolved classification and source —
     exactly the Tagged-by-you / account_type / Auto legend the EBITDA modal
@@ -88,7 +90,7 @@ def get_classification(company=None):
             "system_tags": SYSTEM_TAGS, "custom_labels": custom}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_classification(company=None, changes=None):
     """changes = {account: tag-or-empty}. Tag is a system key or 'label:<Name>'.
     Empty removes the user tag (resolution falls back to account_type/auto)."""
@@ -121,7 +123,7 @@ def save_classification(company=None, changes=None):
     return {"ok": True}
 
 
-@frappe.whitelist()
+@insight_api()
 def label_summary(company=None, from_date=None, to_date=None):
     """Period totals per CUSTOM label — management's own vocabulary, on click."""
     company = company or _default_company()

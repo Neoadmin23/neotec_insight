@@ -125,9 +125,9 @@ class Flow(unittest.TestCase):
         self.site.table("Bank Account")["Riyad - IRSAA"] = {"name": "Riyad - IRSAA", "is_company_account": 1,
                                                              "account": "1110 - Riyad Bank - IR", "company": "IRSAA"}
         self.site.table("File")["f1"] = {"name": "f1", "file_url": "/files/stmt.pdf"}
-        ff.Document.get_content = lambda self: b"%PDF"
+        ff.stage_files(self)          # v3.9.8 — PDFs are read through readable_file
         ff.Document.submit = lambda self: setattr(self, "docstatus", 1)
-        self.addCleanup(lambda: (delattr(ff.Document, "get_content"), delattr(ff.Document, "submit")))
+        self.addCleanup(lambda: delattr(ff.Document, "submit"))
         from neotec_insight.neotec_insight.api import bankrec
         self.br = bankrec
         bankrec.core.pdf_words = lambda content: [page(ROWS)]

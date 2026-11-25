@@ -11,6 +11,7 @@ from frappe import _
 from frappe.utils import add_days, flt, getdate
 
 from neotec_insight.neotec_insight.utils import bankrec_core as core
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 DT, FMT = "Insight Bank Statement", "Insight Bank Format"
 AI_CAP = 0.90
@@ -40,7 +41,7 @@ def _doc(name, write=True):
     return frappe.get_doc(DT, name)
 
 
-@frappe.whitelist()
+@insight_api()
 def bank_accounts(company=None):
     flt_ = {"is_company_account": 1}
     if company:
@@ -49,7 +50,7 @@ def bank_accounts(company=None):
                            order_by="name asc", limit_page_length=0)
 
 
-@frappe.whitelist()
+@insight_api()
 def statements(bank_account=None):
     flt_ = {"bank_account": bank_account} if bank_account else {}
     return frappe.get_list(DT, filters=flt_, fields=["name", "bank_account", "status", "from_date", "to_date",
@@ -57,7 +58,7 @@ def statements(bank_account=None):
                            order_by="modified desc", limit_page_length=50)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def create_statement(bank_account=None, file_url=None, bank_format=None):
     seed_formats()
     ba = frappe.get_doc("Bank Account", bank_account)
@@ -68,31 +69,48 @@ def create_statement(bank_account=None, file_url=None, bank_format=None):
     return read_statement(doc.name)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def read_statement(name=None):
     """Parse the PDF and prove every running balance. Nothing is posted."""
     doc = _doc(name)
     if (doc.statement_file or "").lower().endswith((".csv", ".tsv", ".xlsx", ".xls", ".xlsm")):
         proof = _read_tabular(doc.statement_file)      # v3.6.3 — CSV / Excel, same proof
     else:
-        content = frappe.get_doc("File", {"file_url": doc.statement_file}).get_content()
-        if isinstance(content, str):
-            content = content.encode("latin-1")
+        content = _file_bytes(doc.statement_file)         # v3.9.8 (H2) — permission, type and size checked
         fmt = _fmt(doc.bank_format)
         lines = core.parse_pages(core.pdf_words(content), fmt)
         if not lines:
             frappe.throw(_("No statement lines found. Is the PDF text-based, and is the bank format right?"))
         proof = core.prove(core.posting_order(lines, fmt))
+    # v3.9.8 (H5) — re-reading merges by the stable line key: bank transactions,
+    # matches, decisions and reconciled lines are kept; a processed line that would
+    # disappear blocks the re-read instead of being lost.
+    keep = ("bank_transaction", "match_json", "confidence", "match_source", "match_status", "note", "draft_journal")
+    old = {ln.line_key: {k: ln.get(k) for k in keep} for ln in (doc.get("lines") or []) if ln.get("line_key")}
+    new_keys = [core.line_key(doc.bank_account, ln) for ln in proof["lines"]]
+    # v3.9.9 — a line with a drafted charge journal is processed too: dropping it
+    # would leave that journal in ERPNext with nothing pointing to it
+    lost = [k for k, v in old.items() if k not in set(new_keys)
+            and (v.get("bank_transaction") or v.get("match_status") in ("Accepted", "Reconciled")
+                 or _live_journal(v.get("draft_journal")))]
+    if lost:
+        frappe.throw(_("{0} processed line(s) (with a bank transaction, a drafted journal, accepted or reconciled) "
+                       "are not in the file read now, so it was not re-read. Use the original statement file.")
+                     .format(len(lost)))
     doc.set("lines", [])
-    for ln in proof["lines"]:
-        doc.append("lines", {"line_key": core.line_key(doc.bank_account, ln), "posting_date": ln["date"],
+    for key, ln in zip(new_keys, proof["lines"], strict=True):
+        prev = old.get(key) or {}
+        doc.append("lines", {"line_key": key, "posting_date": ln["date"],
                              "reference": ln["reference"][:140], "txn_type": ln["type"][:140], "details": ln["details"],
                              "credit": ln["credit"], "debit": ln["debit"], "balance": ln["balance"],
-                             "balance_ok": 1 if ln["balance_ok"] else 0, "match_status": "Unmatched"})
+                             "balance_ok": 1 if ln["balance_ok"] else 0,
+                             **{k: v for k, v in prev.items() if v not in (None, "")},
+                             "match_status": prev.get("match_status") or "Unmatched"})
+    processed = any(v.get("bank_transaction") for v in old.values())
     doc.update({"from_date": proof["lines"][0]["date"], "to_date": proof["lines"][-1]["date"],
                 "opening_balance": proof["opening"], "closing_balance": proof["closing"],
                 "total_credit": proof["credits"], "total_debit": proof["debits"],
-                "status": "Read" if proof["ok"] else "Balance error"})
+                "status": ("Balance error" if not proof["ok"] else doc.status if processed else "Read")})
     doc.save()
     return summary(doc.name)
 
@@ -117,7 +135,7 @@ def _read_tabular(file_url) -> dict:
     return best
 
 
-@frappe.whitelist()
+@insight_api()
 def summary(name=None):
     doc = _doc(name, write=False)
     counts: dict[str, int] = {}
@@ -129,10 +147,11 @@ def summary(name=None):
             "balance_errors": sum(1 for ln in doc.lines if not ln.balance_ok), "charges_account": doc.charges_account,
             "lines": [{k: ln.get(k) for k in ("name", "posting_date", "reference", "txn_type", "details", "credit",
                                               "debit", "balance", "balance_ok", "bank_transaction", "match_json",
-                                              "confidence", "match_source", "match_status", "note")} for ln in doc.lines]}
+                                              "confidence", "match_source", "match_status", "note",
+                                              "draft_journal")} for ln in doc.lines]}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def create_transactions(name=None):
     """One submitted Bank Transaction per line; the line key prevents duplicates."""
     doc = _doc(name)
@@ -190,14 +209,17 @@ def _candidates(doc) -> list[dict]:
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def find_matches(name=None, use_ai=1):
     doc = _doc(name)
     cands = _candidates(doc)
     taken = {v[1] for ln in doc.lines if ln.match_status in ("Accepted", "Reconciled") and ln.match_json
              for v in json.loads(ln.match_json)}
     cands = [c for c in cands if c["name"] not in taken]
-    open_lines = [ln for ln in doc.lines if ln.match_status in ("Unmatched", "Suggested")]
+    # v3.9.9 — a line with a drafted charge journal keeps it: matching never
+    # replaces that suggestion (reset the line and cancel the journal to rematch)
+    open_lines = [ln for ln in doc.lines if ln.match_status in ("Unmatched", "Suggested")
+                  and not _line_draft(ln)]
     view = [{"key": ln.name, "date": getdate(ln.posting_date), "details": ln.details or "", "reference": ln.reference or "",
              "credit": flt(ln.credit), "debit": flt(ln.debit)} for ln in open_lines]
     by_name = {ln.name: ln for ln in open_lines}
@@ -254,7 +276,7 @@ def _ai_suggest(doc, lines, cands, used) -> int:
     return n
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_lines(name=None, lines=None, status=None, threshold=None):
     """Accept / skip / reset lines; or accept every suggestion at or above `threshold` %."""
     doc = _doc(name)
@@ -274,20 +296,44 @@ def set_lines(name=None, lines=None, status=None, threshold=None):
     return {"updated": n, **summary(doc.name)}
 
 
-@frappe.whitelist()
+@insight_api()
 def charge_accounts():
     s = frappe.get_single("Insight AI Settings")
     return {"bank_charges_account": getattr(s, "bank_charges_account", None),
             "input_vat_account": getattr(s, "input_vat_account", None)}
 
 
-@frappe.whitelist(methods=["POST"])
+def _live_journal(name) -> str | None:
+    """`name` if that Journal Entry exists and is not cancelled."""
+    if name and frappe.db.exists("Journal Entry", name) \
+            and int(frappe.db.get_value("Journal Entry", name, "docstatus") or 0) < 2:
+        return name
+    return None
+
+
+def _line_draft(ln) -> str | None:
+    """The Journal Entry already drafted for this line, if it still exists (not
+    cancelled). v3.9.9 — held in its own field (`draft_journal`), independent of
+    match suggestions; lines drafted before that are read from the match."""
+    if ln.get("draft_journal"):
+        return _live_journal(ln.draft_journal)
+    if not (ln.match_json and str(ln.match_source or "").startswith("Draft entry")):
+        return None
+    try:
+        dt, dn = json.loads(ln.match_json)[0][:2]
+    except Exception:
+        return None
+    return _live_journal(dn) if dt == "Journal Entry" else None
+
+
+@insight_api(methods=["POST"])
 def draft_charges(name=None, lines=None, account=None, vat_account=None):
     """Draft Journal Entries for unmatched lines such as bank fees. When the
     line's text states the fee and VAT (and they add up to the line), the VAT
     goes to the input VAT account (v3.6.3)."""
-    from neotec_insight.neotec_insight.api.statement_reader import _FEE_RE, _num
     import unicodedata
+
+    from neotec_insight.neotec_insight.api.statement_reader import _FEE_RE, _num
     doc = _doc(name)
     saved = charge_accounts()
     account = account or doc.charges_account or saved["bank_charges_account"]
@@ -295,9 +341,19 @@ def draft_charges(name=None, lines=None, account=None, vat_account=None):
     if not account:
         frappe.throw(_("Choose the bank charges account."))
     keys = set(json.loads(lines) if isinstance(lines, str) else (lines or []))
+    # v3.9.8 (H6) — one draft per statement line: lock the statement while drafting
+    # (concurrent clicks wait), and reuse the line's existing draft on a retry.
+    frappe.db.sql("select name from `tabInsight Bank Statement` where name = %s for update", (doc.name,))
+    doc = _doc(name)                         # re-read under the lock
     made = []
     for ln in doc.lines:
         if ln.name not in keys or ln.match_status in ("Accepted", "Reconciled") or not (ln.debit or ln.credit):
+            continue
+        existing = _line_draft(ln)
+        if existing:
+            if ln.get("draft_journal") != existing:
+                ln.draft_journal = existing
+            made.append(existing)
             continue
         amt = flt(ln.debit or ln.credit, 2)
         out = bool(ln.debit)
@@ -312,16 +368,19 @@ def draft_charges(name=None, lines=None, account=None, vat_account=None):
                      "credit_in_account_currency": amt if out else 0})
         je = frappe.get_doc({"doctype": "Journal Entry", "company": doc.company, "posting_date": ln.posting_date,
                              "cheque_no": (ln.reference or "")[:140], "cheque_date": ln.posting_date,
-                             "user_remark": (ln.details or "")[:500], "accounts": rows}).insert()
+                             "user_remark": ((ln.details or "")[:440]
+                                             + f" [Insight statement {doc.name}, line {ln.line_key}]"),
+                             "accounts": rows}).insert()
         ln.update({"match_json": json.dumps([["Journal Entry", je.name, amt]]), "confidence": 100,
-                   "match_source": "Draft entry (submit it, then reconcile)", "match_status": "Suggested"})
+                   "match_source": "Draft entry (submit it, then reconcile)", "match_status": "Suggested",
+                   "draft_journal": je.name})
         made.append(je.name)
     doc.charges_account = account
     doc.save()
     return {"drafts": made, **summary(doc.name)}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def reconcile(name=None):
     """Reconcile accepted lines through ERPNext's own reconciliation."""
     from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import reconcile_vouchers
@@ -348,8 +407,12 @@ def reconcile(name=None):
 # ── v3.6.2 — bank format mapper ───────────────────────────────────────────────
 
 def _file_bytes(file_url):
-    content = frappe.get_doc("File", {"file_url": file_url}).get_content()
-    return content.encode("latin-1") if isinstance(content, str) else content
+    """A statement PDF the user may read (v3.9.8, H2): File permission, PDF only,
+    site storage and the upload size cap — the same checks as CSV / Excel."""
+    from neotec_insight.neotec_insight.utils.access import readable_file
+    _file_doc, path = readable_file(file_url, {".pdf"})
+    with open(path, "rb") as f:
+        return f.read()
 
 
 def _require_mapper():
@@ -357,13 +420,13 @@ def _require_mapper():
         frappe.throw(_("Only Accounts Managers can define bank formats."), frappe.PermissionError)
 
 
-@frappe.whitelist()
+@insight_api()
 def list_formats():
     return frappe.get_all(FMT, fields=["name", "bank_name", "statement_order", "date_format", "modified"],
                           order_by="name asc", limit_page_length=0)
 
 
-@frappe.whitelist()
+@insight_api()
 def get_format(name=None):
     f = _fmt(name)
     d = frappe.get_doc(FMT, name)
@@ -371,7 +434,7 @@ def get_format(name=None):
             "footer_markers": "\n".join(f["footer_markers"])}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def inspect_pdf(file_url=None):
     """Candidate header lines, a suggested column mapping and date format."""
     _require_mapper()
@@ -399,7 +462,7 @@ def _spec(spec) -> dict:
             "format_name": str(s.get("format_name") or "").strip()[:140], "bank_name": str(s.get("bank_name") or "").strip()[:140]}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def test_format(file_url=None, spec=None):
     """Run the real reader and the balance proof on the sample."""
     _require_mapper()
@@ -416,7 +479,7 @@ def test_format(file_url=None, spec=None):
             "preview": ([s for s in sample if not s["ok"]][:20] + sample[:15]) if bad else sample[:25]}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_format(file_url=None, spec=None):
     """Save (create or update) a bank format — only once it proves on a sample."""
     _require_mapper()

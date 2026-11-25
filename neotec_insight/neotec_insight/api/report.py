@@ -12,6 +12,7 @@ from typing import Any
 import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 from neotec_insight.neotec_insight.utils.execution import (
     execute_report,
@@ -58,7 +59,7 @@ EXECUTION_CACHE_TTL_SECONDS = 300
 
 
 
-@frappe.whitelist()
+@insight_api()
 def list_quick_links() -> list[dict]:
     """Return the enabled Insight Quick Links for the header menu.
 
@@ -79,7 +80,7 @@ def list_quick_links() -> list[dict]:
     return rows
 
 
-@frappe.whitelist()
+@insight_api()
 def get_csrf():
     """Return a freshly-generated CSRF token for SPA clients.
 
@@ -135,7 +136,7 @@ def _safe_columns(table: str) -> set[str]:
         return set()
 
 
-@frappe.whitelist()
+@insight_api()
 def list_companies() -> list[dict]:
     """Return all companies the user can see. Used by the Company dropdown."""
     _require_read()
@@ -166,7 +167,7 @@ def list_companies() -> list[dict]:
         return []
 
 
-@frappe.whitelist()
+@insight_api()
 def list_cost_centers(company: str | None = None, search: str = "", limit: int = 100) -> list[dict]:
     """Return Cost Centers, filtered by company and optional search term.
 
@@ -219,7 +220,7 @@ def list_cost_centers(company: str | None = None, search: str = "", limit: int =
         return []
 
 
-@frappe.whitelist()
+@insight_api()
 def list_projects(company: str | None = None, search: str = "", limit: int = 100, status: str | None = None) -> list[dict]:
     """Return Projects, filtered by company, search term, and status."""
     _require_read()
@@ -270,7 +271,7 @@ def list_projects(company: str | None = None, search: str = "", limit: int = 100
         return []
 
 
-@frappe.whitelist()
+@insight_api()
 def list_departments(company: str | None = None, search: str = "", limit: int = 100) -> list[dict]:
     """Return Departments.
 
@@ -330,7 +331,7 @@ def list_departments(company: str | None = None, search: str = "", limit: int = 
         return []
 
 
-@frappe.whitelist()
+@insight_api()
 def list_branches(search: str = "", limit: int = 100) -> list[dict]:
     """Return Branches.
 
@@ -376,7 +377,7 @@ def list_branches(search: str = "", limit: int = 100) -> list[dict]:
         return []
 
 
-@frappe.whitelist()
+@insight_api()
 def list_fiscal_years(limit: int = 12) -> list[dict]:
     """Return Fiscal Years from ERPNext, most-recent first."""
     _require_read()
@@ -415,7 +416,7 @@ def list_fiscal_years(limit: int = 12) -> list[dict]:
         return []
 
 
-@frappe.whitelist()
+@insight_api()
 def list_reports(include_disabled: int = 0) -> list[dict]:
     """List all visible reports for the user's picker.
 
@@ -461,14 +462,14 @@ def list_reports(include_disabled: int = 0) -> list[dict]:
     return rows
 
 
-@frappe.whitelist()
+@insight_api()
 def get_report(report: str) -> dict:
     _require_read()
     doc = _resolve_report_doc(report)
     return _serialize_report(doc)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_report(payload: str | dict) -> dict:
     _check_edit_permission()
     data = frappe.parse_json(payload)
@@ -513,7 +514,7 @@ def save_report(payload: str | dict) -> dict:
     return _serialize_report(doc)
 
 
-@frappe.whitelist()
+@insight_api()
 def run_report_dimension_pivot(
     report: str,
     fiscal_year: int,
@@ -712,7 +713,7 @@ def _list_dimension_values(pivot_by: str, company: str | None) -> list[dict]:
         return []
 
 
-@frappe.whitelist()
+@insight_api()
 def run_trial_balance(
     report: str,
     company: str,
@@ -884,7 +885,7 @@ def _parse_dimension_filters(raw: str | dict | None) -> dict:
     return {str(k): v for k, v in parsed.items() if v}
 
 
-@frappe.whitelist()
+@insight_api()
 def list_report_filter_options(company: str | None = None) -> dict:
     """One call that returns everything the TB/BS filter strip needs:
     custom accounting dimensions, finance books, and currencies.
@@ -993,7 +994,7 @@ def list_report_filter_options(company: str | None = None) -> dict:
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def run_trial_balance_parties(
     report: str,
     account: str,
@@ -1072,7 +1073,7 @@ def run_trial_balance_parties(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def run_balance_sheet(
     report: str,
     company: str,
@@ -1167,7 +1168,7 @@ def run_balance_sheet(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def run_trial_balance_pivot(
     report: str,
     company: str,
@@ -1236,7 +1237,7 @@ def run_trial_balance_pivot(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def run_balance_sheet_pivot(
     report: str,
     company: str,
@@ -1302,7 +1303,7 @@ def run_balance_sheet_pivot(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def run_balance_sheet_combo_pivot(
     report: str,
     company: str,
@@ -1372,7 +1373,7 @@ def run_balance_sheet_combo_pivot(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def run_pnl_statement(
     report: str,
     company: str,
@@ -1539,7 +1540,7 @@ def _pnl_period_slices(from_date: str, to_date: str, granularity: str) -> list[d
     return cols
 
 
-@frappe.whitelist()
+@insight_api()
 def run_pnl_statement_periods(
     report: str,
     company: str,
@@ -1645,7 +1646,7 @@ def run_pnl_statement_periods(
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def run_pnl_statement_pivot(
     report: str,
     company: str,
@@ -1716,7 +1717,7 @@ def run_pnl_statement_pivot(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def run_pnl_statement_combo_pivot(
     report: str,
     company: str,
@@ -1844,7 +1845,7 @@ def _parse_root_types(root_types: str | list[str] | None) -> list[str]:
     return []
 
 
-@frappe.whitelist()
+@insight_api()
 def run_report_row_drill(
     report: str,
     row_key: str,
@@ -2012,7 +2013,9 @@ def run_report_row_drill(
             period_mode="fiscal_year",
         )
     except Exception:
-        per_account_prev = {}
+        # v3.9.9 — prior year unavailable: no comparison column, never zeros
+        frappe.log_error(title="Insight row drill: prior year failed")
+        per_account_prev = None
 
     # Build the response.
     rows = []
@@ -2039,7 +2042,10 @@ def run_report_row_drill(
             "account_code": meta.get("account_number") or "",
             "account_name": meta.get("account_name") or acc_name,
             "monthly": {m: round(float(monthly.get(m) or 0.0), 2) for m in months_in_window},
-            "monthly_prev": {m: round(float((per_account_prev.get(acc_name) or {}).get(m) or 0.0), 2) for m in months_in_window},
+            # None when the prior year could not be read: no comparison is shown
+            "monthly_prev": (None if per_account_prev is None else
+                             {m: round(float((per_account_prev.get(acc_name) or {}).get(m) or 0.0), 2)
+                              for m in months_in_window}),
             "is_group_binding_leaf": parent_group is not None,
             "parent_group": parent_group,
             "is_group": bool(meta.get("is_group")),
@@ -2068,7 +2074,7 @@ def run_report_row_drill(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def gl_drill_entries(
     report,
     row_key=None,
@@ -2246,7 +2252,7 @@ _DOCFIELD_SKIP = {"Section Break", "Column Break", "Tab Break", "HTML", "Button"
                   "Signature", "Password", "Attach Image"}
 
 
-@frappe.whitelist()
+@insight_api()
 def voucher_field_options(voucher_types=None):
     """Fields that can be pulled from each source document onto ledger rows.
 
@@ -2443,7 +2449,10 @@ def _gl_regroup_by_party(blocks: list[dict], base_where: str, params: dict,
         for r in op_rows:
             opening[r["party"] or ""] = float(r["bal"] or 0.0)
     except Exception:
-        opening = {}
+        # v3.9.9 — a party ledger without its opening balances would print wrong
+        # running balances that look right: fail the ledger instead
+        frappe.log_error(title="Insight ledger: party openings failed")
+        raise
 
     buckets: dict[str, list] = {}
     for b in blocks:
@@ -2484,7 +2493,7 @@ def _gl_regroup_by_party(blocks: list[dict], base_where: str, params: dict,
 
 
 
-@frappe.whitelist()
+@insight_api()
 def party_control_accounts(company=None, party_type="Supplier"):
     """The receivable/payable control accounts a party ledger should span.
 
@@ -2514,7 +2523,7 @@ def party_control_accounts(company=None, party_type="Supplier"):
             for r in rows]
 
 
-@frappe.whitelist()
+@insight_api()
 def list_parties(party_type="Supplier", search=None, company=None, limit=50):
     """Type-ahead source for the party ledger's Supplier/Customer picker."""
     _require_read()
@@ -2532,7 +2541,7 @@ def list_parties(party_type="Supplier", search=None, company=None, limit=50):
     return [{"name": r["name"], "label": r.get(name_field) or r["name"]} for r in rows]
 
 
-@frappe.whitelist()
+@insight_api()
 def general_ledger(
     company=None,
     accounts=None,
@@ -3208,7 +3217,7 @@ def _gl_sums_per_account_month(
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def run_report(
     report: str,
     fiscal_year: int,
@@ -3497,7 +3506,8 @@ def run_report(
         "budget": budget,
         # v2.90.0 — formulas that could not be computed (shown as 0) per row
         # and month, so a failed calculation is never read as a real zero.
-        "formula_errors": current.get("formula_errors") or {},
+        "formula_errors": {**(current.get("formula_errors") or {}),
+                           **{f"budget:{k}": v for k, v in ((budget or {}).get("formula_errors") or {}).items()}},
         "binding_meta": flag_binding_meta(doc.name, flag_to_accounts, definition.get("rows", [])),
         "period_groups": period_groups["groups"],
         "performance": {"execution_ms": int((time.perf_counter() - started) * 1000), "cache_hit": False},
@@ -3507,7 +3517,7 @@ def run_report(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def report_integrity(
     report: str,
     fiscal_year: int,
@@ -3721,6 +3731,7 @@ def _load_budget(
     out_rows = []
     ctx: dict[str, dict[int, float]] = {}
     has_cell_by_key: dict[str, dict[int, bool]] = {}
+    budget_errors: dict[str, dict] = {}
     from neotec_insight.neotec_insight.utils.formula import evaluate_row_formula
 
     for row in rows:
@@ -3781,8 +3792,13 @@ def _load_budget(
                 sub = {k: v.get(m, 0.0) for k, v in ctx.items()}
                 try:
                     monthly[m] = evaluate_row_formula(formula, sub)
-                except Exception:
+                except Exception as exc:
+                    # v3.9.9 — still 0 so the budget totals compute, but reported
+                    # (as for actuals) instead of passing for a real zero
                     monthly[m] = 0.0
+                    budget_errors.setdefault(key, {"label": "Budget: " + str(row.get("label") or key),
+                                                   "formula": formula, "months": {}})
+                    budget_errors[key]["months"][str(m)] = str(exc)[:160] or type(exc).__name__
                 # has_cell[m] = True iff any prior source row had a real
                 # cell at m. Defensible heuristic — formula results aren't
                 # entered, they're computed, so they "exist" iff their
@@ -3796,6 +3812,7 @@ def _load_budget(
     return {
         "rows": out_rows,
         "months": months,
+        "formula_errors": budget_errors,
         "book": _book_summary(active_book) if active_book else None,
         "source": budget_source,
     }
@@ -3890,7 +3907,7 @@ def _book_summary(book) -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_budget_cells(book: str, cells: str | list) -> dict:
     """Bulk save budget cells against a Budget Book.
 
@@ -3964,7 +3981,7 @@ def _resolve_book_doc(book: str):
 
 
 
-@frappe.whitelist()
+@insight_api()
 def list_account_mappings(report: str) -> list[dict]:
     _require_read()
     doc = _resolve_report_doc(report)
@@ -3987,7 +4004,7 @@ def list_account_mappings(report: str) -> list[dict]:
     return rows
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_account_mapping(
     report: str,
     account: str,
@@ -4040,7 +4057,7 @@ def save_account_mapping(
     return {"saved": True, "name": d.name, "scope_summary": d.scope_summary or ""}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_account_mapping(report: str, mapping_name: str) -> dict:
     """Delete one Account Flag Mapping row by name."""
     _require_write("Insight Report Definition")
@@ -4055,7 +4072,7 @@ def delete_account_mapping(report: str, mapping_name: str) -> dict:
     return {"deleted": True}
 
 
-@frappe.whitelist()
+@insight_api()
 def list_available_accounts(
     report: str, search: str = "", limit: int = 50, include_groups: int = 1
 ) -> list[dict]:
@@ -4140,7 +4157,7 @@ def list_available_accounts(
     return rows
 
 
-@frappe.whitelist()
+@insight_api()
 def expand_account_group(account: str) -> list[dict]:
     """Return all non-group descendants of a group account.
 
@@ -4174,7 +4191,7 @@ def expand_account_group(account: str) -> list[dict]:
     )
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def bulk_set_account_flags(report: str, items: str | list) -> dict:
     """Bulk-create Account Flag Mappings. items = [{account, flag, bind_as_group?}, ...].
 
@@ -4279,14 +4296,14 @@ def _upsert_mapping(report: str, account: str, flag: str, is_group_binding: bool
         d.insert(ignore_permissions=True)
 
 
-@frappe.whitelist()
+@insight_api()
 def account_tree(company=None):
     """Return the full chart of accounts for a company as a flat, tree-ordered list.
 
     Read-only. Used by the General Ledger account picker to render an expandable
     group/parent → child tree and to resolve a group selection to its leaf
-    accounts (via the nested-set lft/rgt range). Ordered by lft so the caller can
-    build the hierarchy directly."""
+    accounts (via the nested-set lft/rgt range). Ordered by name, as ERPNext's
+    chart-of-accounts tree lists each level (v3.9.7); lft/rgt still resolve groups."""
     _require_read()
     from .health import _default_company
     company = company or _default_company()
@@ -4297,7 +4314,7 @@ def account_tree(company=None):
         filters={"company": company, "disabled": 0},
         fields=["name", "account_number", "account_name", "is_group",
                 "parent_account", "lft", "rgt", "root_type"],
-        order_by="lft asc",
+        order_by="name asc",
         limit_page_length=0,
     )
 
@@ -4305,7 +4322,7 @@ def account_tree(company=None):
 _COGS_ACCOUNT_TYPES = {"Cost of Goods Sold", "Stock Adjustment"}
 
 
-@frappe.whitelist()
+@insight_api()
 def pl_hierarchy(
     report=None,
     company=None,
@@ -4595,7 +4612,7 @@ def pl_hierarchy(
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def list_accounts_for_flag(report: str, flag: str) -> list[dict]:
     """Return the accounts currently mapped to a specific flag on this report."""
     _require_read()
@@ -4609,7 +4626,7 @@ def list_accounts_for_flag(report: str, flag: str) -> list[dict]:
     )
 
 
-@frappe.whitelist()
+@insight_api()
 def list_existing_flags(report: str) -> list[str]:
     """Return the set of P&L flags already in use across this report.
 
@@ -4638,7 +4655,7 @@ def list_existing_flags(report: str) -> list[str]:
     return sorted(flags)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_account_flag(report: str, account: str, flag: str | None) -> dict:
     _require_write("Insight Report Definition")
     doc = _resolve_report_doc(report)
@@ -4669,7 +4686,7 @@ def set_account_flag(report: str, account: str, flag: str | None) -> dict:
     return {"saved": True, "account": account, "flag": flag.strip()}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def autosuggest_mappings(report: str) -> dict:
     _require_read()
     doc = _resolve_report_doc(report)
@@ -4678,7 +4695,7 @@ def autosuggest_mappings(report: str) -> dict:
     return {"created": created}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def import_map_sheet(
     report: str,
     file_base64: str,
@@ -4718,7 +4735,7 @@ def import_map_sheet(
     return result
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def import_report_structure_from_excel(
     file_base64: str,
     sheet_name: str = "P&L",
@@ -4789,13 +4806,13 @@ def import_report_structure_from_excel(
     return parsed
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def suggest_flag(code: str) -> dict:
     _require_read()
     return {"flag": suggest_flag_for_code(code)}
 
 
-@frappe.whitelist()
+@insight_api()
 def list_mapping_rules() -> list[dict]:
     _require_read()
     return frappe.get_all(
@@ -4806,7 +4823,7 @@ def list_mapping_rules() -> list[dict]:
     )
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_mapping_rule(name: str | None, prefix: str, flag: str, priority: int = 100, is_active: int = 1) -> dict:
     _check_edit_permission()
     if name:
@@ -4824,7 +4841,7 @@ def save_mapping_rule(name: str | None, prefix: str, flag: str, priority: int = 
     return {"name": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_mapping_rule(name: str) -> dict:
     _require_read()
     frappe.delete_doc("Insight Mapping Rule", name)
@@ -4872,7 +4889,7 @@ def _execution_cache_key(**parts) -> str:
     return f"neotec_insight:exec:{parts['report_name']}:g{gen}:{sig}"
 
 
-@frappe.whitelist()
+@insight_api()
 def list_budget_books(report: str, fiscal_year: int | None = None) -> list[dict]:
     """List all budget books for a report (optionally one fiscal year)."""
     _require_read()
@@ -4900,7 +4917,7 @@ def list_budget_books(report: str, fiscal_year: int | None = None) -> list[dict]
     return rows
 
 
-@frappe.whitelist()
+@insight_api()
 def get_budget_book(book: str) -> dict:
     """Return book metadata + every cell on it grouped by (row_key, month)."""
     _require_read()
@@ -4920,7 +4937,7 @@ def get_budget_book(book: str) -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def create_budget_book(payload: str | dict) -> dict:
     """Create a new Budget Book. payload = {report, fiscal_year, dimension_type, dimension_value, label?, label_is_custom?, owner_user?, description?}."""
     _require_write("Insight Budget Book")
@@ -4948,7 +4965,7 @@ def create_budget_book(payload: str | dict) -> dict:
     label_custom = bool(data.get("label_is_custom"))
     label = (data.get("label") or "").strip()
     if not label_custom or not label:
-        label = _auto_label(fy, dim_type, dim_value)
+        label = _auto_label(fy, dim_type, dim_value, cd_field if dim_type == "custom" else None)
 
     book = frappe.new_doc("Insight Budget Book")
     book.report = doc.name
@@ -4958,7 +4975,7 @@ def create_budget_book(payload: str | dict) -> dict:
     if dim_type == "custom":
         book.custom_dimension_fieldname = cd_field
     book.label = label
-    book.slug = _auto_slug(doc.name, fy, dim_type, dim_value)
+    book.slug = _auto_slug(doc.name, fy, dim_type, dim_value, cd_field if dim_type == "custom" else None)
     book.label_is_custom = 1 if label_custom else 0
     book.owner_user = (data.get("owner_user") or "").strip() or None
     book.description = (data.get("description") or "").strip() or None
@@ -4968,7 +4985,7 @@ def create_budget_book(payload: str | dict) -> dict:
     return _book_summary(book)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def update_budget_book(book: str, payload: str | dict) -> dict:
     """Update a book's label, owner, description, or status.
 
@@ -5014,7 +5031,7 @@ def update_budget_book(book: str, payload: str | dict) -> dict:
     return _book_summary(book_doc)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_budget_book(book: str) -> dict:
     """Delete a book and its cells. Locked or approved books need finance role."""
     _require_write("Insight Budget Book")
@@ -5033,7 +5050,7 @@ def delete_budget_book(book: str) -> dict:
     return {"deleted": book_doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def rollup_to_total(report: str, fiscal_year: int) -> dict:
     """Sum all primary-axis books for (report, fiscal_year) into the Total book.
 
@@ -5179,7 +5196,7 @@ def _desk_prefix() -> str:
     return desk_prefix()
 
 
-@frappe.whitelist()
+@insight_api()
 def insight_get_access_profile() -> dict:
     """Return the current user's access profile.
 
@@ -5257,7 +5274,7 @@ def _check_hr_only(*, allow: bool) -> None:
 
 
 
-@frappe.whitelist()
+@insight_api()
 def insight_has_group_access() -> dict:
     """Lightweight check for the frontend so it knows whether to show the Group tab.
 
@@ -5408,7 +5425,7 @@ def _dim_sql_clause(column: str, values: list[str] | None) -> tuple[str, list]:
     return (f" AND `{column}` IN ({placeholders})", list(values))
 
 
-@frappe.whitelist()
+@insight_api()
 def list_accounting_dimensions() -> list[dict]:
     """Public endpoint — returns the active custom accounting dimensions
     available on this bench, EXCLUDING the four natively-supported ones
@@ -5438,7 +5455,7 @@ def list_accounting_dimensions() -> list[dict]:
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def list_dimension_values(fieldname: str, search: str = "", limit: int = 100) -> list[dict]:
     """Lazily fetch values for a custom accounting dimension.
 
@@ -5539,7 +5556,7 @@ def list_dimension_values(fieldname: str, search: str = "", limit: int = 100) ->
 #   4. None — exports proceed without letterhead.
 
 
-@frappe.whitelist()
+@insight_api()
 def list_letter_heads() -> list[dict]:
     """List all enabled Letter Heads on this bench.
 
@@ -5570,7 +5587,7 @@ def list_letter_heads() -> list[dict]:
     ]
 
 
-@frappe.whitelist()
+@insight_api()
 def resolve_letterhead(report: str | None = None, company: str | None = None) -> dict:
     """Run the default-precedence chain and return the suggested Letter Head
     name. The caller (frontend) uses this to pre-select the dropdown when
@@ -5713,7 +5730,7 @@ def _company_contact_fields(company: str | None) -> dict:
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def get_letterhead(name: str = "", company: str | None = None) -> dict:
     """Return the full Letter Head payload for embedding in exports.
 
@@ -5925,7 +5942,7 @@ def _resolve_row_growth_pct(
     return default_growth_pct
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def derive_budget_cells(
     book: str,
     basis_offset: int | str = 1,
@@ -6102,7 +6119,7 @@ def derive_budget_cells(
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def copy_budget_book(source_book: str, target_fiscal_year: int | str, target_label: str | None = None) -> dict:
     """Duplicate a budget book to a different fiscal year, copying all cells.
 
@@ -6177,7 +6194,7 @@ def copy_budget_book(source_book: str, target_fiscal_year: int | str, target_lab
 # ─── Combo view dispatcher (v1.9.63) ─────────────────────────────────────
 
 
-@frappe.whitelist()
+@insight_api()
 def run_combo_report(
     report: str,
     dim1: str,
@@ -6398,7 +6415,7 @@ def run_combo_report(
 # ─── Multi-period TB/BS (v1.9.63) ────────────────────────────────────────
 
 
-@frappe.whitelist()
+@insight_api()
 def run_trial_balance_multi_period(
     report: str,
     company: str,
@@ -6661,7 +6678,7 @@ def run_trial_balance_multi_period(
     return payload
 
 
-@frappe.whitelist()
+@insight_api()
 def run_balance_sheet_multi_period(
     report: str,
     company: str,
@@ -6705,7 +6722,7 @@ def run_balance_sheet_multi_period(
     )
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def create_taccount_variant(report: str | None = None):
     """v2.36.1 — one-click T-format copy of an existing vertical P&L.
 
@@ -6780,7 +6797,7 @@ def create_taccount_variant(report: str | None = None):
             "rows_classified": mapped, "rows_total": len(rows)}
 
 
-@frappe.whitelist()
+@insight_api()
 def coverage_check(report: str, company: str | None = None, fiscal_year: int | None = None):
     """v2.44.0 — Noor's checkup: every Income/Expense leaf in the chart vs the
     accounts actually mapped into this report's rows. Unmapped accounts are

@@ -56,7 +56,19 @@ def _is_due(doc) -> bool:
 
 
 def _dispatch_by_name(schedule_name: str) -> None:
-    dispatch_schedule(frappe.get_doc("Insight Report Schedule", schedule_name))
+    """Queued worker entry. v3.9.9 — the schedule is read again when the job runs:
+    disabled, deleted or no longer due since it was queued means nothing is sent."""
+    if not frappe.db.exists("Insight Report Schedule", schedule_name):
+        return
+    doc = frappe.get_doc("Insight Report Schedule", schedule_name)
+    if not doc.enabled or not _is_due(doc):
+        doc.db_set("last_status", "SKIPPED — disabled or not due when the queued job ran", update_modified=False)
+        frappe.db.commit()
+        return
+    # already delivered today (a re-queued or repeated job): do not send twice
+    if doc.last_run and str(doc.last_run)[:10] == nowdate() and str(doc.last_status or "").startswith("OK"):
+        return
+    dispatch_schedule(doc)
 
 
 def dispatch_schedule(doc) -> None:
@@ -76,6 +88,10 @@ def dispatch_schedule(doc) -> None:
         previous = frappe.session.user
         frappe.set_user(run_as)
         try:
+            # v3.9.8 (H3) — the recipients are checked again at send time, as the
+            # responsible user, against today's policy (a recipient disabled or a
+            # domain removed since the schedule was saved stops the send).
+            check_recipients(doc.recipients or "", doc.whatsapp_numbers or "")
             result = run_query(config)
         finally:
             frappe.set_user(previous)

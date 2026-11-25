@@ -32,6 +32,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 from ..utils.gtpl_core import sales_box
 from .health import _default_company
 
@@ -189,7 +191,7 @@ def _vat_accounts(company):
     return output, input_, clearing
 
 
-@frappe.whitelist()
+@insight_api()
 def suggest_vat_accounts(company=None):
     """Candidate VAT control accounts, for re-tagging after a tag is lost —
     the recovery path `_vat_accounts` points to in its own docstring.
@@ -539,7 +541,7 @@ def _purchase_breakdown(company, from_date, to_date):
     return boxes
 
 
-@frappe.whitelist()
+@insight_api()
 def vat_return(company=None, from_date=None, to_date=None):
     """Assemble the ZATCA 16-box VAT return for the period."""
     company = company or _default_company()
@@ -679,7 +681,7 @@ def vat_return(company=None, from_date=None, to_date=None):
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def vat_box_drill(company=None, from_date=None, to_date=None, box=None):
     """Return the invoices behind a specific sales/purchase box for verification.
 
@@ -809,7 +811,7 @@ def _apply_adjustments(invoices, doctype, company, from_date, to_date, fields):
     return kept, removed
 
 
-@frappe.whitelist()
+@insight_api()
 def list_vat_adjustments(company=None, from_date=None, to_date=None):
     _require_read()
     company = company or _default_company()
@@ -820,7 +822,7 @@ def list_vat_adjustments(company=None, from_date=None, to_date=None):
                           order_by="creation desc", limit_page_length=200)
 
 
-@frappe.whitelist()
+@insight_api()
 def vat_reclassify_boxes(voucher_type=None):
     """The boxes `save_vat_adjustment`'s Reclassify action will accept for
     this voucher type — one source of truth for the frontend's dropdown
@@ -835,7 +837,7 @@ def vat_reclassify_boxes(voucher_type=None):
     return [{"box": k, "label": v} for k, v in boxes.items()]
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_vat_adjustment(company=None, from_date=None, to_date=None,
                         voucher_type=None, voucher_no=None, action=None, reason=None,
                         target_box=None):
@@ -892,7 +894,7 @@ def save_vat_adjustment(company=None, from_date=None, to_date=None,
     return {"ok": True}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_vat_adjustment(name=None):
     if not frappe.has_permission("Insight VAT Adjustment", "delete"):
         frappe.throw(_("Not permitted."))
@@ -902,7 +904,7 @@ def delete_vat_adjustment(name=None):
     return {"ok": True}
 
 
-@frappe.whitelist()
+@insight_api()
 def find_vouchers(company=None, voucher_type=None, query=None):
     """Invoice search for the adjustments panel."""
     _require_read()
@@ -953,7 +955,7 @@ def _adjustment_summary(company, from_date, to_date):
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def clear_vat_adjustment(company=None, from_date=None, to_date=None,
                          voucher_type=None, voucher_no=None):
     """Remove the adjustment on a voucher for this period — the drill's

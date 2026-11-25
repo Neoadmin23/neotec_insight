@@ -8,6 +8,8 @@ import json
 import frappe
 from frappe import _
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 # Field types that make sense as report columns.
 _REPORTABLE = {
     "Data", "Select", "Link", "Dynamic Link", "Small Text", "Text", "Long Text",
@@ -103,7 +105,7 @@ def _require_write(doctype: str) -> None:
         )
 
 
-@frappe.whitelist()
+@insight_api()
 def list_sources(search=""):
     """Documents (DocTypes) the user may report on — parents AND child tables.
 
@@ -145,7 +147,7 @@ def list_sources(search=""):
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def field_values(doctype=None, field=None, search=""):
     """Distinct value suggestions for a filter field — Link targets or the
     actual values present, so users can pick instead of typing."""
@@ -176,7 +178,7 @@ def field_values(doctype=None, field=None, search=""):
         return []
 
 
-@frappe.whitelist()
+@insight_api()
 def list_fields(doctype=None):
     """Reportable fields for a DocType, plus standard fields."""
     _require_read()
@@ -266,7 +268,7 @@ def _coerce_filters(doctype, raw_filters):
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def list_link_fields(doctype=None):
     """Link fields on a DocType — the bridges to combine other documents."""
     _require_read()
@@ -492,7 +494,7 @@ def _apply_related(base: str, rows: list, specs: list, col_meta: dict) -> list[s
     return keys_out
 
 
-@frappe.whitelist()
+@insight_api()
 def list_related(doctype=None):
     """Document types with a Link field pointing at `doctype` that the user can
     read — the 'totals from related documents' choices (v2.98.0)."""
@@ -523,7 +525,7 @@ def list_related(doctype=None):
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def run_query(config=None):
     """Execute a Studio report config and return rows (+ optional grouping).
 
@@ -775,7 +777,7 @@ def run_query(config=None):
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def ai_build(doctype=None, prompt=None):
     """AI magic: turn a plain-language request into a Studio query config.
 
@@ -834,7 +836,7 @@ def ai_build(doctype=None, prompt=None):
     return cfg
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_report(report=None):
     """Create/update a saved Studio Report."""
     _require_write("Insight Report Definition")
@@ -857,14 +859,14 @@ def save_report(report=None):
     return {"slug": doc.slug, "title": doc.title}
 
 
-@frappe.whitelist()
+@insight_api()
 def list_reports():
     _require_read()
     return frappe.get_all("Studio Report", fields=["slug", "title", "description", "modified"],
                           order_by="modified desc", limit_page_length=200)
 
 
-@frappe.whitelist()
+@insight_api()
 def load_report(slug=None):
     _require_read()
     if not slug or not frappe.db.exists("Studio Report", slug):
@@ -923,7 +925,7 @@ def _ti_windows(as_of):
     ]
 
 
-@frappe.whitelist()
+@insight_api()
 def time_intelligence(config=None):
     """Aggregate chosen measures over standard analysis windows — MTD, prior
     MTD, QTD, YTD, prior-year YTD, rolling 12M, prior 12M — optionally split by
@@ -1029,7 +1031,7 @@ def time_intelligence(config=None):
 # write styles.
 # ────────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def export_xlsx(config=None, title=None, letter_head=None):
     _require_read()
     from datetime import datetime

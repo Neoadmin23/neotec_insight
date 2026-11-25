@@ -25,6 +25,7 @@ import json
 import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate, get_first_day, get_last_day, add_days
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 from neotec_insight.neotec_insight.utils.cash_flow_forecast import (
     attribute_binding_monthly,
@@ -68,17 +69,17 @@ def _require_write():
         frappe.throw(_("Not permitted."), frappe.PermissionError)
 
 
-@frappe.whitelist()
+@insight_api()
 def list_companies():
     """Backs the company dropdown — auto-select when there's exactly one,
     a real dropdown when there's more than one, per the customer's request
     rather than the free-text field this shipped with in v2.86.0."""
     _require_read()
-    return frappe.get_all("Company", fields=["name", "default_currency"],
+    return frappe.get_list("Company", fields=["name", "default_currency"],
                           order_by="name asc", limit_page_length=0)
 
 
-@frappe.whitelist()
+@insight_api()
 def list_bank_accounts(company: str | None = None):
     """Backs the bank-account multi-select. Default is 'select all' — this
     endpoint just lists what's available; run() only narrows when
@@ -91,7 +92,7 @@ def list_bank_accounts(company: str | None = None):
 # Line Setup
 # ─────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def list_lines(include_inactive: bool = False):
     _require_read()
     # Same failure mode as mine_rules' min_purity, but silent instead of a
@@ -111,7 +112,7 @@ _LINE_EDITABLE_FIELDS = ["label", "direction", "section", "sort_key", "is_active
                         "dimension_field", "description", "bindings"]
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_line(line: str | dict):
     """Only ever writes the fields a person can actually edit on this
     screen — never `doc.update(data)` with the whole payload. The frontend's
@@ -139,7 +140,7 @@ def save_line(line: str | dict):
     return doc.as_dict()
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_line(name: str):
     _require_write()
     if frappe.db.exists("Insight Cash Flow Budget", {"line": name}):
@@ -149,7 +150,7 @@ def delete_line(name: str):
     return {"ok": True}
 
 
-@frappe.whitelist()
+@insight_api()
 def list_overrides(line: str | None = None):
     _require_read()
     filters = {"line": line} if line else {}
@@ -159,7 +160,7 @@ def list_overrides(line: str | None = None):
                           order_by="created_on desc", limit_page_length=0)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_override(line: str, voucher_type: str, voucher_no: str, note: str):
     _require_write()
     doc = frappe.get_doc({
@@ -170,7 +171,7 @@ def save_override(line: str, voucher_type: str, voucher_no: str, note: str):
     return doc.as_dict()
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_override(name: str):
     _require_write()
     frappe.delete_doc("Insight Cash Flow Override", name)
@@ -190,7 +191,7 @@ def _resolve_available_lines() -> list[dict]:
                           fields=["name", "label"], limit_page_length=0)
 
 
-@frappe.whitelist()
+@insight_api()
 def download_sample_history_template():
     """A minimal, correctly-shaped .xlsx for the transaction-history import
     — same column set parse_classified_history_sheet actually reads
@@ -225,7 +226,7 @@ def download_sample_history_template():
     frappe.local.response.type = "binary"
 
 
-@frappe.whitelist()
+@insight_api()
 def download_sample_statement_template():
     """A minimal, correctly-shaped .xlsx for the Lines + Budget statement
     import — the SL./label/month-header shape parse_statement_template_sheet
@@ -288,7 +289,7 @@ def download_sample_statement_template():
     frappe.local.response.type = "binary"
 
 
-@frappe.whitelist()
+@insight_api()
 def preview_classified_history_import(file_base64: str, sheet_name: str | None = None):
     """Parses and matches only — writes nothing. Returns matched/unmatched
     counts and, per unmatched category, how many rows it affects, so the
@@ -325,7 +326,7 @@ def preview_classified_history_import(file_base64: str, sheet_name: str | None =
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def commit_classified_history_import(file_base64: str, sheet_name: str | None = None):
     """Writes an Insight Cash Flow Override per matched row whose voucher
     isn't already classified — same parse+match as preview, run again
@@ -379,7 +380,7 @@ def commit_classified_history_import(file_base64: str, sheet_name: str | None = 
 # then has something to match against.
 # ─────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def preview_statement_template_import(file_base64: str, sheet_name: str | None = None,
                                       fiscal_year: int | None = None):
     """Parses and matches only — writes nothing. Reports which labels
@@ -407,13 +408,14 @@ def preview_statement_template_import(file_base64: str, sheet_name: str | None =
         "new_line_count": len(new_lines),
         "existing_line_count": len(existing_matches),
         "total_budget_cells": total_budget_cells,
+        "invalid_cells": parsed.get("invalid") or [],
         "new_lines": [{"label": l["label"], "direction": l["direction"], "section": l["section"]}
                      for l in new_lines],
         "existing_line_labels": [l["label"] for l in existing_matches],
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def commit_statement_template_import(file_base64: str, sheet_name: str | None = None,
                                      fiscal_year: int | None = None):
     """Creates any Line whose label doesn't already exist (Account Bindings
@@ -431,6 +433,9 @@ def commit_statement_template_import(file_base64: str, sheet_name: str | None = 
     except Exception:
         frappe.throw(_("file_base64 must be a base64-encoded .xlsx file."))
     parsed = parse_statement_template_sheet(file_bytes, sheet_name=sheet_name, fiscal_year=fiscal_year)
+    if parsed.get("invalid"):
+        frappe.throw(_("Nothing was imported. These cells are not amounts:") + "<br>"
+                     + "<br>".join(frappe.utils.escape_html(x) for x in parsed["invalid"][:40]))
     fy = parsed["fiscal_year_guess"]
     if not fy:
         frappe.throw(_("Could not determine the fiscal year for this sheet — pass fiscal_year explicitly."))
@@ -496,7 +501,7 @@ def commit_statement_template_import(file_base64: str, sheet_name: str | None = 
 # reimplemented standalone rather than shared.
 # ─────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def get_budget_grid(fiscal_year: int, company: str | None = None):
     """Grid is keyed by calendar month (1-12) for display, same convention
     as the allocation Budget grid — the FY-position math only matters for
@@ -521,7 +526,7 @@ def get_budget_grid(fiscal_year: int, company: str | None = None):
     return grid
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_budget_grid(fiscal_year: int, cells: str | dict, company: str | None = None):
     """cells: {line: {month(1-12): amount}}. A month key simply absent from
     a line's dict is left untouched — blank, not zero, same contract as the
@@ -584,7 +589,7 @@ def _fy_date_range(fy: int, fy_start_month: int) -> tuple[str, str]:
     return from_date, get_last_day(f"{end_year}-{end_month:02d}-01")
 
 
-@frappe.whitelist()
+@insight_api()
 def list_line_transactions(fiscal_year: int, line: str, month_index: int, company: str | None = None,
                            bank_accounts: str | list | None = None):
     """The individual transactions behind one line's Actual figure for one
@@ -673,7 +678,7 @@ def list_line_transactions(fiscal_year: int, line: str, month_index: int, compan
             "total": flt(sum(t["amount"] for t in transactions), 2)}
 
 
-@frappe.whitelist()
+@insight_api()
 def run(fiscal_year: int, company: str | None = None, bank_accounts: str | list | None = None):
     """bank_accounts: optional list of specific Bank/Cash account names to
     restrict to — default (None or empty) is every cash account for the

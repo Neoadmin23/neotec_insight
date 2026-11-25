@@ -35,6 +35,27 @@ export function BudgetTab({ report }: Props) {
   const [deriveOpen, setDeriveOpen] = useState(false);
   const [copyOpen, setCopyOpen] = useState(false);
 
+  // v3.9.9 — import / template dimension, custom accounting dimensions included
+  // (stored as "custom:<fieldname>")
+  const [impDim, setImpDim] = useState<string>(() => {
+    try { return localStorage.getItem('ni-budget-impdim') || 'cost_center'; } catch { return 'cost_center'; }
+  });
+  const [acctDims, setAcctDims] = useState<{ fieldname: string; label: string }[]>([]);
+  useEffect(() => {
+    api.listAccountingDimensions().then((d: any[]) => setAcctDims(d || [])).catch(() => setAcctDims([]));
+  }, []);
+  function setImportDim(v: string) {
+    setImpDim(v);
+    try { localStorage.setItem('ni-budget-impdim', v); } catch { /* */ }
+  }
+  function importDim(): { type: string; field: string } {
+    return impDim.startsWith('custom:') ? { type: 'custom', field: impDim.slice(7) } : { type: impDim, field: '' };
+  }
+  function dimLabelOf(type: string, field: string): string {
+    if (type === 'custom') return acctDims.find((d) => d.fieldname === field)?.label || field;
+    return DIM_LABEL[type as DimensionType] || type;
+  }
+
   const rows = report.definition.rows;
   const sourceRows = useMemo(() => rows.filter((r) => r.kind === 'source'), [rows]);
   const activeBook = books.find((b) => b.slug === activeSlug);
@@ -192,21 +213,22 @@ export function BudgetTab({ report }: Props) {
           </label>
           <button onClick={() => setCreateOpen(true)} className="primary-btn"><i className="ti ti-plus" aria-hidden /> New book</button>
           <select className="ghost-btn" title="Dimension for Template / Import"
-            defaultValue={(() => { try { return localStorage.getItem('ni-budget-impdim') || 'cost_center'; } catch { return 'cost_center'; } })()}
-            onChange={(e) => { try { localStorage.setItem('ni-budget-impdim', e.target.value); } catch { /* */ } }}>
+            value={impDim} onChange={(e) => setImportDim(e.target.value)}>
             <option value="cost_center">Cost Center</option>
             <option value="department">Department</option>
             <option value="project">Project</option>
+            {acctDims.map((d) => <option key={d.fieldname} value={`custom:${d.fieldname}`}>{d.label}</option>)}
           </select>
           <button className="ghost-btn" onClick={() => {
-            let d = 'cost_center'; try { d = localStorage.getItem('ni-budget-impdim') || 'cost_center'; } catch { /* */ }
+            const { type: d, field } = importDim();
             const url = '/api/method/neotec_insight.neotec_insight.api.budget_import.budget_import_template'
-              + `?report=${encodeURIComponent(report.name!)}&fiscal_year=${fy}&dimension_type=${d}`;
+              + `?report=${encodeURIComponent(report.name!)}&fiscal_year=${fy}&dimension_type=${d}`
+              + (field ? `&custom_dimension_fieldname=${encodeURIComponent(field)}` : '');
             window.open(url, '_blank');
           }} title="Download the bulk template: every cost center × every source row × 12 months">⬇ Template</button>
           <button className="ghost-btn" title="Export this book's grid — all rows, months, annual, formulas computed — as Excel"
             onClick={() => {
-              import('xlsx').then((XLSX) => {
+              import('../../utils/sheet').then(({ downloadXlsx }) => {
                 const head = ['Row', 'Key', ...MONTHS, 'Annual'];
                 const aoa: any[][] = [
                   [`${activeBook?.label || ''} — FY${fy}`],
@@ -224,39 +246,37 @@ export function BudgetTab({ report }: Props) {
                   const vals = Array.from({ length: 12 }, (_x, m) => cells[r.key]?.[m] || 0);
                   aoa.push([r.label, r.key, ...vals, vals.reduce((a, b) => a + b, 0)]);
                 }
-                const ws = XLSX.utils.aoa_to_sheet(aoa);
-                ws['!cols'] = [{ wch: 40 }, { wch: 18 }, ...Array.from({ length: 13 }, () => ({ wch: 13 }))];
-                const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, 'Budget');
-                XLSX.writeFile(wb, `budget-${activeBook?.slug || 'book'}-fy${fy}.xlsx`);
+                downloadXlsx([{ name: 'Budget', rows: aoa, cols: [40, 18, ...Array.from({ length: 13 }, () => 13)] }],
+                  `budget-${activeBook?.slug || 'book'}-fy${fy}.xlsx`);
               });
             }}>⬇ Excel</button>
           <label className="ghost-btn" style={{ cursor: 'pointer' }} title="Upload the filled template — creates/updates one DRAFT book per cost center with all cells">
             ⬆ Import
-            <input type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={async (e) => {
+            <input type="file" accept=".xlsx" style={{ display: 'none' }} onChange={async (e) => {
               const f = e.target.files?.[0]; if (!f) return;
-              // v2.90.0 — xlsx (SheetJS) has open advisories with no fixed
-              // release on npm. Bound what reaches the parser: a budget
-              // template, by extension and size; formulas/HTML not evaluated.
-              if (!/\.(xlsx|xls)$/i.test(f.name) || f.size > 10 * 1024 * 1024) {
-                alert('Please choose the budget template (.xlsx or .xls, at most 10 MB).');
+              // v3.9.8 — read by Insight's own narrow reader (cached values only,
+              // bounded sizes); the template is an .xlsx of at most 10 MB.
+              if (!/\.xlsx$/i.test(f.name) || f.size > 10 * 1024 * 1024) {
+                alert('Please choose the budget template (.xlsx, at most 10 MB).');
                 e.target.value = '';
                 return;
               }
               try {
-                const XLSX = await import('xlsx');   // v2.91.0 — loaded on demand
-                const wb = XLSX.read(await f.arrayBuffer(), { cellFormula: false, cellHTML: false, sheets: 0 });
-                const ws = wb.Sheets[wb.SheetNames[0]];
-                const arr: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1 });
-                const hi = arr.findIndex((r) => r[0] === 'Dimension Value');
-                if (hi < 0) { alert('Header row not found — use the downloaded template.'); return; }
-                const rows = arr.slice(hi + 1).filter((r) => r[0] && r[1]).map((r) => ({
-                  value: String(r[0]).trim(), row_key: String(r[1]).trim(),
-                  months: Object.fromEntries(Array.from({ length: 12 }, (_x, i) => [String(i), Number(r[3 + i] || 0)])),
-                }));
+                const { readFirstSheet, parseBudgetSheet } = await import('../../utils/sheet');   // loaded on demand
+                // v3.9.9 — strict: an error, a formula without a result or text in an
+                // amount cell stops the import (nothing written); blank = unchanged
+                const { rows, problems } = parseBudgetSheet(readFirstSheet(await f.arrayBuffer()));
+                if (problems.length) {
+                  alert('Nothing was imported. Fix these cells and upload again:\n'
+                    + problems.slice(0, 25).join('\n') + (problems.length > 25 ? `\n… and ${problems.length - 25} more` : ''));
+                  return;
+                }
                 if (!rows.length) { alert('No data rows found.'); return; }
-                let dimSel = 'cost_center'; try { dimSel = localStorage.getItem('ni-budget-impdim') || 'cost_center'; } catch { /* */ }
-                const res = await api.budgetImport({ report: report.name, fiscal_year: fy, dimension_type: dimSel, rows });
+                const { type: dimSel, field } = importDim();
+                if (!confirm(`Import ${rows.length} rows into FY${fy} books by ${dimLabelOf(dimSel, field)}? `
+                  + 'Months left blank keep their current amounts.')) return;
+                const res = await api.budgetImport({ report: report.name, fiscal_year: fy, dimension_type: dimSel,
+                  custom_dimension_fieldname: field || null, rows });
                 alert(`Imported: ${res.books_touched} books (${res.books_created} new), ${res.cells_written} cells.` + (res.warnings?.length ? `\nWarnings:\n` + res.warnings.join('\n') : ''));
                 reloadBooks(true);
               } catch (err: any) { alert(String(err?.message || err)); }

@@ -102,6 +102,16 @@ def allowed_companies() -> list[str]:
     return out
 
 
+def default_company() -> str | None:
+    """The user's default company if they may see it, the site default if they
+    may, otherwise the first company they may see."""
+    allowed = allowed_companies()
+    for c in (frappe.defaults.get_user_default("Company"), frappe.defaults.get_global_default("company")):
+        if c and c in allowed:
+            return c
+    return allowed[0] if allowed else None
+
+
 def is_company_restricted() -> bool:
     if frappe.session.user == "Administrator":
         return False
@@ -198,25 +208,38 @@ def check_link(doctype: str, name: str) -> None:
         frappe.throw(_("You do not have access to {0} {1}.").format(_(doctype), name), frappe.PermissionError)
 
 
+# Every form Frappe routes to a whitelisted function (v15 and v16): the plain
+# form, the explicit v1 form and the v2 form. The request hook is a first line;
+# the authoritative check is `insight_api` on each function (v3.9.9), which runs
+# whatever the route.
+METHOD_PREFIXES = ("/api/method/", "/api/v1/method/", "/api/v2/method/")
+
+
 def _target_method() -> str | None:
     try:
         path = frappe.request.path or ""
     except Exception:
         return None
-    if path.startswith("/api/method/"):
-        return path[len("/api/method/"):].strip("/")
-    if path.startswith("/api/v2/method/"):
-        return path[len("/api/v2/method/"):].strip("/")
+    for prefix in METHOD_PREFIXES:
+        if path.startswith(prefix):
+            return path[len(prefix):].strip("/").replace("/", ".")
     return None
 
 
 def enforce_request_scope() -> None:
-    """before_request hook: company and report scope for every Insight call."""
+    """Company and report scope for every Insight call.
+
+    Runs as before_request (cookie sessions) and again as an auth hook, after
+    Frappe has checked API keys / tokens (v3.9.8), so token-authenticated calls
+    are scoped too. Runs once per request per user."""
     method = _target_method()
     if not method or not method.startswith(API_PREFIX):
         return
     if frappe.session.user in ("Guest", "Administrator"):
         return
+    if getattr(frappe.local, "insight_scoped_for", None) == frappe.session.user:
+        return
+    frappe.local.insight_scoped_for = frappe.session.user
     form = frappe.local.form_dict or {}
     for k in COMPANY_ARGS:
         if form.get(k):
@@ -287,3 +310,166 @@ def readable_file(file_url: str, allowed_exts: set[str] | None = None,
         frappe.throw(_("File is too large ({0} MB; the limit is {1} MB).")
                      .format(round(size / 1048576, 1), max_bytes // 1048576))
     return file_doc, path
+
+
+# ── per-function scope (v3.9.9) ─────────────────────────────────────────────
+#
+# The request hook depends on how the call was routed. `insight_api` replaces
+# `frappe.whitelist` on every Insight endpoint and checks the arguments the
+# function actually receives — whatever the route (Desk, /api/method, /api/v1,
+# /api/v2, a token or a session) and for direct internal callers too.
+
+NESTED_ARGS = ("payload", "config", "filters", "spec", "selection")
+# Arguments that name company-owned records: the record's company must be one
+# the user may see (checked for company-restricted users).
+RECORD_ARGS = {"bank_account": "Bank Account", "bank_accounts": "Bank Account", "account": "Account",
+               "accounts": "Account", "bank_transaction": "Bank Transaction", "slip": "Insight Bank Slip",
+               "rule": "Insight Allocation Rule", "from_rule": "Insight Allocation Rule",
+               "to_rule": "Insight Allocation Rule"}
+
+
+def _names(v) -> list[str]:
+    v = _as_obj(v)
+    if isinstance(v, (list, tuple, set)):
+        return [str(x) for x in v if x and isinstance(x, (str, int))]
+    if isinstance(v, str) and "," in v and not frappe.db.exists("Account", v):
+        return [x.strip() for x in v.split(",") if x.strip()]
+    return [str(v)] if v else []
+
+
+def check_record_company(doctype: str, names) -> None:
+    """Each named record of `doctype` must belong to a company the user may see."""
+    for n in _names(names)[:2000]:
+        try:
+            company = frappe.db.get_value(doctype, n, "company")
+        except Exception:
+            return                                  # doctype without a company field
+        if company:
+            check_company(company)
+
+
+def _as_obj(v):
+    if isinstance(v, str) and v[:1] in "[{":
+        try:
+            return frappe.parse_json(v)
+        except Exception:
+            return None
+    return v
+
+
+def _check_company_value(v) -> None:
+    v = _as_obj(v)
+    if isinstance(v, (list, tuple, set)):
+        for c in v:
+            check_company(c)
+    elif v:
+        check_company(str(v))
+
+
+_EQ_OPS = ("=", "==", "in", "is")
+
+
+def _check_condition(op, value) -> None:
+    """A company condition: only one that selects companies (=, in) is checked;
+    an exclusion (!=, not in) or a pattern selects nothing by name."""
+    if str(op or "=").strip().lower() in _EQ_OPS:
+        _check_company_value(value)
+
+
+def _check_nested(obj) -> None:
+    """Company named inside a payload / config / filters (top level, or in its
+    own `filters`): dict form, or Frappe's list-of-conditions form."""
+    obj = _as_obj(obj)
+    if isinstance(obj, dict):
+        for k in ("company", "companies"):
+            v = obj.get(k)
+            if not v:
+                continue
+            if isinstance(v, (list, tuple)) and len(v) == 2 and isinstance(v[0], str) \
+                    and v[0].strip().lower() in _EQ_OPS + ("!=", "not in", "like", "not like", "is not"):
+                _check_condition(v[0], v[1])               # {"company": ["in", [...]]}
+            else:
+                _check_company_value(v)
+        inner = obj.get("filters")
+        if inner is not None and inner is not obj:
+            _check_nested(inner)
+    elif isinstance(obj, (list, tuple)):
+        for cond in obj:
+            if isinstance(cond, (list, tuple)) and len(cond) >= 3:
+                field = cond[1] if len(cond) >= 4 else cond[0]
+                if str(field) == "company":
+                    _check_condition(cond[-2], cond[-1])
+
+
+def check_call_scope(params, arguments: dict, fill: bool) -> None:
+    """Scope checks on a call's bound arguments (mutates `arguments` to fill in a
+    restricted user's only company)."""
+    for k in COMPANY_ARGS + COMPANIES_ARGS:
+        if arguments.get(k):
+            _check_company_value(arguments[k])
+    for k in REPORT_ARGS:
+        v = arguments.get(k)
+        if v and isinstance(v, str):
+            check_report(v)
+    for k, dt in DIMENSION_ARGS.items():
+        v = arguments.get(k)
+        if v and isinstance(v, str) and not v.startswith(("[", "{")):
+            check_link(dt, v)
+    for k in NESTED_ARGS:
+        if arguments.get(k):
+            _check_nested(arguments[k])
+    if is_company_restricted():
+        for k, dt in RECORD_ARGS.items():
+            if arguments.get(k):
+                check_record_company(dt, arguments[k])
+        vt, vn = arguments.get("voucher_type"), arguments.get("voucher_no") or arguments.get("voucher_name")
+        if vt and vn and isinstance(vt, str):
+            try:
+                if frappe.get_meta(vt).has_field("company"):
+                    check_record_company(vt, vn)
+            except Exception:
+                pass
+    if fill and "company" in params and not arguments.get("company") and is_company_restricted():
+        allowed = allowed_companies()
+        if len(allowed) != 1:
+            frappe.throw(_("Choose a company."), frappe.PermissionError)
+        arguments["company"] = allowed[0]
+
+
+def scoped(fn):
+    """Wrap an endpoint so every call is checked against the caller's scope."""
+    import functools
+    sig = inspect.signature(fn)
+    params = sig.parameters
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        user = frappe.session.user
+        if user in ("Administrator", "Guest"):
+            return fn(*args, **kwargs)
+        try:
+            bound = sig.bind_partial(*args, **kwargs)
+        except TypeError:
+            return fn(*args, **kwargs)           # Frappe reports the bad arguments
+        depth = getattr(frappe.local, "insight_scope_depth", 0)
+        # Fill in a restricted user's company only on the outermost call: an
+        # endpoint that calls another on purpose without a company keeps working.
+        check_call_scope(params, bound.arguments, fill=depth == 0)
+        frappe.local.insight_scope_depth = depth + 1
+        try:
+            return fn(*bound.args, **bound.kwargs)
+        finally:
+            frappe.local.insight_scope_depth = depth
+
+    wrapper.insight_scoped = True
+    return wrapper
+
+
+def insight_api(*wargs, **wkw):
+    """`frappe.whitelist` for Insight endpoints, with scope checks on every call."""
+    if len(wargs) == 1 and callable(wargs[0]) and not wkw:
+        return frappe.whitelist()(scoped(wargs[0]))
+
+    def deco(fn):
+        return frappe.whitelist(*wargs, **wkw)(scoped(fn))
+    return deco

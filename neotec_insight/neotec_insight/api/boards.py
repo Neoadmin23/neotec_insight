@@ -11,7 +11,7 @@ import json
 import frappe
 from frappe import _
 
-from neotec_insight.neotec_insight.utils.access import require_finance_read
+from neotec_insight.neotec_insight.utils.access import insight_api, require_finance_read
 
 DT = "Insight Board"
 VISUALS = ("kpi", "bar", "line", "area", "pie", "waterfall", "table", "pivot")
@@ -54,7 +54,7 @@ def clean_layout(layout) -> list[dict]:
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def list_boards():
     require_finance_read()
     out = []
@@ -66,7 +66,7 @@ def list_boards():
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def get_board(name=None):
     require_finance_read()
     doc = frappe.get_doc(DT, name)
@@ -77,7 +77,7 @@ def get_board(name=None):
             "can_edit": _can_edit(doc), "owner": doc.owner}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_board(name=None, title=None, layout=None, filters=None, shared_roles=None):
     require_finance_read()
     layout = clean_layout(json.loads(layout) if isinstance(layout, str) else layout)
@@ -97,7 +97,7 @@ def save_board(name=None, title=None, layout=None, filters=None, shared_roles=No
     return {"name": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_board(name=None):
     doc = frappe.get_doc(DT, name)
     if not _can_edit(doc):
@@ -128,7 +128,7 @@ def _studio_dataset(report: str, f: dict) -> dict:
             "chart": None, "notes": [], "applied": [x["field"] for x in extra]}
 
 
-@frappe.whitelist()
+@insight_api()
 def run_visual(source=None, filters=None):
     """Data for one visual, in the Analysis Pack dataset shape."""
     require_finance_read()
@@ -144,7 +144,7 @@ def run_visual(source=None, filters=None):
     frappe.throw(_("Unknown visual source."))
 
 
-@frappe.whitelist()
+@insight_api()
 def sources():
     """What a visual can show: the analyses and the Studio reports."""
     require_finance_read()

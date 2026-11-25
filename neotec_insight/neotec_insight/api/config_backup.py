@@ -6,6 +6,7 @@ names, so the endpoints keep their `api.report.<name>` addresses."""
 import frappe
 from frappe.utils import cint
 
+from neotec_insight.neotec_insight.utils.access import insight_api
 from neotec_insight.neotec_insight.utils.config_backup_registry import (
     EXCLUDED_FROM_CONFIG_BACKUP,
     compute_coverage,
@@ -18,7 +19,7 @@ def _require_read() -> None:
     require_finance_read()
 
 
-@frappe.whitelist()
+@insight_api()
 def export_configuration(sections=None):
     """Bundle everything Insight holds into one portable JSON object.
 
@@ -42,7 +43,7 @@ def export_configuration(sections=None):
     return build_bundle(sel or None)
 
 
-@frappe.whitelist()
+@insight_api()
 def config_areas():
     """Backup areas for the checkbox list, grouped, each with its doctypes,
     kind (config/data) and whether it was added automatically."""
@@ -58,7 +59,7 @@ def config_areas():
     return list(areas.values())
 
 
-@frappe.whitelist()
+@insight_api()
 def check_config_backup_coverage():
     """Every Insight doctype (module='Neotec Insight', not a child table)
     against the registry. Since v2.89.0 an unlabelled doctype is still backed
@@ -74,7 +75,7 @@ def check_config_backup_coverage():
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def config_section_counts():
     """Record count per backed-up doctype, for the backup selector."""
     _require_read()
@@ -90,7 +91,7 @@ def _app_version():
         return ""
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def import_configuration(payload=None, mode="replace", sections=None, allow_partial=0,
                          allow_without_snapshot=0):
     """Restore a bundle produced by export_configuration (or a snapshot).
@@ -106,8 +107,8 @@ def import_configuration(payload=None, mode="replace", sections=None, allow_part
     * Doctypes this site does not have are skipped and listed, not fatal.
     """
     frappe.only_for("System Manager")
-    from neotec_insight.neotec_insight.utils.backup_engine import bundle_from_json, restore_bundle
     from neotec_insight.neotec_insight.utils import snapshots
+    from neotec_insight.neotec_insight.utils.backup_engine import bundle_from_json, restore_bundle
     payload = bundle_from_json(payload)
     if not payload or "data" not in payload:
         frappe.throw("Invalid configuration bundle.")

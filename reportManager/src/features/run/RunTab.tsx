@@ -2476,7 +2476,7 @@ function exportPivotCsv(result: PivotResult, visible: Set<string>, totalLast: bo
 
 // v2.41.0 — the Combo pivot finally exports like everything else.
 function exportPivotXlsx(result: PivotResult, visible: Set<string>, totalLast: boolean) {
-  import('xlsx').then((XLSX) => {
+  import('../../utils/sheet').then(({ downloadXlsx }) => {
     const dims = result.dimensions.filter((d) => visible.has(d.name));
     const head = ['P&L line', ...(!totalLast ? ['Total'] : []), ...dims.map((d) => d.label), ...(totalLast ? ['Total'] : [])];
     const aoa: any[][] = [
@@ -2492,11 +2492,8 @@ function exportPivotXlsx(result: PivotResult, visible: Set<string>, totalLast: b
         ...dims.map((d) => Math.round(r.by_dim[d.name] || 0)),
         ...(totalLast ? [Math.round(r.total)] : [])]);
     }
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{ wch: 42 }, ...head.slice(1).map(() => ({ wch: 16 }))];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Pivot');
-    XLSX.writeFile(wb, `${result.report.slug}-pivot-${result.filters.pivot_by}.xlsx`);
+    downloadXlsx([{ name: 'Pivot', rows: aoa, cols: [42, ...head.slice(1).map(() => 16)] }],
+      `${result.report.slug}-pivot-${result.filters.pivot_by}.xlsx`);
   });
 }
 

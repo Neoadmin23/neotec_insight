@@ -6,6 +6,8 @@ names, so the endpoints keep their `api.report.<name>` addresses."""
 import frappe
 from frappe import _
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 
 def _abs_file_url(url: str) -> str:
     """Site-absolute URL for a Frappe /files path; pass anything else through."""
@@ -19,7 +21,7 @@ def _abs_file_url(url: str) -> str:
     return url
 
 
-@frappe.whitelist()
+@insight_api()
 def company_brand(company: str | None = None) -> dict:
     """Name, logo and statutory identifiers for the header brand block.
 
@@ -38,7 +40,7 @@ def company_brand(company: str | None = None) -> dict:
             company = frappe.defaults.get_user_default("Company") \
                 or frappe.defaults.get_global_default("company") or ""
         if not company:
-            rows = frappe.get_all("Company", fields=["name"], order_by="company_name asc",
+            rows = frappe.get_list("Company", fields=["name"], order_by="company_name asc",
                                   limit_page_length=1)
             company = rows[0]["name"] if rows else ""
         if not company:
@@ -79,7 +81,7 @@ def company_brand(company: str | None = None) -> dict:
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_company_logo(company: str, logo_url: str = "") -> dict:
     """Write an uploaded logo back to the Company master.
 

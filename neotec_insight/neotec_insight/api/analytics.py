@@ -7,6 +7,7 @@ name so the `api.report.<name>` endpoint addresses keep working."""
 import json
 import frappe
 from frappe.utils import cint
+from neotec_insight.neotec_insight.utils.access import insight_api
 from neotec_insight.neotec_insight.utils.execution import execute_report, load_flag_to_accounts
 from neotec_insight.neotec_insight.api.report_shared import _require_read, _resolve_report_doc, _sanitise_dimension_filters
 
@@ -15,7 +16,7 @@ from neotec_insight.neotec_insight.api.report_shared import _require_read, _reso
 # Financial ratios (v1.9.24) — profitability, liquidity, efficiency
 # ───────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def get_financial_ratios(company: str, fiscal_year: str | int) -> dict:
     """Standard financial ratios for the management dashboard.
 
@@ -170,7 +171,7 @@ def get_financial_ratios(company: str, fiscal_year: str | int) -> dict:
 # Rolling-12-month trends (v1.9.37)
 # ───────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def get_rolling_12(
     report: str,
     fiscal_year: str | int,
@@ -323,7 +324,7 @@ def _hhi(shares: list[float]) -> float:
     return sum(s * s for s in shares)
 
 
-@frappe.whitelist()
+@insight_api()
 def get_fragility_radar(
     company: str,
     fiscal_year: str | int,
@@ -571,7 +572,7 @@ def _concentration_block(items, item_key, item_label, total, top_n, metric_label
 # path and a separate release if needed.
 
 
-@frappe.whitelist()
+@insight_api()
 def get_multi_year_trend(
     report: str,
     end_year: int,
@@ -618,6 +619,9 @@ def get_multi_year_trend(
 
     # ── Total-by-year pass ────────────────────────────────────────────────
     rows_by_key: dict[str, dict] = {}
+    # v3.9.9 — a year (or branch-year) that could not be produced, or whose
+    # formulas failed, is listed with the result instead of passing for zero
+    failed: list[str] = []
     for y in year_list:
         try:
             res = execute_report(
@@ -631,7 +635,11 @@ def get_multi_year_trend(
                 dimension_filters=dim_filters_safe or None,
             )
         except Exception:
+            frappe.log_error(title="Insight multi-year trend: year failed", message=f"{company} FY{y}")
+            failed.append(f"FY{y}")
             res = {"rows": []}
+        if res.get("formula_errors"):
+            failed.append(f"FY{y}: " + ", ".join(v.get("label") or k for k, v in res["formula_errors"].items()))
         for r in (res.get("rows") or []):
             k = r.get("key")
             if not k:
@@ -704,6 +712,8 @@ def get_multi_year_trend(
             )
             branches_list = [r["branch"] for r in br_rows]
         except Exception:
+            frappe.log_error(title="Insight multi-year trend: branch list failed")
+            failed.append("branch list")
             branches_list = []
 
         for br in branches_list:
@@ -722,6 +732,9 @@ def get_multi_year_trend(
                         dimension_filters=dim_filters_safe or None,
                     )
                 except Exception:
+                    frappe.log_error(title="Insight multi-year trend: branch year failed",
+                                     message=f"{company} {br} FY{y}")
+                    failed.append(f"{br} FY{y}")
                     res = {"rows": []}
                 for r in (res.get("rows") or []):
                     k = r.get("key")
@@ -744,8 +757,9 @@ def get_multi_year_trend(
         "rows": list(rows_by_key.values()),
         "kpi_rows": ["total_revenue", "gross_profit", "ebitda", "net_income", "gross_margin_pct"],
         "branches": branches_data,
-        "synthesis": synthesis,
+        "synthesis": synthesis if not failed else "",
         "breakdown": breakdown,
+        "failed": failed,
     }
 
 

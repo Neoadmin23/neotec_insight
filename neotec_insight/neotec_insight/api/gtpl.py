@@ -9,6 +9,7 @@ from __future__ import annotations
 import frappe
 from frappe import _
 from frappe.utils import flt
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 from ..utils.gtpl_core import (  # noqa: F401  — re-exported for callers
     TOLERANCE,
@@ -228,7 +229,7 @@ def build_plan(company: str, from_date: str, to_date: str) -> dict:
     return plan
 
 
-@frappe.whitelist()
+@insight_api()
 def gtpl_preview(company=None, from_date=None, to_date=None):
     """What the rule would do to this period. Read-only; changes nothing."""
     from .health import _default_company
@@ -240,7 +241,7 @@ def gtpl_preview(company=None, from_date=None, to_date=None):
     return build_plan(company, from_date, to_date)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def apply_gtpl_adjustments(company=None, from_date=None, to_date=None):
     """Write the plan out as Insight VAT Adjustment rows.
 

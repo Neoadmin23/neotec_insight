@@ -4,6 +4,7 @@ import json
 
 import frappe
 from frappe import _
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 
 
@@ -29,7 +30,7 @@ def _require_write(doctype: str) -> None:
         )
 
 
-@frappe.whitelist()
+@insight_api()
 def list_dashboards() -> list[dict]:
     _require_read()
     return frappe.get_all(
@@ -40,7 +41,7 @@ def list_dashboards() -> list[dict]:
     )
 
 
-@frappe.whitelist()
+@insight_api()
 def get_dashboard(dashboard: str) -> dict:
     _require_read()
     name = frappe.db.get_value("Insight Dashboard", {"slug": dashboard}, "name") or dashboard
@@ -56,7 +57,7 @@ def get_dashboard(dashboard: str) -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_dashboard(payload: str | dict) -> dict:
     _require_write("Insight Dashboard")
     data = frappe.parse_json(payload)
@@ -80,7 +81,7 @@ def save_dashboard(payload: str | dict) -> dict:
     return {"name": doc.name, "slug": doc.slug}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_dashboard(name: str) -> dict:
     _require_read()
     frappe.delete_doc("Insight Dashboard", name)

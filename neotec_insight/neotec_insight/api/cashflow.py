@@ -21,6 +21,8 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, getdate
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 from .health import _default_company
 
 _CASH_TYPES = ("Bank", "Cash")
@@ -95,7 +97,7 @@ def _cash_balance(company, cash_accounts, upto_date):
     return flt(r[0]["b"], 2) if r else 0.0
 
 
-@frappe.whitelist()
+@insight_api()
 def cash_flow(company=None, from_date=None, to_date=None):
     """Statement of Cash Flows (indirect) for the period."""
     company = company or _default_company()
@@ -196,7 +198,7 @@ def cash_flow(company=None, from_date=None, to_date=None):
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def company_branding():
     """Companies with their logo URL — feeds the logo-derived colour theme."""
     fields = ["name", "company_name"]
@@ -205,7 +207,7 @@ def company_branding():
             fields.append("company_logo")
     except Exception:
         pass
-    rows = frappe.get_all("Company", fields=fields, order_by="name")
+    rows = frappe.get_list("Company", fields=fields, order_by="name", limit_page_length=0)
     return [{"name": r["name"],
              "label": r.get("company_name") or r["name"],
              "logo": r.get("company_logo") or ""} for r in rows]

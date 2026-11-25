@@ -7,6 +7,7 @@ import json
 import frappe
 from frappe import _
 from frappe.utils import cint
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 from neotec_insight.neotec_insight.utils import snapshots
 from neotec_insight.neotec_insight.utils.backup_engine import (
@@ -27,7 +28,7 @@ def _ready():
         frappe.throw(_("The snapshot store is not installed yet. Run Migrate Database."))
 
 
-@frappe.whitelist()
+@insight_api()
 def list_snapshots(limit=80):
     _sm()
     if not snapshots._store_ready():
@@ -40,14 +41,14 @@ def list_snapshots(limit=80):
     return {"ready": True, "rows": rows}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def take_snapshot(label=None):
     _sm()
     _ready()
     return snapshots.take("manual", label=(label or "").strip() or None)
 
 
-@frappe.whitelist()
+@insight_api()
 def snapshot_bundle(name):
     """The full bundle, in Backup > Export format, for download."""
     _sm()
@@ -55,7 +56,7 @@ def snapshot_bundle(name):
     return snapshots.load(name)
 
 
-@frappe.whitelist()
+@insight_api()
 def compare_snapshot(name):
     """Record counts in the snapshot against the site now, per doctype."""
     _sm()
@@ -69,7 +70,7 @@ def compare_snapshot(name):
     return {"name": name, "rows": rows}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def restore_snapshot(name, mode="merge", sections=None, allow_partial=0, allow_without_snapshot=0):
     """Restore a snapshot. A pre-restore snapshot is taken first, and the
     restore is all-or-nothing unless allow_partial is set."""
@@ -84,7 +85,7 @@ def restore_snapshot(name, mode="merge", sections=None, allow_partial=0, allow_w
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def pin_snapshot(name, pinned=1):
     _sm()
     _ready()
@@ -93,7 +94,7 @@ def pin_snapshot(name, pinned=1):
     return {"ok": True}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_snapshot(name):
     _sm()
     _ready()

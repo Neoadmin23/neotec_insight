@@ -4,13 +4,14 @@ v2.92.0 — moved unchanged out of api/report.py, which re-exports every
 name so the `api.report.<name>` endpoint addresses keep working."""
 
 import frappe
+from neotec_insight.neotec_insight.utils.access import insight_api
 from neotec_insight.neotec_insight.api.report_shared import _require_read, _require_write
 
 
 # ─── Saved Dashboards (v1.7) ─────────────────────────────────────────────
 
 
-@frappe.whitelist()
+@insight_api()
 def list_dashboards(report: str | None = None) -> list[dict]:
     """Return dashboards visible to the current user.
 
@@ -51,7 +52,7 @@ def list_dashboards(report: str | None = None) -> list[dict]:
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def get_dashboard(dashboard: str) -> dict:
     """Return a dashboard's full content (tiles + filters)."""
     _require_read()
@@ -71,7 +72,7 @@ def get_dashboard(dashboard: str) -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_dashboard(payload: str | dict) -> dict:
     """Create or update a dashboard.
 
@@ -153,7 +154,7 @@ def save_dashboard(payload: str | dict) -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_dashboard(dashboard: str) -> dict:
     """Delete a dashboard. Owner can always delete; other users need a finance role."""
     _require_write("Insight Dashboard")

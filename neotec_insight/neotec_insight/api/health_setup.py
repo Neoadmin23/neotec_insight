@@ -9,6 +9,8 @@ import re
 import frappe
 from frappe import _
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 from .health import _default_company
 
 _TRADE = r"trade|customer|عملاء|تجاري"
@@ -57,7 +59,7 @@ def _suggest(acc):
     return None
 
 
-@frappe.whitelist()
+@insight_api()
 def scan_account_types(company=None):
     """Scan the Chart of Accounts and return suggested account-type corrections."""
     company = company or _default_company()
@@ -89,7 +91,7 @@ def scan_account_types(company=None):
     return {"company": company, "can_write": can_write, "suggestions": out}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def apply_account_types(changes=None, company=None):
     """Apply selected account-type changes. changes = [{account, account_type}, ...]."""
     if isinstance(changes, str):
@@ -124,7 +126,7 @@ def apply_account_types(changes=None, company=None):
 # add-back, so EBIT/EBITDA are exact regardless of account naming language or
 # missing account_type. Mirrors the precedence used in health._metrics.
 # ─────────────────────────────────────────────────────────────────────────────
-from .health import INTEREST_KEYWORDS, DEPRECIATION_KEYWORDS  # noqa: E402
+from .health import DEPRECIATION_KEYWORDS, INTEREST_KEYWORDS  # noqa: E402
 
 
 def _kw_hits(expense_accounts, keywords):
@@ -133,7 +135,7 @@ def _kw_hits(expense_accounts, keywords):
             if a.get("account_name") and any(k in a["account_name"].lower() for k in kws)}
 
 
-@frappe.whitelist()
+@insight_api()
 def list_ebitda_addbacks(company=None):
     """Return every Expense account with how it is currently counted toward
     EBIT/EBITDA, and the source of that decision — so the user can see and
@@ -196,7 +198,7 @@ def list_ebitda_addbacks(company=None):
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_ebitda_addbacks(company=None, changes=None):
     """Upsert/clear explicit add-back tags. changes = [{account, category}, ...]
     where category is 'Interest', 'Depreciation', or '' (remove)."""

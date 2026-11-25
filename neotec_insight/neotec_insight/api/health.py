@@ -7,6 +7,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 # ERPNext account-type conventions used to classify balances.
 NON_CURRENT_ASSET_TYPES = {"Fixed Asset", "Capital Work in Progress"}
 COGS_TYPES = {"Cost of Goods Sold", "Stock Adjustment"}
@@ -47,9 +49,9 @@ def _require_read() -> None:
 
 
 def _default_company():
-    return (frappe.defaults.get_user_default("Company")
-            or frappe.defaults.get_global_default("company")
-            or (frappe.get_all("Company", limit=1, pluck="name", order_by="modified desc") or [None])[0])
+    """The user's default company when they may see it, else their first one (v3.9.9)."""
+    from neotec_insight.neotec_insight.utils.access import default_company
+    return default_company()
 
 
 def _metrics(company, fy_start, fy_end):
@@ -365,7 +367,7 @@ _BUCKETS = {
 }
 
 
-@frappe.whitelist()
+@insight_api()
 def health_breakdown(company=None, bucket=None, to_date=None):
     """List the individual accounts (with balances) that make up a building
     block — the evidence behind a ratio."""
@@ -415,7 +417,7 @@ def health_breakdown(company=None, bucket=None, to_date=None):
                       "value": round(flt(r["value"]), 2)} for r in rows], "total": total}
 
 
-@frappe.whitelist()
+@insight_api()
 def financial_health(company=None, to_date=None, years=3, fiscal_year=None):
     """Full Financial Health report: current-period ratios by section, overall
     score, executive summary, and a multi-year trend of headline ratios."""
@@ -475,7 +477,7 @@ def financial_health(company=None, to_date=None, years=3, fiscal_year=None):
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def health_ai_analysis(company=None, fiscal_year=None, lang="en"):
     """Deeper, AI-written analysis grounded in the computed ratios."""
     _require_read()
@@ -490,6 +492,7 @@ def health_ai_analysis(company=None, fiscal_year=None, lang="en"):
         "raw": data["raw"], "trend": data["trend"],
     }
     import json
+
     from neotec_insight.neotec_insight.api.ai import ask_ai
     question = (
         "You are a senior CFO and financial analyst advising an SME owner. Based on the financial "
@@ -507,7 +510,7 @@ def health_ai_analysis(company=None, fiscal_year=None, lang="en"):
     return ask_ai(question=question, company=company, context=json.dumps(ctx, default=str), lang=lang)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def start_health_ai_analysis(company=None, fiscal_year=None, lang="en"):
     """v2.95.1 — the same analysis as a background job: the model may take
     longer than the web gateway allows (504), so the screen polls

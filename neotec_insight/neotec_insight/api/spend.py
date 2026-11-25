@@ -10,11 +10,12 @@ from frappe import _
 from frappe.utils import flt, getdate
 
 from neotec_insight.neotec_insight.utils import spend_core as core
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 CARD_WORDS = ("credit card", "card payment", "بطاقة", "visa payment", "mastercard payment")
 
 
-@frappe.whitelist()
+@insight_api()
 def audit(company=None, from_date=None, to_date=None):
     from neotec_insight.neotec_insight.utils.access import check_company, require_finance_read
     require_finance_read()

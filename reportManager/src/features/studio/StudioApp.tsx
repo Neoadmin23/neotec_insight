@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { downloadXlsx } from '../../utils/sheet';
 import { api } from '../../utils/api';
 import { t } from '../../utils/i18n';
 import StudioChart from './StudioChart';
@@ -327,8 +327,7 @@ export default function StudioApp() {
     const aoa: any[][] = [[title || doctype], [`${p.agg} of ${p.value_label}`], header];
     p.rows.forEach((r: any) => aoa.push([r.key, ...p.columns.map((c: string) => r.cells[c] ?? 0), r.total]));
     aoa.push(['TOTAL', ...p.columns.map((c: string) => p.col_totals[c] ?? 0), p.grand_total]);
-    const ws = XLSX.utils.aoa_to_sheet(aoa); const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Pivot'); XLSX.writeFile(wb, `studio_pivot_${doctype || 'report'}.xlsx`);
+    downloadXlsx([{ name: 'Pivot', rows: aoa }], `studio_pivot_${doctype || 'report'}.xlsx`);
   }
 
   function exportExcel() {
@@ -361,8 +360,7 @@ export default function StudioApp() {
       aoa.push([]);
     } else push(result.rows || []);
     aoa.push(subRow('TOTAL', result.grand_total || {}));
-    const ws = XLSX.utils.aoa_to_sheet(aoa); const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Report'); XLSX.writeFile(wb, `studio_${doctype || 'report'}.xlsx`);
+    downloadXlsx([{ name: 'Report', rows: aoa }], `studio_${doctype || 'report'}.xlsx`);
   }
 
   const fmtDMY = (v: any) => {

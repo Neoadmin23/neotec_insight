@@ -50,7 +50,7 @@ def _previous_full(kind: str | None = None) -> dict | None:
     if kind:
         filters["snapshot_type"] = kind
     rows = frappe.get_all(DT, filters=filters,
-                          fields=["name", "fingerprint", "counts_json", "creation"],
+                          fields=["name", "fingerprint", "counts_json", "creation", "alert"],
                           order_by="creation desc", limit_page_length=1)
     return rows[0] if rows else None
 
@@ -71,14 +71,19 @@ def take(kind: str = "manual", label: str | None = None, sections=None,
     if not _store_ready():
         # First migrate onto 2.89.0: the snapshot table does not exist yet.
         # Keep the copy as a private file; after_migrate adopts it.
-        return _store_as_file(kind, label, bundle, commit)
+        r = _store_as_file(kind, label, bundle, commit)
+        r.update(incomplete=bool(bundle.get("errors")), errors=bundle.get("errors") or [])
+        return r
 
-    if dedupe:
+    # v3.9.8 — an incomplete capture is never deduplicated into "skipped": it is
+    # stored and flagged every time, and only a complete stored snapshot is reused.
+    if dedupe and not bundle.get("errors"):
         prev = (_previous_full(kind) if not sections else
                 (frappe.get_all(DT, filters={"snapshot_type": kind, "sections": json.dumps(sections)},
-                                fields=["name", "fingerprint"], order_by="creation desc",
+                                fields=["name", "fingerprint", "alert"], order_by="creation desc",
                                 limit_page_length=1) or [None])[0])
-        if prev and prev.get("fingerprint") == fp:
+        if (prev and prev.get("fingerprint") == fp
+                and not str(prev.get("alert") or "").startswith("INCOMPLETE")):
             return {"name": prev["name"], "skipped": True, "alert": "", "records": records}
 
     alert = ""

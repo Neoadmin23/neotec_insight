@@ -60,8 +60,7 @@ class Flow(unittest.TestCase):
         import frappe
         self.frappe = frappe
         self.site.table("File")["f"] = {"name": "f", "file_url": "/files/sample.pdf"}
-        ff.Document.get_content = lambda self: b"%PDF"
-        self.addCleanup(lambda: delattr(ff.Document, "get_content"))
+        ff.stage_files(self)          # v3.9.8 — PDFs are read through readable_file
         from neotec_insight.neotec_insight.api import bankrec, statement_reader
         self.br, self.sr = bankrec, statement_reader
         self.pages = second_bank()

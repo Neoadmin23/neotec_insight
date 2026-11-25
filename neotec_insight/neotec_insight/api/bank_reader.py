@@ -19,6 +19,7 @@ from typing import Any
 import frappe
 from frappe import _
 from frappe.utils import flt, getdate
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 # ---- config -----------------------------------------------------------------
 
@@ -471,7 +472,7 @@ def _require_write(doctype: str) -> None:
         )
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def read_slip(file_url: str, company: str | None = None) -> dict:
     """Read an uploaded slip (PDF/image) into a staged Insight Bank Slip.
 
@@ -548,7 +549,7 @@ def _resolve_supplier(name: str | None) -> str | None:
         or frappe.db.get_value("Supplier", {"name": name}, "name")
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def stage_draft_payment_entry(slip: str) -> dict:
     """Create a DRAFT (unsubmitted) Payment Entry from a staged slip, writing the
     bank reference so reconciliation can later auto-match it. Never submits.
@@ -635,7 +636,7 @@ def stage_draft_payment_entry(slip: str) -> dict:
 
 # ---- pickers (whitelisted): models + parties --------------------------------
 
-@frappe.whitelist()
+@insight_api()
 def list_ollama_models() -> dict:
     """Return the models actually pulled on the configured Ollama host, so the
     UI can show a dropdown instead of a typed guess."""
@@ -671,7 +672,7 @@ _PARTY_FIELDS = {
 }
 
 
-@frappe.whitelist()
+@insight_api()
 def search_parties(party_type: str, txt: str = "", limit: int = 20) -> list[dict]:
     """Rich supplier/customer search for the review dropdown — returns the full
     identifying detail (name, tax id, group, currency, contact) so the user can
@@ -694,7 +695,7 @@ def search_parties(party_type: str, txt: str = "", limit: int = 20) -> list[dict
     return rows
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_slip_party(slip: str, party_type: str, party: str) -> dict:
     """Persist the user's party choice on the staged slip before posting."""
     _require_read()
@@ -736,7 +737,7 @@ def _map_to_journal_entry(data: dict) -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def read_slip_into(file_url: str, target_doctype: str | None = None,
                    company: str | None = None) -> dict:
     """Read a slip and return the field map for the document the user is in
@@ -762,7 +763,7 @@ def read_slip_into(file_url: str, target_doctype: str | None = None,
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def list_slips(limit: int = 25, status: str | None = None) -> list[dict]:
     """Recent staged slips for the Insight Bank tab."""
     _require_read()
@@ -779,7 +780,7 @@ def list_slips(limit: int = 25, status: str | None = None) -> list[dict]:
 
 # ---- account pickers (whitelisted) -----------------------------------------
 
-@frappe.whitelist()
+@insight_api()
 def search_accounts(company: str, txt: str = "", root_type: str | None = None,
                     limit: int = 20) -> list[dict]:
     """Leaf GL accounts for the 'book against' dropdown. The user reads the slip
@@ -801,7 +802,7 @@ def search_accounts(company: str, txt: str = "", root_type: str | None = None,
         limit_page_length=int(limit), order_by="account_number, account_name")
 
 
-@frappe.whitelist()
+@insight_api()
 def search_bank_accounts(company: str = "", txt: str = "", limit: int = 20) -> list[dict]:
     """Bank Account records (with their GL account) for the source/paid-from
     dropdown. Company optional (statements don't carry one)."""
@@ -821,7 +822,7 @@ def search_bank_accounts(company: str = "", txt: str = "", limit: int = 20) -> l
         limit_page_length=int(limit), order_by="modified desc")
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_slip_accounts(slip: str, bank_account: str | None = None,
                       account: str | None = None) -> dict:
     """Persist the user's account choices on the slip before staging."""
@@ -836,7 +837,7 @@ def set_slip_accounts(slip: str, bank_account: str | None = None,
             "suggested_account": s.suggested_account}
 
 
-@frappe.whitelist()
+@insight_api()
 def get_slip(slip: str) -> dict:
     """Full slip detail for the review panel (incl. description + raw text)."""
     _require_read()
@@ -857,7 +858,7 @@ def get_slip(slip: str) -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_slip_direction(slip: str, direction: str) -> dict:
     """Manual inward/outward correction (also useful when the company couldn't be
     auto-identified)."""

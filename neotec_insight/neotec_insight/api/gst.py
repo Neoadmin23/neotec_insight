@@ -12,6 +12,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 from .health import _default_company
 
 HEADS = ["cgst", "sgst", "igst", "cess"]
@@ -60,7 +62,7 @@ def _gl_sum(company, accounts, from_date, to_date, credit_positive):
     return v if credit_positive else flt(-v, 2)
 
 
-@frappe.whitelist()
+@insight_api()
 def gst_summary(company=None, from_date=None, to_date=None):
     company = company or _default_company()
     if not frappe.has_permission("GL Entry", "read"):
@@ -102,7 +104,7 @@ def gst_summary(company=None, from_date=None, to_date=None):
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def gst_head_drill(company=None, from_date=None, to_date=None, side="output", head="cgst"):
     company = company or _default_company()
     if not frappe.has_permission("GL Entry", "read"):

@@ -64,13 +64,17 @@ export function ImportHeadCountsModal({ rule, year, onClose, onDone }: Props) {
           {!text.trim() && <div className="bk-hint">{t('The box is empty — the grey lines are only an example.')}</div>}
           {err && <div className="alloc-warn">{err}</div>}
           {res && (
-            <div className={res.unmatched?.length ? 'alloc-warn' : 'alloc-ok'}>
+            <div className={res.unmatched?.length || res.problems?.length ? 'alloc-warn' : 'alloc-ok'}>
               <strong>{res.dry_run ? t('Check') : t('Imported')}:</strong>{' '}
               {res.created} {t('new')} · {res.updated} {t('replaced')} · {res.skipped_existing} {t('left as they were')}
               {res.skipped_frozen ? ` · ${res.skipped_frozen} ${t('frozen, untouched')}` : ''}
               {!!res.unmatched?.length && (
                 <div>{t('Not matched to a cost centre:')} <strong>{res.unmatched.join(', ')}</strong>.{' '}
                   {t('Nothing was imported. Correct the names (they must match the cost centre names in ERPNext) and press Import again.')}</div>
+              )}
+              {!!res.problems?.length && (
+                <div>{t('These cells are not numbers:')} <strong>{res.problems.slice(0, 12).join('; ')}</strong>.{' '}
+                  {t('Nothing was imported. Correct them and press Import again.')}</div>
               )}
             </div>
           )}
@@ -81,7 +85,7 @@ export function ImportHeadCountsModal({ rule, year, onClose, onDone }: Props) {
             <button className="bk-btn bk-primary" disabled={busy || !text.trim() || done}
               onClick={async () => {
                 const r: any = await go(true);
-                if (r && !r.unmatched?.length) await go(false);
+                if (r && !r.unmatched?.length && !r.problems?.length) await go(false);
               }}>{busy ? t('Working…') : t('Import')}</button>
             <button className="bk-btn" onClick={onClose}>{t('Close')}</button>
           </div>

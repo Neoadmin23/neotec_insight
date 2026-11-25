@@ -19,6 +19,8 @@ import frappe
 from frappe import _
 from frappe.utils.pdf import get_pdf
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 # Anything that can execute or reach back into the host is stripped. The print
 # documents are static markup — tables, inline CSS and an <img> for the logo —
 # so this costs nothing legitimate.
@@ -148,7 +150,7 @@ def _restrict_resources(html: str, hosts: set[str] | None = None) -> str:
 	return attr_re.sub(attr, html)
 
 
-@frappe.whitelist()
+@insight_api()
 def render_pdf(html: str, filename: str = "report", orientation: str = "Landscape",
                page_size: str = "A4"):
 	"""Render an Insight print document to PDF and return it as a download."""

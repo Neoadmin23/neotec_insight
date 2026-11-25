@@ -13,6 +13,7 @@ import json
 
 import frappe
 from frappe.utils import cint, flt, get_last_day
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 from neotec_insight.neotec_insight.api.cash_flow_forecast import (
     _require_read,
@@ -53,7 +54,7 @@ def _fy_date_range(fiscal_year: int, company: str | None) -> tuple[str, str]:
 # just calls .save() and lets it validate.
 # ─────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def list_rules(status: str | None = None):
     _require_read()
     filters = {"status": status} if status else {}
@@ -67,7 +68,7 @@ def list_rules(status: str | None = None):
         order_by="modified desc", limit_page_length=0)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def set_rule_status(name: str, status: str):
     """The only way a rule moves through its lifecycle. Never called
     automatically by mining or by the Queue — always a deliberate action a
@@ -79,7 +80,7 @@ def set_rule_status(name: str, status: str):
     return doc.as_dict()
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def mine_rules(min_support: int = 3, min_purity: float = 95.0):
     """Generates Candidates from confirmed Override history — never
     anything higher-status than Candidate, and never overwrites an existing
@@ -168,7 +169,7 @@ def _claimed_voucher_keys(company: str | None, from_date, to_date,
     return claimed
 
 
-@frappe.whitelist()
+@insight_api()
 def list_unclassified_transactions(fiscal_year: int, company: str | None = None,
                                    bank_accounts: str | list | None = None, limit: int = 200):
     _require_read()
@@ -243,7 +244,7 @@ def list_unclassified_transactions(fiscal_year: int, company: str | None = None,
     return {"total_unclassified": len(by_voucher), "shown": len(out), "transactions": out}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def confirm_classification(voucher_type: str, voucher_no: str, line: str, note: str | None = None,
                            suggested_by_rule: str | None = None, suggested_line: str | None = None,
                            confidence: float | None = None):
@@ -276,7 +277,7 @@ def confirm_classification(voucher_type: str, voucher_no: str, line: str, note: 
     return {"ok": True, "override": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def reject_suggestion(suggested_by_rule: str):
     """The suggestion was wrong and the accountant has no better answer
     ready right now — no Override is created (the transaction stays in the
@@ -286,7 +287,7 @@ def reject_suggestion(suggested_by_rule: str):
     return {"ok": True}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def batch_confirm(items: str | list):
     """items: [{voucher_type, voucher_no, line, suggested_by_rule,
     suggested_line, confidence}, ...] — restricted by the caller (the

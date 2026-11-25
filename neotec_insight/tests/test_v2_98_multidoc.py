@@ -117,7 +117,7 @@ class Wiring(unittest.TestCase):
         import ast
         src = (HERE.parents[0] / "neotec_insight" / "api" / "studio.py").read_text()
         wl = {n.name for n in ast.parse(src).body if isinstance(n, ast.FunctionDef)
-              and any("whitelist" in ast.unparse(d) for d in n.decorator_list)}
+              and any(("whitelist" in ast.unparse(d) or "insight_api" in ast.unparse(d)) for d in n.decorator_list)}
         self.assertIn("run_query", wl)
         self.assertIn("list_related", wl)
         for helper in ("_link_target", "_apply_related", "_related_spec_ok"):

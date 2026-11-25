@@ -1019,7 +1019,17 @@ export function CashFlowForecastTab() {
                 {importPreview.warnings?.length > 0 && (
                   <div className="cff-import-stat cff-import-warn">{importPreview.warnings.join(' ')}</div>
                 )}
-                <button className="cff-btn-primary" disabled={importBusy || !importPreview.fiscal_year_guess} onClick={doCommitImport}>
+                {importPreview.invalid_cells?.length > 0 && (
+                  <details className="cff-import-errors" open>
+                    <summary>{t('Cells that are not amounts — fix them first')} ({importPreview.invalid_cells.length})</summary>
+                    <ul>
+                      {importPreview.invalid_cells.slice(0, 30).map((x: string, i: number) => <li key={i}>{x}</li>)}
+                    </ul>
+                  </details>
+                )}
+                <button className="cff-btn-primary"
+                  disabled={importBusy || !importPreview.fiscal_year_guess || importPreview.invalid_cells?.length > 0}
+                  onClick={doCommitImport}>
                   {importBusy ? t('Importing…') : t('Import lines and budget')}
                 </button>
               </div>

@@ -316,7 +316,7 @@ class TestEveryFrontendCallHasAnEndpoint(unittest.TestCase):
             names = set()
             for n in tree.body:
                 if isinstance(n, ast.FunctionDef) and any(
-                        "whitelist" in ast.unparse(d) for d in n.decorator_list):
+                        ("whitelist" in ast.unparse(d) or "insight_api" in ast.unparse(d)) for d in n.decorator_list):
                     names.add(n.name)
                 # v2.91.0 — a name re-exported from another api module is
                 # reachable at this module's address too (Frappe resolves the

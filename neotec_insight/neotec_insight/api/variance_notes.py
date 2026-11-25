@@ -5,6 +5,7 @@ name so the `api.report.<name>` endpoint addresses keep working."""
 
 import frappe
 from frappe.utils import cint
+from neotec_insight.neotec_insight.utils.access import insight_api
 from neotec_insight.neotec_insight.api.report_shared import _require_read, _resolve_report_doc
 
 
@@ -12,7 +13,7 @@ from neotec_insight.neotec_insight.api.report_shared import _require_read, _reso
 # Variance commentary (v1.9.36) — per (report, row_key, fiscal_year)
 # ───────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def list_variance_notes(report: str, fiscal_year: str | int) -> list[dict]:
     """Return all commentary notes for a report+fiscal year.
 
@@ -46,7 +47,7 @@ def list_variance_notes(report: str, fiscal_year: str | int) -> list[dict]:
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_variance_note(
     report: str,
     row_key: str,

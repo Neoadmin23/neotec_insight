@@ -23,6 +23,7 @@ import re
 import frappe
 from frappe import _
 from frappe.utils import flt, getdate
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 from .health import _default_company
 from .cashflow import _INVESTING_NAME, _INVESTING_TYPES, _FINANCING_NAME
@@ -62,7 +63,7 @@ def _period_profit(company, from_date, to_date):
     return flt(r[0]["p"], 2) if r else 0.0
 
 
-@frappe.whitelist()
+@insight_api()
 def zakat_estimate(company=None, from_date=None, to_date=None, calendar="hijri"):
     """Zakat base + due for the zakat year ending `to_date`."""
     company = company or _default_company()

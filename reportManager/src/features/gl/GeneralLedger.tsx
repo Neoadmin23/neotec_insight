@@ -5,6 +5,7 @@ import { loadBrand } from '../../utils/branddoc';
 import { ExportBar } from '../ExportBar';
 import { setActiveCompany } from '../../utils/activeCompany';
 import type { ReportDoc, DocRow } from '../../utils/reportdoc';
+import { childrenByParent } from '../../utils/accountTree';
 import { api } from '../../utils/api';
 import { t, arName, loadArabicLabels, mergeLabels } from '../../utils/i18n';
 import { ArName } from '../../components/ArName';
@@ -233,18 +234,14 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
     api.accountTree(company || null)
       .then((rows: AcctOpt[]) => {
         setTreeNodes(rows || []);
-        // expand root-level groups by default
-        const roots = (rows || []).filter((n) => !n.parent_account && n.is_group).map((n) => n.name);
-        setExpanded(new Set(roots));
+        // v3.9.7 — top-level groups start collapsed, as ERPNext's chart of accounts
+        setExpanded(new Set());
       })
       .catch(() => setTreeNodes([]))
       .finally(() => setTreeLoading(false));
   }
-  const childrenOf = useMemo(() => {
-    const m: Record<string, AcctOpt[]> = {};
-    for (const n of treeNodes) { const p = n.parent_account || '__root__'; (m[p] ||= []).push(n); }
-    return m;
-  }, [treeNodes]);
+  // v3.9.7 — each level in ERPNext's order (by account name)
+  const childrenOf = useMemo(() => childrenByParent(treeNodes), [treeNodes]);
   const selectedSet = useMemo(() => new Set(selected.map((s) => s.name)), [selected]);
   useEffect(() => { setPage(0); }, [selected.length]);
   // v2.45.1 — hide-selected (display-only) + Table of Contents with search:
@@ -300,7 +297,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
     const kids = childrenOf[node.name] || [];
     const isGroup = !!node.is_group;
     const isOpen = expanded.has(node.name);
-    const label = (node.account_number ? node.account_number + ' · ' : '') + (node.account_name || node.name);
+    const label = (node.account_number ? node.account_number + ' - ' : '') + (node.account_name || node.name);   // as ERPNext
     const state = isGroup ? groupState(node) : (selectedSet.has(node.name) ? 'all' : 'none');
     return (
       <div key={node.name} className="gl-tnode">

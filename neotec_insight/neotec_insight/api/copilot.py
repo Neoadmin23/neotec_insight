@@ -20,6 +20,7 @@ from frappe import _
 from frappe.utils import flt, getdate, nowdate
 
 from neotec_insight.neotec_insight.utils import copilot_core as core
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 MAX_ROWS = 200
 RATE_PER_MINUTE = 30
@@ -669,7 +670,7 @@ def _model_explain(question, title, rows, lang):
 
 # ── endpoints ────────────────────────────────────────────────────────────────
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def ask(question=None, company=None, from_date=None, to_date=None, lang="en", source=None):
     """Answer a question with text plus a table and/or chart.
 
@@ -773,7 +774,7 @@ def _ask_source(question, source, lang):
     return res
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_as_report(title=None, config=None):
     """Keep a record search as a Studio report."""
     from neotec_insight.neotec_insight.api import studio
@@ -784,7 +785,7 @@ def save_as_report(title=None, config=None):
                                "description": _("Created from Insight Copilot")})
 
 
-@frappe.whitelist()
+@insight_api()
 def examples():
     """Example questions for the empty panel, and whether AI is on."""
     from neotec_insight.neotec_insight.utils.access import require_finance_read
@@ -797,7 +798,7 @@ def examples():
     ]}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def start_ask(question=None, company=None, from_date=None, to_date=None, lang="en", source=None):
     """v2.95.1 — `ask` as a background job (two model calls can outlast the
     web gateway). Access is checked here, before queuing, and again inside the

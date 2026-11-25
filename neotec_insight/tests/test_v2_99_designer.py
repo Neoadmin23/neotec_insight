@@ -19,6 +19,7 @@ VIS = {"id": "v1", "title": "Bridge", "type": "waterfall", "source": {"kind": "a
 class Base(unittest.TestCase):
     def setUp(self):
         self.site = ff.install()
+        self.site.table("Company")["Alpha"] = {"name": "Alpha"}     # v3.9.9 — filters are scope-checked
         import frappe
         self.frappe = frappe
         from neotec_insight.neotec_insight.api import boards

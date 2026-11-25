@@ -101,7 +101,7 @@ class TestReportSplitKeepsEveryEndpoint(unittest.TestCase):
             else:
                 missing.append(name)
                 continue
-            got = next((ast.unparse(d) for d in fn.decorator_list if "whitelist" in ast.unparse(d)), None)
+            got = next((ast.unparse(d).replace("insight_api", "frappe.whitelist") for d in fn.decorator_list if ("whitelist" in ast.unparse(d) or "insight_api" in ast.unparse(d))), None)
             if got != dec:
                 changed.append(f"{name}: {dec} -> {got}")
         self.assertEqual((missing, changed), ([], []))

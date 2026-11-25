@@ -24,7 +24,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_months, flt, nowdate
 
-from neotec_insight.neotec_insight.utils.access import require_finance_read
+from neotec_insight.neotec_insight.utils.access import insight_api, require_finance_read
 
 SIZES = {"small": (3, 2), "medium": (6, 4), "large": (12, 5), "wide": (12, 4), "tall": (6, 6)}
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]{1,40}$")
@@ -269,7 +269,7 @@ def design_statement(prompt: str, statement_type: str = "pnl", company: str | No
 
 # ── endpoints ────────────────────────────────────────────────────────────────
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def start_design(kind=None, prompt=None, statement_type="pnl", company=None):
     """Queue a design as a background AI job (the model can be slow)."""
     require_finance_read()
@@ -280,7 +280,9 @@ def start_design(kind=None, prompt=None, statement_type="pnl", company=None):
     if kind == "board":
         return ai_jobs.start("neotec_insight.neotec_insight.api.ai_design.design_board", {"prompt": prompt})
     if kind == "statement":
-        from neotec_insight.neotec_insight.doctype.insight_report_definition.insight_report_definition import can_manage
+        from neotec_insight.neotec_insight.doctype.insight_report_definition.insight_report_definition import (
+            can_manage,
+        )
         if not can_manage():
             frappe.throw(_("Only report managers can design statements."), frappe.PermissionError)
         return ai_jobs.start("neotec_insight.neotec_insight.api.ai_design.design_statement",
@@ -288,11 +290,13 @@ def start_design(kind=None, prompt=None, statement_type="pnl", company=None):
     frappe.throw(_("Unknown design kind."))
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_statement(draft=None):
     """Re-check a reviewed statement draft and save it as an INACTIVE report."""
     require_finance_read()
-    from neotec_insight.neotec_insight.doctype.insight_report_definition.insight_report_definition import can_manage
+    from neotec_insight.neotec_insight.doctype.insight_report_definition.insight_report_definition import (
+        can_manage,
+    )
     if not can_manage():
         frappe.throw(_("Only report managers can create reports."), frappe.PermissionError)
     d = json.loads(draft) if isinstance(draft, str) else (draft or {})

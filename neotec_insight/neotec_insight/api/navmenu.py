@@ -11,8 +11,10 @@ import json
 import frappe
 from frappe import _
 
+from neotec_insight.neotec_insight.utils.access import insight_api
 
-@frappe.whitelist()
+
+@insight_api()
 def get_menu():
     """Saved menu configuration, or {} when the default layout applies."""
     try:
@@ -22,7 +24,7 @@ def get_menu():
         return {}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_menu(menu=None):
     """Persist the menu layout (site-wide). Write permission on the Single
     DocType gates this — System Manager / Accounts Manager by default."""
@@ -46,7 +48,7 @@ def save_menu(menu=None):
     return {"ok": True}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def reset_menu():
     if not frappe.has_permission("Insight Menu Settings", "write"):
         frappe.throw(_("Not permitted to change the menu."))
@@ -95,7 +97,7 @@ def _clean_brand(brand: dict) -> dict:
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def app_version():
     """The INSTALLED python version of this app.
 
@@ -117,7 +119,7 @@ def app_version():
         return {"backend": None}
 
 
-@frappe.whitelist()
+@insight_api()
 def get_brand():
     """Saved Brand Kit, as {company_or_'default': {...}}. Empty when unset."""
     try:
@@ -128,7 +130,7 @@ def get_brand():
         return {}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_brand(company=None, brand=None):
     """Persist one company's Brand Kit. `company` empty means the fallback."""
     if not frappe.has_permission("Insight Menu Settings", "write"):

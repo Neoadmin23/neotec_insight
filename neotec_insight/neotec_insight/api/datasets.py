@@ -16,6 +16,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 from .studio import _can_read, _child_parent, _coerce_filters
 
 _AGGS = {"sum", "avg", "min", "max", "count"}
@@ -60,7 +62,7 @@ def _validated(doctype, cfg):
     return measures, dimensions, (cfg.get("filters") or [])
 
 
-@frappe.whitelist()
+@insight_api()
 def list_datasets():
     _require_read()
     rows = frappe.get_all("Insight Dataset",
@@ -69,7 +71,7 @@ def list_datasets():
     return [r for r in rows if _can_read(r["base_doctype"])]
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_dataset(dataset=None):
     """Create/update a dataset. config = { measures, dimensions, filters }."""
     if isinstance(dataset, str):
@@ -102,7 +104,7 @@ def save_dataset(dataset=None):
     return {"slug": doc.slug, "title": doc.title}
 
 
-@frappe.whitelist()
+@insight_api()
 def load_dataset(slug=None):
     _require_read()
     doc, cfg = _load(slug)
@@ -114,7 +116,7 @@ def load_dataset(slug=None):
             "config": {"measures": measures, "dimensions": dimensions, "filters": base_filters}}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_dataset(slug=None):
     if not frappe.has_permission("Insight Dataset", "delete"):
         frappe.throw(_("Not permitted."))
@@ -124,7 +126,7 @@ def delete_dataset(slug=None):
     return {"ok": True}
 
 
-@frappe.whitelist()
+@insight_api()
 def run_dataset(slug=None, dimension=None, measures=None, filters=None, limit=200):
     """Aggregate the dataset's measures, optionally split by one of its
     dimensions, with extra ad-hoc filters on top of the baked-in base filters.
@@ -182,7 +184,7 @@ def run_dataset(slug=None, dimension=None, measures=None, filters=None, limit=20
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def preview_dataset(base_doctype=None, config=None, dimension=None, limit=50):
     """Run an UNSAVED dataset definition — the wizard's live preview, so the
     user sees real numbers before committing the model. Same validation and
@@ -224,18 +226,18 @@ def preview_dataset(base_doctype=None, config=None, dimension=None, limit=50):
 
 # ── Report schedules (distribution) ─────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def list_schedules(report=None):
     _require_read()
     flt_ = {"report": report} if report else {}
-    return frappe.get_all("Insight Report Schedule", filters=flt_,
+    return frappe.get_list("Insight Report Schedule", filters=flt_,   # v3.9.9 — record permissions
                           fields=["name", "report", "enabled", "frequency", "weekday",
                                   "day_of_month", "recipients", "whatsapp_numbers",
                                   "file_format", "subject", "last_run", "last_status"],
                           order_by="modified desc", limit_page_length=100)
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_schedule(schedule=None):
     if isinstance(schedule, str):
         schedule = json.loads(schedule or "{}")
@@ -248,7 +250,8 @@ def save_schedule(schedule=None):
     # saving it is checked as that person: they must be able to run the
     # report now, and recipients must pass the site's recipient policy.
     from neotec_insight.neotec_insight.utils.scheduled_reports import (
-        check_recipients, preflight_as_current_user,
+        check_recipients,
+        preflight_as_current_user,
     )
     preflight_as_current_user(report)
     check_recipients(schedule.get("recipients") or "", schedule.get("whatsapp_numbers") or "")
@@ -256,6 +259,8 @@ def save_schedule(schedule=None):
     doc = frappe.get_doc("Insight Report Schedule", name) if name and \
         frappe.db.exists("Insight Report Schedule", name) else \
         frappe.new_doc("Insight Report Schedule")
+    if not doc.is_new() and not frappe.has_permission("Insight Report Schedule", "write", doc=doc):
+        frappe.throw(_("Not permitted."), frappe.PermissionError)
     doc.report = report
     doc.enabled = 1 if schedule.get("enabled", 1) else 0
     doc.frequency = schedule.get("frequency") or "Daily"
@@ -271,23 +276,23 @@ def save_schedule(schedule=None):
     return {"name": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_schedule(name=None):
-    if not frappe.has_permission("Insight Report Schedule", "delete"):
-        frappe.throw(_("Not permitted."))
     if name and frappe.db.exists("Insight Report Schedule", name):
+        if not frappe.has_permission("Insight Report Schedule", "delete", doc=name):
+            frappe.throw(_("Not permitted."), frappe.PermissionError)
         frappe.delete_doc("Insight Report Schedule", name)
         frappe.db.commit()
     return {"ok": True}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def run_schedule_now(name=None):
     """Manual trigger — same code path as the scheduler, for testing."""
     from neotec_insight.neotec_insight.utils.scheduled_reports import dispatch_schedule
     if not name or not frappe.db.exists("Insight Report Schedule", name):
         frappe.throw(_("Schedule not found."))
-    if not frappe.has_permission("Insight Report Schedule", "write"):
-        frappe.throw(_("Not permitted."))
+    if not frappe.has_permission("Insight Report Schedule", "write", doc=name):
+        frappe.throw(_("Not permitted."), frappe.PermissionError)
     dispatch_schedule(frappe.get_doc("Insight Report Schedule", name))
     return {"ok": True}

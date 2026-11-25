@@ -1,3 +1,99 @@
+## v3.9.10 — 2026-11-25 — Deploys on a Node 18 bench again
+
+**Fix — Frappe Cloud build refused the app ("Incompatible Node version found", expected >=22.6.0, found 18.16.0).** v3.9.8 declared the front-end build's Node requirement in `reportManager/package.json` `engines`. Frappe Cloud checks that field against the bench's Node before building the image, although a bench never builds Insight's front end (the built files ship in `neotec_insight/public/insight`). The requirement is now declared as `devEngines` (for whoever builds the front end), with `.nvmrc` = 22 and a guard at the start of `npm run build` / `npm run check` that prints a clear message on an older Node. A test fails if an `engines` field returns to any package.json in the app.
+
+No change to the app's behaviour; everything in v3.9.9 is included.
+
+## v3.9.9 — 2026-11-25 — Release review of v3.9.8, and a full audit of the same defect types
+
+Fixes every open finding of the v3.9.8 release review, then the same kinds of defect wherever else they occurred, each with a test written from its acceptance check.
+
+### Company access, whatever the route
+- **Every Insight endpoint checks its own arguments (327 functions).** A new decorator (`insight_api`, in place of `frappe.whitelist`) runs the company, report and dimension checks on the arguments the function actually receives: through Desk, `/api/method`, `/api/v1/method`, `/api/v2/method`, a session or an API token, and for direct internal calls. The request hook stays as a first line and now recognises all three route forms. A test fails if an endpoint is added without the decorator.
+- **Companies named inside payloads, configs and filters** (dict or list-of-conditions form, `=` / `in`) are checked; exclusions (`!=`, `not in`) are not refused.
+- **Records named by argument** (bank account, accounts, bank transaction, bank slip, allocation rule, and a voucher by type and number) must belong to a company the user may see, for company-restricted users.
+- **Company lists and defaults** (company pickers, the default company, the AI settings report list) use permission-filtered lists, so a restricted user is never offered or defaulted to another company.
+- **Schedules:** listing uses record permissions; saving, deleting and *Run now* check the record itself.
+- **Export packs** use the shared finance rule and check the company.
+
+### Group view
+- **One period for the whole group.** Every company is measured over the same twelve calendar months, those of the reference company's fiscal year (the first company unless another is chosen in the new *Fiscal calendar of* picker). A company whose own fiscal year differs is restated to those months and named on screen. FY2026 with a January-start and a July-start company is now twelve months, not eighteen.
+- **A failed calculation is never a zero.** A KPI whose formula failed (directly or through the rows it is computed from) or that is missing from the report is marked *Calculation failed* / *Not in report* for that company, and the group figure for that KPI is withheld with the company and row named. A genuine zero is still shown as zero.
+
+### Bank reconciliation
+- **The drafted charge journal has its own link** (*Draft Journal* on each statement line), independent of match suggestions, and the journal's remark names the statement and line. Re-matching never replaces a drafted line's suggestion; retrying the draft returns the same journal; a re-read that would drop a drafted line is refused. Lines drafted in v3.9.8 are migrated (patch `v3_9.bank_draft_link`).
+
+### Budget import
+- **No unusable cell becomes an amount.** The reader keeps an error value (#DIV/0!, #REF!…), a formula without a saved result, text and TRUE/FALSE apart from blanks and numbers. Any of them stops the import before anything is written, with the cell named (e.g. *E7: error #DIV/0!*). The server checks again.
+- **Blank leaves the stored amount unchanged; 0 writes 0.** The template now comes with blank month cells, and the import asks for confirmation saying so.
+- **Books the user may not edit** (approved, locked, someone else's draft) refuse the import.
+- **Custom accounting dimensions** are offered for the template and the import, and books are identified by the dimension field as well as the value, so the same value under two dimensions is two books. The budget book accepts custom dimensions (it refused them before) and checks the dimension exists.
+
+### Scheduled reports
+- **Re-checked when the queued job runs:** a schedule disabled, deleted or no longer due since it was queued sends nothing (*SKIPPED* is recorded), and a schedule already delivered today is not sent twice.
+
+### Other silent fallbacks found by the audit
+- **Budget formulas:** a failed budget formula is listed with the report (as actual formulas already were), not passed off as zero.
+- **Party ledger:** if the party opening balances cannot be read, the ledger fails with an error instead of printing running balances from a zero opening.
+- **Row drill:** if the prior year cannot be read, the comparison column is left out instead of showing zeros.
+- **Multi-year trend (CFO briefing):** a year or branch that could not be produced, or whose formulas failed, is listed under the chart; the headline sentence is withheld and the status is amber.
+- **Cash-flow budget import:** error values, text and formulas without a saved result are listed in the preview and block the import (they were skipped silently).
+- **Head-count paste:** a cell that is not a number in a row of figures is named and nothing is written (it was skipped silently).
+
+### Build tooling
+Vite 6.4.6 (fixes the advisories on 6.4.3) and minimatch 11.0.3 under the TypeScript lint parser. `npm audit` reports 0 vulnerabilities, development dependencies included. Releases used are at least two weeks old.
+
+### Tests
+25 Python tests and new front-end cases for the review and audit items; 824 Python tests pass; TypeScript, ESLint, seven front-end test scripts and the production build pass.
+
+### To verify on staging
+Token and `/api/v1` calls with a company-restricted user; the group view with a January- and a non-January-start company and live rates; the bank flow (draft, re-match, re-read) on MariaDB with two workers; a queued schedule disabled before the worker runs; a budget import with an error cell over an existing budget.
+
+## v3.9.8 — 2026-11-25 — Release health check: access, delivery, banking and group figures
+
+Fixes every finding of the v3.9.7 release health check, each with a test written from its acceptance check.
+
+### Access and delivery
+- **Company scope after token authentication (H1).** Frappe checks API keys and tokens after its before-request hook, so a token call was still "Guest" when the company scope ran. The scope check now runs again once the caller is known (auth hook, once per user per request). The group view also checks each selected company itself, and its company picker lists only companies the user may read.
+- **Private bank statement PDFs (H2).** Reading a PDF statement goes through the same file check as CSV/Excel statements: the user must be able to read the File, it must be a PDF inside the site's files, and at most 25 MB. Refused before the file is parsed.
+- **Scheduled reports (H3).** The recipient policy and the responsible user are set on the schedule record itself, so a save from Desk follows the same rules as a save from Insight. Whoever creates a schedule, or changes its report, recipients, WhatsApp numbers or enabled state, becomes the user it runs as. Recipients are checked again at send time: a recipient disabled since, or a domain removed from `insight_schedule_allowed_domains`, stops the send and records the failure.
+- **Control findings (H4).** Changing the status of findings checks every finding's company and write permission first. One refused finding refuses the whole batch and nothing changes.
+
+### Banking
+- **Re-reading a statement keeps its history (H5).** Lines are matched by their stable line key: bank transactions, matches, accepted and reconciled states and notes are kept. If a line that already has a bank transaction, or is accepted or reconciled, would disappear (a different file), the re-read is refused and the statement is unchanged.
+- **One draft per bank charge (H6).** Drafting charges locks the statement while it works and reuses a line's existing draft journal (draft or submitted) instead of creating another. A cancelled draft is replaced.
+
+### Group view
+- **Failed companies are shown, not zeroed (H7).** Each company has a status. When one fails, it is listed as failed and the group total is withheld; a company whose figures are genuinely zero is shown as zero. Each company can be selected once.
+- **Translation by calendar month (H8).** Each company's fiscal months are converted to calendar months before a rate is looked up, so a July-start company's July uses July's rate. Figures are grouped by calendar month across companies. A month without a rate is listed (company, currencies, months) and the group total is withheld until the rate is added; a genuine 1.0 rate is not treated as missing.
+
+### Spreadsheet library (H9)
+The third-party spreadsheet library (two open advisories, no fixed release on the public registry) is removed. Insight's own small writer and reader (`src/utils/sheet.ts`, on the zip library already shipped) produce the Excel downloads of the budget grid, pivots, Studio and the account map, and read the budget template on import (cached values only, formulas never run, size-bounded). The budget import now takes `.xlsx`; an old `.xls` file must be saved as `.xlsx` first. `npm audit --omit=dev` reports no vulnerabilities.
+
+### Reliability
+- **Recovery snapshots.** An incomplete capture is never deduplicated into "skipped": it is stored and flagged every time, so an operation that requires a snapshot is refused on each attempt. Only a complete stored snapshot is reused.
+- **Workbook tests.** The LibreOffice workbook checks use a fixture in the repository (unique temporary directory and profile per run, exit status checked, error cells reported) instead of a path on one machine. They skip when LibreOffice is not installed.
+- **Node version.** The front-end build needs Node 22.6 or later (it runs TypeScript test fixtures directly); `package.json` now says so.
+
+### Tests
+18 Python tests for H1–H8 and snapshots, a front-end test for the new writer and reader (including the server's budget template and a copy re-saved by a spreadsheet application); 799 Python tests pass.
+
+### To verify on staging
+Real API-key/token calls, mail delivery to a staging mail sink, ERPNext parity for the group view with live rates, and the bank flow (read, draft, re-read, accept, reconcile) with a real statement.
+
+## v3.9.7 — 2026-11-25 — General Ledger account tree in ERPNext's order
+
+### Changed
+The General Ledger's account picker (*Browse tree*) listed accounts in their internal position (`lft`), so top-level groups appeared as 1, 3, 5, 4, 2, 6 and unnumbered accounts came first. It now follows ERPNext's chart-of-accounts tree:
+- **Order:** each level is sorted by account name, so 1/0 Assets, 2/0 Liabilities, 3/0 Equity, 4/0 Revenue, 5/0 Costs, 6/0 Operating Expenses. Within a group, numbered accounts come before unnumbered ones (e.g. *3/1/… Capital & Equity* before *Retained Earnings*; *5/1/…* before *Direct Expenses* and *Indirect Expenses*).
+- **Collapsed:** top-level groups open collapsed.
+- **Labels:** rows read "1/0/00/00/000 - Assets", with ERPNext's dash.
+
+Ticking a group still selects every account under it (nested-set range). The Statement of Account's account list keeps its own order (receivable/payable first).
+
+### Tests
+1 Python test (order and fields) and a front-end test reproducing the reported tree; 781 Python tests pass.
+
 ## v3.9.6 — 2026-11-15 — ERPNext's options on the Statement of Account and the Ageing
 
 ### Statement of Account (Statement from = General Ledger)

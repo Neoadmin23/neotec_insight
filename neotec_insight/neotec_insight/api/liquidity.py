@@ -6,6 +6,7 @@ name so the `api.report.<name>` endpoint addresses keep working."""
 
 import frappe
 from frappe.utils import cint
+from neotec_insight.neotec_insight.utils.access import insight_api
 from neotec_insight.neotec_insight.api.report_shared import _require_read, _sanitise_dimension_filters
 
 
@@ -13,7 +14,7 @@ from neotec_insight.neotec_insight.api.report_shared import _require_read, _sani
 # Liquidity (v1.9.21) — cash movement + receivables ageing
 # ───────────────────────────────────────────────────────────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def get_liquidity(
     company: str,
     fiscal_year: str | int,
@@ -651,7 +652,7 @@ def _apply_stress_to_projection(
     return {**base, "projection": new_proj}
 
 
-@frappe.whitelist()
+@insight_api()
 def get_sensitivity_scenario(
     company: str,
     fiscal_year: str | int,
@@ -687,7 +688,7 @@ def get_sensitivity_scenario(
     )
 
 
-@frappe.whitelist()
+@insight_api()
 def get_sensitivity_tornado(
     company: str,
     fiscal_year: str | int,

@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -13,8 +14,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE))
 import _fakefrappe as ff  # noqa: E402
+import _lo_recalc  # noqa: E402
 
-OUT = Path("/tmp/ageing_detail_test.xlsx")
+OUT = Path(tempfile.mkdtemp(prefix="insight-test-")) / "ageing_detail_test.xlsx"
 
 
 def ageing(company=None, as_of=None, party_type="Customer", split_not_due=0, **k):
@@ -49,7 +51,8 @@ class Detail(unittest.TestCase):
             self.site.table("Purchase Invoice")[n] = {"name": n}
         frappe.local.response = types.SimpleNamespace()
         frappe.utils.get_url = lambda *a: "https://neoirsaa.frappe.cloud"
-        from neotec_insight.neotec_insight.api import ageing as ag, packs
+        from neotec_insight.neotec_insight.api import ageing as ag
+        from neotec_insight.neotec_insight.api import packs
         self.packs = packs
         ag.ar_ap_ageing, ag.billwise = ageing, billwise
         packs._notes_by_party = lambda c, d, pt: {}
@@ -87,14 +90,13 @@ class Detail(unittest.TestCase):
     def test_option_off(self):
         self.assertNotIn("AP Ageing Detail", self.build(details=0).sheetnames)
 
-    @unittest.skipUnless(shutil.which("soffice") or shutil.which("libreoffice"), "LibreOffice not installed")
+    @unittest.skipUnless(_lo_recalc.SOFFICE, "LibreOffice not installed")
     def test_party_totals_match_the_summary_after_recalculation(self):
         self.build()
-        r = subprocess.run([sys.executable, "/mnt/skills/public/xlsx/scripts/recalc.py", str(OUT), "60"],
-                           capture_output=True, text=True, timeout=120)
-        self.assertIn('"total_errors": 0', r.stdout.replace(" ", "").replace('"total_errors":0', '"total_errors": 0'))
+        calc = _lo_recalc.recalculated_copy(OUT)
+        self.assertEqual(_lo_recalc.formula_errors(calc), [])
         import openpyxl
-        det = openpyxl.load_workbook(OUT, data_only=True)["AP Ageing Detail"]
+        det = openpyxl.load_workbook(calc, data_only=True)["AP Ageing Detail"]
         checks = [det.cell(row=r, column=8).value for r in range(5, 40) if det.cell(row=r, column=3).value == "Party total"]
         self.assertEqual(checks, ["✓ matches summary", "✓ matches summary"])
 

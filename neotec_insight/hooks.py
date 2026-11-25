@@ -38,6 +38,9 @@ after_migrate = [
 # both create and edit paths cleanly.
 # v2.90.0 — company and report scope for every Insight API call, enforced once.
 before_request = ["neotec_insight.neotec_insight.utils.access.enforce_request_scope"]
+# v3.9.8 — Frappe checks API keys / tokens AFTER before_request, so a token call
+# is still "Guest" there. auth_hooks run after that check: scope it again.
+auth_hooks = ["neotec_insight.neotec_insight.utils.access.enforce_request_scope"]
 
 doc_events = {
     "Company": {

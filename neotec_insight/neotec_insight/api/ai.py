@@ -20,6 +20,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, nowdate
 
+from neotec_insight.neotec_insight.utils.access import insight_api
+
 DEFAULT_SYSTEM = (
     "You are Neotec AI, a precise, bilingual (English/Arabic) financial analyst "
     "embedded in the Neotec Insight reporting app for a Saudi/GCC business. You "
@@ -42,11 +44,9 @@ def _settings():
 
 
 def _default_company():
-    return (
-        frappe.defaults.get_user_default("Company")
-        or frappe.db.get_single_value("Global Defaults", "default_company")
-        or (frappe.get_all("Company", limit=1, pluck="name", order_by="modified desc") or [None])[0]
-    )
+    """The user's default company when they may see it, else their first one (v3.9.9)."""
+    from neotec_insight.neotec_insight.utils.access import default_company
+    return default_company()
 
 
 def _ar_label_field(source_doctype):
@@ -69,7 +69,7 @@ def _require_read() -> None:
     require_finance_read(_("You are not permitted to view financial reports."))
 
 
-@frappe.whitelist()
+@insight_api()
 def arabic_labels(source_doctype=None, names=None):
     """Return {record_name: arabic_label} for the given master records.
 
@@ -106,7 +106,7 @@ def arabic_labels(source_doctype=None, names=None):
     return out
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def save_translation_override(source_doctype=None, source_name=None, arabic=None, english=None):
     """Create or update a user Arabic-translation override for a master record.
     An empty `arabic` reverts to the source/our label (deletes the override)."""
@@ -138,7 +138,7 @@ def save_translation_override(source_doctype=None, source_name=None, arabic=None
     return {"source_name": source_name, "arabic": arabic, "saved": True}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def delete_translation_override(source_doctype=None, source_name=None):
     """Remove a translation override, reverting to the source/our label."""
     source_doctype = (source_doctype or "").strip()
@@ -162,7 +162,7 @@ _DIM_DOCTYPE = {
 }
 
 
-@frappe.whitelist()
+@insight_api()
 def dimension_options(kind=None, company=None):
     """Options for a dimension/company selector, each with an Arabic label.
 
@@ -206,18 +206,18 @@ def dimension_options(kind=None, company=None):
     return out
 
 
-@frappe.whitelist()
+@insight_api()
 def ai_bootstrap():
     """Status + lists the Ask-Neotec-AI panel initialises with."""
     _require_read()
     s = _settings()
-    reports = frappe.get_all(
+    reports = frappe.get_list(
         "Insight Report Definition",
         filters={"is_active": 1},
         fields=["name", "report_name", "slug", "report_type", "is_default", "company"],
         order_by="is_default desc, report_name asc",
     )
-    companies = frappe.get_all("Company", pluck="name", order_by="name asc")
+    companies = frappe.get_list("Company", pluck="name", order_by="name asc", limit_page_length=0)
     return {
         "enabled": bool(s.ai_enabled),
         "model": s.ai_model or "llama3",
@@ -417,7 +417,7 @@ def _receivables_payables(company, end):
     }
 
 
-@frappe.whitelist()
+@insight_api()
 def financial_snapshot(company=None, from_date=None, to_date=None, report=None,
                        cost_center=None, project=None, department=None, branch=None):
     """A compact but rich, REAL financial picture for company + period.
@@ -579,7 +579,7 @@ def _trim(obj, limit=16000):
     return s if len(s) <= limit else s[:limit] + " …(truncated)"
 
 
-@frappe.whitelist()
+@insight_api()
 def ask_ai(question=None, company=None, from_date=None, to_date=None, report=None, lang="en",
            context="", cost_center=None, project=None, department=None, branch=None):
     """Answer a question grounded in the live financial figures."""
@@ -622,19 +622,20 @@ def ask_ai(question=None, company=None, from_date=None, to_date=None, report=Non
         return {"text": _("AI request failed: {0}").format(str(e)[:200]), "ok": False}
 
 
-@frappe.whitelist()
+@insight_api()
 def list_models():
     from neotec_insight.neotec_insight.utils import ai_client
     return {"models": ai_client.list_models()}
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def test_ai_connection():
     """v2.96.0 — one short call with the saved settings: provider, model, time
     taken, whether the endpoint is outside your network, and the reply or the
     provider's error in plain words."""
     frappe.only_for("System Manager")
     import time as _t
+
     from neotec_insight.neotec_insight.utils import ai_client
     info = ai_client.describe()
     started = _t.time()
@@ -648,7 +649,7 @@ def test_ai_connection():
 
 # ── v2.95.1: background AI jobs (avoid gateway timeouts) ──────────────────────
 
-@frappe.whitelist()
+@insight_api()
 def ai_job_status(job_id=None):
     """Poll a background AI job started by this user."""
     from neotec_insight.neotec_insight.utils import ai_jobs

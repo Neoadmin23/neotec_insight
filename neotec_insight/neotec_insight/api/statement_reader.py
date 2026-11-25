@@ -17,6 +17,7 @@ from typing import Any
 import frappe
 from frappe import _
 from frappe.utils import flt
+from neotec_insight.neotec_insight.utils.access import insight_api
 
 # Canonical column -> the header variants seen across exports.
 _COLMAP = {
@@ -291,7 +292,7 @@ def _file_path(file_url: str) -> str:
     return readable_file(file_url, STATEMENT_EXTS)[1]
 
 
-@frappe.whitelist()
+@insight_api()
 def preview_statement(file_url: str) -> dict:
     """Parse a statement and return a review summary — no Bank Transactions are
     created. Handles both merchant settlement and current-account statements."""
@@ -336,7 +337,7 @@ def preview_statement(file_url: str) -> dict:
     }
 
 
-@frappe.whitelist(methods=["POST"])
+@insight_api(methods=["POST"])
 def import_statement(file_url: str, bank_account: str, level: str = "batch") -> dict:
     """Create ERPNext Bank Transactions from a statement.
 
