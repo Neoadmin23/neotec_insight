@@ -14,3 +14,28 @@ export function childrenByParent<T extends TreeAcct>(rows: T[]): Record<string, 
   for (const k of Object.keys(m)) m[k].sort(byName);
   return m;
 }
+
+/** v3.9.11 — position of every account in the tree (depth-first, each level by
+ *  name), for putting any list of accounts in the chart's order. */
+export function treeRank(childrenOf: Record<string, TreeAcct[]>): Map<string, number> {
+  const rank = new Map<string, number>();
+  const visit = (key: string) => {
+    for (const n of childrenOf[key] || []) {
+      if (rank.has(n.name)) continue;          // a cycle never loops
+      rank.set(n.name, rank.size);
+      visit(n.name);
+    }
+  };
+  visit('__root__');
+  // accounts whose parent is not in the list (a partial chart) still get a place
+  for (const k of Object.keys(childrenOf)) if (!rank.has(k) && k !== '__root__') visit(k);
+  return rank;
+}
+
+/** `items` in tree order; anything not in the tree goes last, by name. Pure. */
+export function sortByTree<T extends { name: string }>(items: T[], rank: Map<string, number>): T[] {
+  const big = Number.MAX_SAFE_INTEGER;
+  return [...items].sort((a, b) =>
+    (rank.get(a.name) ?? big) - (rank.get(b.name) ?? big)
+    || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+}

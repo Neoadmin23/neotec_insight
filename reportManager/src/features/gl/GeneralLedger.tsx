@@ -1,11 +1,12 @@
 import type React from 'react';
 import { deskPrefix } from '../../utils/desk';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadBrand } from '../../utils/branddoc';
 import { ExportBar } from '../ExportBar';
 import { setActiveCompany } from '../../utils/activeCompany';
 import type { ReportDoc, DocRow } from '../../utils/reportdoc';
-import { childrenByParent } from '../../utils/accountTree';
+import { childrenByParent, sortByTree, treeRank } from '../../utils/accountTree';
+import { batches, mergeLedgers } from '../../utils/glBatches';
 import { api } from '../../utils/api';
 import { t, arName, loadArabicLabels, mergeLabels } from '../../utils/i18n';
 import { ArName } from '../../components/ArName';
@@ -44,6 +45,8 @@ const DEFAULT_COLS = ['posting_date', 'voucher_no', 'remarks', 'against', 'debit
 // v2.57.0 — a party ledger has lost the account from its block heading, so
 // the account column earns its place in the default set instead.
 const PARTY_DEFAULT_COLS = ['posting_date', 'voucher_no', 'account_label', 'remarks', 'debit', 'credit', 'balance'];
+
+const GL_PAGER_MIN = 5;
 
 export type LedgerMode = 'accounts' | 'supplier' | 'customer';
 
@@ -243,6 +246,11 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
   // v3.9.7 — each level in ERPNext's order (by account name)
   const childrenOf = useMemo(() => childrenByParent(treeNodes), [treeNodes]);
   const selectedSet = useMemo(() => new Set(selected.map((s) => s.name)), [selected]);
+  // v3.9.11 — the ledger follows the chart-of-accounts tree whatever order the
+  // accounts were picked in: pages, contents, chips (and the server orders each
+  // page's blocks the same way for screen, print, PDF and Excel)
+  const rank = useMemo(() => treeRank(childrenOf), [childrenOf]);
+  const ordered = useMemo(() => sortByTree(selected, rank), [selected, rank]);
   useEffect(() => { setPage(0); }, [selected.length]);
   // v2.45.1 — hide-selected (display-only) + Table of Contents with search:
   // account → page number → click → fetch that page and scroll to the block.
@@ -256,9 +264,9 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); setScrollTarget(null); }
   }, [data, scrollTarget]);
   function gotoAccount(name: string) {
-    const idx = selected.findIndex((a) => a.name === name);
+    const idx = ordered.findIndex((a) => a.name === name);
     if (idx < 0) return;
-    const pg = Math.floor(idx / pageSize);
+    const pg = Math.floor(idx / perPage);
     setTocOpen(false); setScrollTarget(name);
     if (pg !== page || !data) { setPage(pg); run(pg); }
     else { const el = document.getElementById('glacc-' + name); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setScrollTarget(null); }
@@ -387,19 +395,48 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
     return arName(company, (row && (row.label || row.company_name)) || company || '');
   }, [companies, company]);
 
-  // v2.45.0 — Noor's pagination: N accounts per page keeps every request
-  // small (plain GET, the proven transport), the page renders instantly, and
-  // a failing page never blocks the others.
-  const [pageSize, setPageSize] = useState<number>(() => { try { return parseInt(localStorage.getItem('ni-gl-pagesize') || '10') || 10; } catch { return 10; } });
+  // v2.45.0 pagination, optional since v3.9.12 (POST, batches of 25).
+  // v3.9.12 — default: every selected account in one ledger (0 = all); pages
+  // stay available as an option. Fetched in batches of 25 and joined.
+  const [pageSize, setPageSize] = useState<number>(() => {
+    try { const v = localStorage.getItem('ni-gl-pagesize2'); return v === null ? 0 : (parseInt(v) || 0); } catch { return 0; }
+  });
   const [page, setPage] = useState(0);
-  const pageCount = Math.max(1, Math.ceil(selected.length / pageSize));
+  const perPage = pageSize > 0 ? pageSize : Math.max(1, selected.length);
+  const pageCount = Math.max(1, Math.ceil(selected.length / perPage));
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const runSeq = useRef(0);
 
   async function run(pg = page) {
     if (selected.length === 0) { setErr(t('Select at least one account.')); setData(null); return; }
+    const seq = ++runSeq.current;          // a newer run makes this one's results stale
     setLoading(true); setErr(null);
     try {
-      const pageNames = selected.slice(pg * pageSize, (pg + 1) * pageSize).map((s) => s.name);
-      const r = await api.generalLedger({
+      const pageNames = ordered.slice(pg * perPage, (pg + 1) * perPage).map((s) => s.name);
+      // a party ledger regroups across accounts on the server: one request
+      const groups = (isParty || groupBy === 'party') ? [pageNames] : batches(pageNames);
+      setProgress({ done: 0, total: pageNames.length });
+      const parts: any[] = [];
+      for (const names of groups) {
+        const r = await fetchLedger(names);
+        if (seq !== runSeq.current) return;
+        parts.push(r);
+        setProgress({ done: Math.min(pageNames.length, parts.reduce((n, _p, i) => n + groups[i].length, 0)),
+          total: pageNames.length });
+      }
+      const r = mergeLedgers(parts);
+      // load Arabic names for the accounts shown
+      loadArabicLabels('Account', (r?.accounts || []).map((b: any) => b.account));
+      setData(r);
+    } catch (e: any) {
+      if (seq === runSeq.current) setErr(String(e?.message || e || 'Error'));
+    } finally {
+      if (seq === runSeq.current) { setLoading(false); setProgress(null); }
+    }
+  }
+
+  function fetchLedger(pageNames: string[]) {
+      return api.generalLedger({
         company: company || null,
         accounts: pageNames,
         from_date: fromDate, to_date: toDate,
@@ -430,14 +467,6 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
         voucher_no: voucherNo.trim() || null,
         against_voucher_no: againstVoucherNo.trim() || null,
       });
-      // load Arabic names for the accounts shown
-      loadArabicLabels('Account', (r.accounts || []).map((b: any) => b.account));
-      setData(r);
-    } catch (e: any) {
-      setErr(String(e?.message || e || 'Error'));
-    } finally {
-      setLoading(false);
-    }
   }
 
   /** v3.8.6 — the ERPNext options in force for the ledger on screen, when they
@@ -656,7 +685,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
             )}
           </span>
           <div className="gl-chips" style={chipsVisible ? undefined : { display: 'none' }}>
-            {selected.map((a) => (
+            {ordered.map((a) => (
               <span key={a.name} className="gl-chip">
                 {arName(a.name, (a.account_number ? a.account_number + ' · ' : '') + (a.account_name || a.name))}
                 <button onClick={() => removeAcct(a.name)} aria-label={t('Delete')}>×</button>
@@ -754,10 +783,10 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
                     placeholder={t('Search') + '…'} style={{ width: '100%' }} />
                 </div>
                 <div style={{ maxHeight: '55vh', overflow: 'auto', padding: '0 6px 8px' }}>
-                  {selected.map((a, i) => {
+                  {ordered.map((a, i) => {
                     const label = (a.account_number ? a.account_number + ' · ' : '') + (a.account_name || a.name);
                     if (tocSearch && !label.toLowerCase().includes(tocSearch.toLowerCase()) && !a.name.toLowerCase().includes(tocSearch.toLowerCase())) return null;
-                    const pg = Math.floor(i / pageSize);
+                    const pg = Math.floor(i / perPage);
                     return (
                       <button key={a.name} className="navgrp-item" style={{ display: 'flex', width: '100%', gap: 8, textAlign: 'start' }}
                         onClick={() => gotoAccount(a.name)}>
@@ -770,20 +799,23 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
               </div>
             </div>
           )}
-          {selected.length > pageSize && (
+          {selected.length > GL_PAGER_MIN && (
             <span className="gl-pager" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginInlineStart: 10 }}>
+              {pageSize > 0 && <>
               <button className="vat-ghost" disabled={loading || page === 0}
                 onClick={() => { const p = page - 1; setPage(p); run(p); }}>‹ {t('Prev')}</button>
               <span className="gl-hint">
-                {t('Page')} {page + 1}/{pageCount} · {t('accounts')} {page * pageSize + 1}–{Math.min(selected.length, (page + 1) * pageSize)} {t('of')} {selected.length}
+                {t('Page')} {page + 1}/{pageCount} · {t('accounts')} {page * perPage + 1}–{Math.min(selected.length, (page + 1) * perPage)} {t('of')} {selected.length}
               </span>
               <button className="vat-ghost" disabled={loading || page >= pageCount - 1}
                 onClick={() => { const p = page + 1; setPage(p); run(p); }}>{t('Next')} ›</button>
+              </>}
               <select value={pageSize} onChange={(e) => {
-                const ps = parseInt(e.target.value) || 10;
+                const ps = parseInt(e.target.value) || 0;
                 setPageSize(ps); setPage(0);
-                try { localStorage.setItem('ni-gl-pagesize', String(ps)); } catch { /* */ }
+                try { localStorage.setItem('ni-gl-pagesize2', String(ps)); } catch { /* */ }
               }} title={t('Accounts per page')}>
+                <option value={0}>{t('All accounts')} ({selected.length})</option>
                 <option value={5}>5 / {t('page')}</option>
                 <option value={10}>10 / {t('page')}</option>
                 <option value={25}>25 / {t('page')}</option>
@@ -926,7 +958,8 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
       </div>
 
       {err && <div className="gl-msg gl-err">{err}</div>}
-      {loading && <div className="gl-msg">{t('Loading…')}</div>}
+      {loading && <div className="gl-msg">{progress && progress.total > 25
+        ? `${t('Loading…')} ${progress.done} / ${progress.total} ${t('accounts')}` : t('Loading…')}</div>}
 
       {!loading && data && (
         <div className="gl-result card">

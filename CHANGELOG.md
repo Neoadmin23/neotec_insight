@@ -1,3 +1,17 @@
+## v3.9.12 — 2026-11-25 — General Ledger: every selected account, no request-size error
+
+**Fix — "API report.general_ledger failed: 400 — Request Line is too large (4560 > 4094)".** The ledger sent the selected accounts in the URL; 25 accounts with long (Arabic) names passed the web server's 4,094-byte limit. The ledger now goes by POST (no length limit), and any other Insight request whose URL would be too long switches to POST automatically.
+
+**Change — all selected accounts in one ledger.** Running the General Ledger now produces every selected account (a whole group ticked in the tree included), in chart-of-accounts order, on screen and in print, PDF and Excel. The accounts are fetched in batches of 25 and joined into one ledger with one report total; a counter shows progress on large selections. Pages are still available from the *Accounts per page* list (5 / 10 / 25); the default is *All accounts*. Supplier and customer ledgers (grouped by party) are fetched in one request so a party is never split.
+
+## v3.9.11 — 2026-11-25 — General Ledger in chart-of-accounts order everywhere
+
+**Fix — the General Ledger listed accounts in the order they were picked** (e.g. 5/1/01/01/004, 5/1/01/01/005, then 4/1/01/01/001 in between), on screen and in print, PDF and Excel. Accounts now follow ERPNext's chart-of-accounts tree (each level by account name, parents before names), whatever order they were picked in:
+- the server orders each ledger's account blocks by the tree, so the screen and every export (all built from that one result) agree;
+- pages, the *Ledger contents* list and the selected-account chips use the same order, so page 1 holds the first accounts of the tree.
+
+Tests: the reported export's order comes out as 4/1/01/01/001 … 4/1/01/02/002, then 5/1/01/01/001 … 5/1/01/01/007; parents decide before names; a parent loop cannot hang the sort.
+
 ## v3.9.10 — 2026-11-25 — Deploys on a Node 18 bench again
 
 **Fix — Frappe Cloud build refused the app ("Incompatible Node version found", expected >=22.6.0, found 18.16.0).** v3.9.8 declared the front-end build's Node requirement in `reportManager/package.json` `engines`. Frappe Cloud checks that field against the bench's Node before building the image, although a bench never builds Insight's front end (the built files ship in `neotec_insight/public/insight`). The requirement is now declared as `devEngines` (for whoever builds the front end), with `.nvmrc` = 22 and a guard at the start of `npm run build` / `npm run check` that prints a clear message on an older Node. A test fails if an `engines` field returns to any package.json in the app.

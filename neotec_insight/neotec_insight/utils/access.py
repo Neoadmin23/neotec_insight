@@ -386,7 +386,7 @@ def _check_nested(obj) -> None:
             if not v:
                 continue
             if isinstance(v, (list, tuple)) and len(v) == 2 and isinstance(v[0], str) \
-                    and v[0].strip().lower() in _EQ_OPS + ("!=", "not in", "like", "not like", "is not"):
+                    and v[0].strip().lower() in (*_EQ_OPS, "!=", "not in", "like", "not like", "is not"):
                 _check_condition(v[0], v[1])               # {"company": ["in", [...]]}
             else:
                 _check_company_value(v)

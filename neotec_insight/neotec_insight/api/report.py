@@ -2679,7 +2679,11 @@ def general_ledger(
         else:
             acc_meta[m["name"]] = m
             leaf_accounts.append(m["name"])
-    leaf_accounts = list(dict.fromkeys(leaf_accounts))  # de-dup, keep order
+    leaf_accounts = list(dict.fromkeys(leaf_accounts))  # de-dup
+    # v3.9.11 — the ledger (screen, print, PDF, Excel) follows the chart-of-accounts
+    # tree, not the order the accounts were picked in
+    from neotec_insight.neotec_insight.utils.account_order import in_tree_order
+    leaf_accounts = in_tree_order(leaf_accounts)
     if not leaf_accounts:
         return {"accounts": [], "report_total": {"debit": 0.0, "credit": 0.0, "balance_raw": 0.0},
                 "filters": {"from_date": from_date, "to_date": to_date, "company": eff_company}}

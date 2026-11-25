@@ -1,7 +1,7 @@
 {
   "name": "neotec-insight-frontend",
   "private": true,
-  "version": "3.9.10",
+  "version": "3.9.12",
   "devEngines": {
     "runtime": {
       "name": "node",
@@ -12,17 +12,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/require-node.mjs && bash scripts/typecheck.sh && eslint src scripts --max-warnings=0 && npm run test:menu && npm run test:board && npm run test:print && npm run test:statement && npm run test:tree && npm run test:sheet && vite build --base=/assets/neotec_insight/insight/ && node scripts/copy-html-entry.js",
+    "build": "node scripts/require-node.mjs && bash scripts/typecheck.sh && eslint src scripts --max-warnings=0 && npm run test:menu && npm run test:board && npm run test:print && npm run test:statement && npm run test:tree && npm run test:sheet && npm run test:gl && vite build --base=/assets/neotec_insight/insight/ && node scripts/copy-html-entry.js",
     "preview": "vite preview",
     "lint": "eslint src scripts --max-warnings=0",
     "typecheck": "bash scripts/typecheck.sh",
-    "check": "node scripts/require-node.mjs && npm run typecheck && npm run lint && npm run test:menu && npm run test:board && npm run test:print && npm run test:statement && npm run test:tree && npm run test:sheet",
+    "check": "node scripts/require-node.mjs && npm run typecheck && npm run lint && npm run test:menu && npm run test:board && npm run test:print && npm run test:statement && npm run test:tree && npm run test:sheet && npm run test:gl",
     "test:menu": "node --experimental-strip-types --no-warnings scripts/test-menu-fold.mjs",
     "test:board": "node --experimental-strip-types --no-warnings scripts/test-board.mjs",
     "test:print": "node --experimental-strip-types --no-warnings scripts/test-print.mjs",
     "test:statement": "node --experimental-strip-types --no-warnings scripts/test-statement.mjs",
     "test:tree": "node --experimental-strip-types --no-warnings scripts/test-account-tree.mjs",
-    "test:sheet": "node --experimental-strip-types --no-warnings scripts/test-sheet.mjs"
+    "test:sheet": "node --experimental-strip-types --no-warnings scripts/test-sheet.mjs",
+    "test:gl": "node --experimental-strip-types --no-warnings scripts/test-gl-batches.mjs"
   },
   "dependencies": {
     "chart.js": "^4.4.1",

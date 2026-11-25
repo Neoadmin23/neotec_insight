@@ -45,6 +45,17 @@ export async function getCsrfToken(): Promise<string> {
   return refreshCsrfToken();
 }
 
+const MAX_GET_URL = 1800;
+
+function getUrlLength(url: string, args: Record<string, any>): number {
+  const qs = new URLSearchParams();
+  Object.entries(args).forEach(([k, v]) => {
+    if (v === undefined || v === null) return;
+    qs.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+  });
+  return url.length + 1 + qs.toString().length;
+}
+
 async function doFetch(method: string, args: Record<string, any> | undefined, httpMethod: 'GET' | 'POST', token: string): Promise<Response> {
   const url = `${BASE}.${method}`;
   const headers: Record<string, string> = {
@@ -53,6 +64,11 @@ async function doFetch(method: string, args: Record<string, any> | undefined, ht
   };
   const init: RequestInit = { method: httpMethod, headers, credentials: 'include' };
   let finalUrl = url;
+  // v3.9.12 — a GET whose query string would pass the web server's request-line
+  // limit (4094 bytes on Frappe's gunicorn; long account lists, Arabic names)
+  // goes as POST instead: same form encoding, no length limit.
+  if (httpMethod === 'GET' && args && getUrlLength(url, args) > MAX_GET_URL) httpMethod = 'POST';
+  init.method = httpMethod;
   if (httpMethod === 'POST') {
     // v2.44.4 — POST mirrors GET semantics exactly (form-encoded, nulls
     // dropped, objects JSON-stringified) — Frappe's native frappe.call
@@ -912,6 +928,7 @@ export const api = {
   }) => {
     const serial = (v: string | string[] | null | undefined) =>
       Array.isArray(v) ? (v.length ? JSON.stringify(v) : null) : (v ?? null);
+    // v3.9.12 — POST: an account list never meets a URL length limit
     return call<any>('report.general_ledger', {
       ...args,
       accounts: JSON.stringify(args.accounts || []),
@@ -919,7 +936,7 @@ export const api = {
       project: serial(args.project),
       department: serial(args.department),
       branch: serial(args.branch),
-    });
+    }, 'POST');
   },
   // v2.63.0 — driver capture & audit evidence
   allocationCaptureStatus: (rule: string, year: number) =>
