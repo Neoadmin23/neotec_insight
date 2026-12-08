@@ -148,15 +148,15 @@ export function MapTab({ report }: Props) {
         <div className="map-stat"><div className="map-stat-l">{t('Total')}</div><div className="map-stat-v">{total}</div></div>
         <div className="map-stat"><div className="map-stat-l">Mapped</div><div className="map-stat-v" style={{ color: 'var(--color-text-success)' }}>{mapped}</div></div>
         <div className="map-stat"><div className="map-stat-l">Unmapped</div><div className="map-stat-v" style={{ color: 'var(--color-text-warning)' }}>{unmapped}</div></div>
-        <div className="map-stat"><div className="map-stat-l">Orphan flags</div><div className="map-stat-v" style={{ color: 'var(--color-text-danger)' }}>{orphan}</div></div>
+        <div className="map-stat"><div className="map-stat-l">Orphan Flags</div><div className="map-stat-v" style={{ color: 'var(--color-text-danger)' }}>{orphan}</div></div>
       </div>
       <div className="map-search-row">
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by code, name, or flag…" />
         <select value={filter} onChange={(e) => setFilter(e.target.value as any)}>
-          <option value="all">All accounts</option>
-          <option value="unmapped">Unmapped only</option>
-          <option value="mapped">Mapped only</option>
-          <option value="orphan">Orphan only</option>
+          <option value="all">All Accounts</option>
+          <option value="unmapped">Unmapped Only</option>
+          <option value="mapped">Mapped Only</option>
+          <option value="orphan">Orphan Only</option>
         </select>
       </div>
       {status && <div className="run-meta" style={{ margin: '8px 0' }}>{status}</div>}
@@ -167,7 +167,7 @@ export function MapTab({ report }: Props) {
               <tr>
                 <th style={{ width: 110 }}>Code</th>
                 <th>{t('Account')}</th>
-                <th style={{ width: '42%' }}>P&amp;L flag</th>
+                <th style={{ width: '42%' }}>P&amp;L Flag</th>
               </tr>
             </thead>
             <tbody>
@@ -339,12 +339,12 @@ function MapImportDialog({ report, onClose, onDone }: { report: string; onClose:
         <div className="modal-body">
           <div className="form-row"><label><span className="flbl">.xlsx file</span><input type="file" accept=".xlsx" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label></div>
           <div className="form-grid">
-            <label><span className="flbl">Sheet name</span><input value={sheetName} onChange={(e) => setSheetName(e.target.value)} /></label>
-            <label><span className="flbl">Header rows</span><input type="number" value={headerRows} onChange={(e) => setHeaderRows(parseInt(e.target.value) || 4)} /></label>
-            <label><span className="flbl">Account column (1-based)</span><input type="number" value={accountCol} onChange={(e) => setAccountCol(parseInt(e.target.value) || 2)} /></label>
-            <label><span className="flbl">Flag column (1-based)</span><input type="number" value={flagCol} onChange={(e) => setFlagCol(parseInt(e.target.value) || 3)} /></label>
+            <label><span className="flbl">Sheet Name</span><input value={sheetName} onChange={(e) => setSheetName(e.target.value)} /></label>
+            <label><span className="flbl">Header Rows</span><input type="number" value={headerRows} onChange={(e) => setHeaderRows(parseInt(e.target.value) || 4)} /></label>
+            <label><span className="flbl">Account Column (1-based)</span><input type="number" value={accountCol} onChange={(e) => setAccountCol(parseInt(e.target.value) || 2)} /></label>
+            <label><span className="flbl">Flag Column (1-based)</span><input type="number" value={flagCol} onChange={(e) => setFlagCol(parseInt(e.target.value) || 3)} /></label>
           </div>
-          <label className="chk" style={{ marginTop: 8 }}><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} /> Replace existing mappings for this report</label>
+          <label className="chk" style={{ marginTop: 8 }}><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} /> Replace Existing Mappings for This Report</label>
           <div className="muted" style={{ marginTop: 8 }}>
             The importer parses each row in the form <code className="fp">CODE - Name English Name Arabic - ENTITY</code>, finds the matching Frappe Account by <code className="fp">account_number</code>, and writes the flag to <code className="fp">Account Flag Mapping</code>.
           </div>
@@ -419,15 +419,15 @@ function StructureImportDialog({ onClose, onDone }: { onClose: () => void; onDon
         <div className="modal-body">
           <div className="form-row"><label><span className="flbl">.xlsx file</span><input type="file" accept=".xlsx" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label></div>
           <div className="form-grid">
-            <label><span className="flbl">Sheet name</span><input value={sheetName} onChange={(e) => setSheetName(e.target.value)} /></label>
-            <label><span className="flbl">Label column</span><input type="number" value={labelCol} onChange={(e) => setLabelCol(parseInt(e.target.value) || 2)} /></label>
-            <label><span className="flbl">First data column</span><input type="number" value={dataColStart} onChange={(e) => setDataColStart(parseInt(e.target.value) || 4)} /></label>
+            <label><span className="flbl">Sheet Name</span><input value={sheetName} onChange={(e) => setSheetName(e.target.value)} /></label>
+            <label><span className="flbl">Label Column</span><input type="number" value={labelCol} onChange={(e) => setLabelCol(parseInt(e.target.value) || 2)} /></label>
+            <label><span className="flbl">First Data Column</span><input type="number" value={dataColStart} onChange={(e) => setDataColStart(parseInt(e.target.value) || 4)} /></label>
           </div>
-          <label className="chk" style={{ marginTop: 8 }}><input type="checkbox" checked={createReport} onChange={(e) => setCreateReport(e.target.checked)} /> Create a new Report Definition</label>
+          <label className="chk" style={{ marginTop: 8 }}><input type="checkbox" checked={createReport} onChange={(e) => setCreateReport(e.target.checked)} /> Create a New Report Definition</label>
           {createReport && (
             <div className="form-grid">
-              <label><span className="flbl">New report name</span><input value={reportName} onChange={(e) => setReportName(e.target.value)} /></label>
-              <label><span className="flbl">Slug (optional)</span><input value={reportSlug} onChange={(e) => setReportSlug(e.target.value)} placeholder="auto-generated if empty" /></label>
+              <label><span className="flbl">New Report Name</span><input value={reportName} onChange={(e) => setReportName(e.target.value)} /></label>
+              <label><span className="flbl">Slug (Optional)</span><input value={reportSlug} onChange={(e) => setReportSlug(e.target.value)} placeholder="auto-generated if empty" /></label>
             </div>
           )}
           <div className="muted" style={{ marginTop: 8 }}>
@@ -446,7 +446,7 @@ function StructureImportDialog({ onClose, onDone }: { onClose: () => void; onDon
                       <ul>{result.warnings.slice(0, 25).map((w: string, i: number) => <li key={i}>{w}</li>)}</ul>
                     </details>
                   )}
-                  <details><summary>Preview rows</summary>
+                  <details><summary>Preview Rows</summary>
                     <ul style={{ maxHeight: 220, overflow: 'auto' }}>
                       {(result.rows || []).slice(0, 60).map((r: any, i: number) => (
                         <li key={i}><code className="fp">{r.kind}</code> {r.label}{r.formula ? <> → <code className="fp">{r.formula}</code></> : ''}</li>
@@ -666,7 +666,7 @@ function AddAccountDialog({
           </div>
 
           <div style={{ marginTop: 14 }}>
-            <span className="flbl">2 · P&amp;L flag</span>
+            <span className="flbl">2 · P&amp;L Flag</span>
             {selectedAccount?.existing_mapping && (
               <div style={{
                 margin: '6px 0 8px', padding: '6px 10px',
@@ -726,7 +726,7 @@ function AddAccountDialog({
                 onChange={() => setUseCustom(false)}
                 style={{ width: 'auto', height: 'auto' }}
               />
-              <label htmlFor="flag-mode-existing" style={{ marginRight: 12, fontSize: 12 }}>Use existing flag</label>
+              <label htmlFor="flag-mode-existing" style={{ marginRight: 12, fontSize: 12 }}>Use Existing Flag</label>
               <input
                 type="radio"
                 id="flag-mode-custom"
@@ -734,7 +734,7 @@ function AddAccountDialog({
                 onChange={() => setUseCustom(true)}
                 style={{ width: 'auto', height: 'auto' }}
               />
-              <label htmlFor="flag-mode-custom" style={{ fontSize: 12 }}>Create new flag</label>
+              <label htmlFor="flag-mode-custom" style={{ fontSize: 12 }}>Create New Flag</label>
             </div>
             {!useCustom ? (
               <select value={flag} onChange={(e) => setFlag(e.target.value)} style={{ marginTop: 6 }}>

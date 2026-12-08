@@ -194,7 +194,7 @@ export function EquityTab({ defaultCompany, canEdit }: { defaultCompany: string;
               {companies.map((c) => <option key={c.name} value={c.name}>{c.label || c.name}</option>)}
             </select>
           </label>
-          <label><span className="flbl">Fiscal year</span>
+          <label><span className="flbl">Fiscal Year</span>
             <select value={fy} onChange={(e) => setFy(parseInt(e.target.value))}>
               {FY_RANGE.map((y) => <option key={y} value={y}>FY{y}</option>)}
             </select>
@@ -316,7 +316,7 @@ export function EquityTab({ defaultCompany, canEdit }: { defaultCompany: string;
           {/* Detailed entries with edit/delete affordances */}
           {canEdit && data.components.length > 0 && (
             <div className="equity-entries">
-              <h3 className="equity-entries-title">Movement entries</h3>
+              <h3 className="equity-entries-title">Movement Entries</h3>
               <table className="equity-entries-table">
                 <thead>
                   <tr>
@@ -354,7 +354,7 @@ export function EquityTab({ defaultCompany, canEdit }: { defaultCompany: string;
                   {componentOptions.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
               </label>
-              <label><span className="flbl">Movement type</span>
+              <label><span className="flbl">Movement Type</span>
                 <select value={draft.movement_type} onChange={(e) => setDraft({ ...draft, movement_type: e.target.value })}>
                   {movementTypeOptions.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -367,7 +367,7 @@ export function EquityTab({ defaultCompany, canEdit }: { defaultCompany: string;
                 <input type="number" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} placeholder="0" />
               </label>
             </div>
-            <label className="full-w"><span className="flbl">Narration (optional)</span>
+            <label className="full-w"><span className="flbl">Narration (Optional)</span>
               <input value={draft.narration} onChange={(e) => setDraft({ ...draft, narration: e.target.value })} placeholder="e.g. Transfer per board resolution dated 15-Mar-2024" />
             </label>
             <div className="equity-draft-foot">

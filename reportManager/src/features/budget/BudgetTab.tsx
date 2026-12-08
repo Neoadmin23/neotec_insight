@@ -195,13 +195,13 @@ export function BudgetTab({ report }: Props) {
     <div>
       <div className="book-strip">
         <div className="book-strip-top">
-          <label><span className="flbl">Fiscal year</span>
+          <label><span className="flbl">Fiscal Year</span>
             <select value={fy} onChange={(e) => setFy(parseInt(e.target.value))}>
               {FY_RANGE.map((y) => <option key={y} value={y}>FY{y}</option>)}
             </select>
           </label>
           <label style={{ flex: 1, minWidth: 280 }}>
-            <span className="flbl">Active book</span>
+            <span className="flbl">Active Book</span>
             <select value={activeSlug} onChange={(e) => { if (dirty && !confirm('Unsaved changes will be lost.')) return; setActiveSlug(e.target.value); }}>
               {books.length === 0 && <option value="">No books yet — create one</option>}
               {books.map((b) => (
@@ -302,10 +302,10 @@ export function BudgetTab({ report }: Props) {
         )}
         {activeBook && (
           <div className="book-actions-row">
-            {activeBook.status === 'draft' && activeBook.can_edit && <button onClick={() => changeStatus('submitted')}>Submit for approval</button>}
+            {activeBook.status === 'draft' && activeBook.can_edit && <button onClick={() => changeStatus('submitted')}>Submit for Approval</button>}
             {activeBook.status === 'submitted' && <button onClick={() => changeStatus('approved')}>Approve</button>}
-            {activeBook.status === 'submitted' && <button onClick={() => changeStatus('draft')}>Send back to draft</button>}
-            {(activeBook.status === 'approved' || activeBook.status === 'locked') && activeBook.can_edit && <button onClick={() => changeStatus('draft')}>Unlock to edit</button>}
+            {activeBook.status === 'submitted' && <button onClick={() => changeStatus('draft')}>Send Back to Draft</button>}
+            {(activeBook.status === 'approved' || activeBook.status === 'locked') && activeBook.can_edit && <button onClick={() => changeStatus('draft')}>Unlock to Edit</button>}
             <button onClick={distribute} disabled={!activeBook.can_edit}><i className="ti ti-equal" aria-hidden /> Distribute annual ÷ 12</button>
             <button
               onClick={() => setDeriveOpen(true)}
@@ -576,7 +576,7 @@ function CreateBookDialog({ report, initialFy, onClose, onCreated }: {
             A book holds the budget numbers for one dimension value. Pick the dimension you're budgeting against, then the value.
           </div>
           <div className="form-grid-2">
-            <label><span className="flbl">Fiscal year</span>
+            <label><span className="flbl">Fiscal Year</span>
               <select value={fy} onChange={(e) => setFy(parseInt(e.target.value))}>
                 {FY_RANGE.map((y) => <option key={y} value={y}>FY{y}</option>)}
               </select>
@@ -586,13 +586,13 @@ function CreateBookDialog({ report, initialFy, onClose, onCreated }: {
                 <option value="cost_center">Cost Center</option>
                 <option value="department">Department</option>
                 <option value="project">Project</option>
-                <option value="total">Total Company (no dimension)</option>
+                <option value="total">Total Company (No Dimension)</option>
                 <option value="custom">Custom (Accounting Dimension)</option>
               </select>
             </label>
           </div>
           {dimType === 'custom' && (
-            <label><span className="flbl">Accounting dimension</span>
+            <label><span className="flbl">Accounting Dimension</span>
               <select value={customField} onChange={(e) => setCustomField(e.target.value)}>
                 <option value="">{acctDims.length ? '— Pick a dimension —' : 'Loading…'}</option>
                 {acctDims.map((d) => <option key={d.fieldname} value={d.fieldname}>{d.label}</option>)}
@@ -618,12 +618,12 @@ function CreateBookDialog({ report, initialFy, onClose, onCreated }: {
               </select>
             </label>
           )}
-          <label><span className="flbl">Owner (optional)</span>
+          <label><span className="flbl">Owner (Optional)</span>
             <input type="text" value={ownerUser} onChange={(e) => setOwnerUser(e.target.value)} placeholder="user@example.com" />
           </label>
 
           <div style={{ background: 'var(--surface-2, #f7f7f5)', border: '0.5px solid var(--border)', padding: '10px 12px', borderRadius: 'var(--radius-md)', marginTop: 12 }}>
-            <div className="flbl">Label (auto-generated)</div>
+            <div className="flbl">Label (Auto-Generated)</div>
             <div style={{ fontWeight: 500, fontSize: 13, marginTop: 4 }}>{finalLabel}</div>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: 11, cursor: 'pointer' }}>
               <input type="checkbox" checked={labelIsCustom} onChange={(e) => { setLabelIsCustom(e.target.checked); if (e.target.checked && !customLabel) setCustomLabel(autoLabel); }} style={{ width: 'auto', height: 'auto' }} />
@@ -739,7 +739,7 @@ function DeriveBudgetDialog({
                 <option value={2}>FY-2</option>
                 <option value={3}>FY-3</option>
                 <option value={4}>FY-4</option>
-                <option value={5}>FY-5 (oldest supported)</option>
+                <option value={5}>FY-5 (Oldest Supported)</option>
               </select>
             </label>
             <label>
@@ -782,7 +782,7 @@ function DeriveBudgetDialog({
                       paddingLeft: r.kind === 'source' ? 22 : 6,
                       fontWeight: r.kind === 'section' ? 700 : 400,
                       color: r.kind === 'section' ? 'var(--text, #15141b)' : 'inherit',
-                      textTransform: r.kind === 'section' ? 'uppercase' : 'none',
+                      textTransform: 'none',
                       fontSize: r.kind === 'section' ? 11 : 12,
                     }}>{r.label}</td>
                     <td style={{ textAlign: 'right' }}>
@@ -905,7 +905,7 @@ function CopyBudgetDialog({
               />
             </label>
             <label style={{ gridColumn: 'span 2' }}>
-              <span className="flbl">New book label (optional)</span>
+              <span className="flbl">New Book Label (Optional)</span>
               <input
                 value={targetLabel}
                 placeholder={`${book.label} — FY${targetFy}`}

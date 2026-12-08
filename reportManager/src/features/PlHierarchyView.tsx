@@ -98,8 +98,8 @@ export function PlHierarchyView({ data, decimals = 0, defaultExpand = false }: {
           )}
         </div>
         <div className="plh-actions">
-          <button onClick={expandAll}>{t('Expand all')}</button>
-          <button onClick={collapseAll}>{t('Collapse all')}</button>
+          <button onClick={expandAll}>{t('Expand All')}</button>
+          <button onClick={collapseAll}>{t('Collapse All')}</button>
         </div>
       </div>
 

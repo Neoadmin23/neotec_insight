@@ -30,40 +30,40 @@
   {
    "fieldname": "columns_json",
    "fieldtype": "Code",
-   "label": "Column header labels",
+   "label": "Column Header Labels",
    "options": "JSON",
    "reqd": 1,
-   "description": "{\"date\",\"details\",\"reference\",\"cheque\",\"type\",\"credit\",\"debit\",\"balance\"} \u2192 the header label printed over each column."
+   "description": "{\"date\",\"details\",\"reference\",\"cheque\",\"type\",\"credit\",\"debit\",\"balance\"} → the header label printed over each column."
   },
   {
    "fieldname": "date_format",
    "fieldtype": "Data",
-   "label": "Date format",
+   "label": "Date Format",
    "default": "%d/%m/%Y"
   },
   {
    "fieldname": "statement_order",
    "fieldtype": "Select",
-   "label": "Lines are listed",
+   "label": "Lines Are Listed",
    "options": "oldest_first\nnewest_first",
    "default": "oldest_first"
   },
   {
    "fieldname": "footer_markers",
    "fieldtype": "Small Text",
-   "label": "Ignore words starting with",
+   "label": "Ignore Words Starting With",
    "description": "One per line: page-footer words to skip."
   },
   {
    "fieldname": "slack",
    "fieldtype": "Float",
-   "label": "Column tolerance (pt)",
+   "label": "Column Tolerance (pt)",
    "default": "10"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-01 00:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Bank Format",

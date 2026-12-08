@@ -128,7 +128,7 @@ export function GroupApp() {
     return (
       <div className="dash-shell">
         <div className="dash-empty">
-          <h2>{t('Group view unavailable')}</h2>
+          <h2>{t('Group View Unavailable')}</h2>
           <p>{error}</p>
         </div>
       </div>
@@ -140,7 +140,7 @@ export function GroupApp() {
       {/* Header */}
       <div className="dash-head">
         <div>
-          <h2 className="dash-title">{t('Group view')}</h2>
+          <h2 className="dash-title">{t('Group View')}</h2>
           <span className="dash-sub">Multi-company aggregated dashboard — pick subsidiaries to roll up.</span>
           <ActiveDimFiltersChips />
         </div>
@@ -164,7 +164,7 @@ export function GroupApp() {
             </select>
           </label>
           <label>
-            <span className="flbl">{t('Fiscal calendar of')}</span>
+            <span className="flbl">{t('Fiscal Calendar Of')}</span>
             <select value={refCompany && selected.has(refCompany) ? refCompany : (selectedList[0] || '')}
                     onChange={(e) => setRefCompany(e.target.value)} disabled={selected.size === 0}>
               {selectedList.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -302,7 +302,7 @@ function GroupResults({ data }: { data: any }) {
       <div className="dash-card" style={{ marginTop: 18 }}>
         <div className="dash-block-head">
           <div>
-            <h3 className="dash-variance-title">By company — native currency</h3>
+            <h3 className="dash-variance-title">By Company — Native Currency</h3>
             <span className="dash-sub">
               Each subsidiary in its own currency. The group totals above are in {presCur}.
             </span>

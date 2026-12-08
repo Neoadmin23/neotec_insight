@@ -135,7 +135,7 @@ export default function BankRecApp() {
                   onChange={(e) => setSel(e.target.checked ? lines.map((l: any) => l.name) : [])} /></th>
                 <th>{t('Date')}</th><th>{t('Reference')}</th><th>{t('Details')}</th>
                 <th className="num">{t('Credit')}</th><th className="num">{t('Debit')}</th><th className="num">{t('Balance')}</th>
-                <th>{t('Matched entries')}</th><th className="num">%</th><th>{t('Status')}</th>
+                <th>{t('Matched Entries')}</th><th className="num">%</th><th>{t('Status')}</th>
               </tr></thead>
               <tbody>{lines.map((l: any) => {
                 const m: [string, string, number][] = l.match_json ? JSON.parse(l.match_json) : [];

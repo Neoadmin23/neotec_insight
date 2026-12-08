@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CurrencyNote, presentationNote } from '../CurrencySelect';
 import { api } from '../../utils/api';
 import { t } from '../../utils/i18n';
 import { fmtD } from '../../utils/format';
@@ -10,9 +11,10 @@ import { csvHeader } from '../../utils/export';
  *  party subtotal, and the still-open bills aged into the user's slabs.
  *  Multiple parties print stacked one below the other — the multi-ledger
  *  concept adopted for bills. */
-export default function BillwiseView({ company, side, asOf, basedOn, mode, slabs, treeSel }: {
+export default function BillwiseView({ company, side, asOf, basedOn, mode, slabs, treeSel, presentationCurrency }: {
   company: string; side: 'Customer' | 'Supplier'; asOf: string;
   basedOn: string; mode: string; slabs: string; treeSel?: string[] | null;
+  presentationCurrency?: string;
 }) {
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<any[]>([]);
@@ -35,7 +37,7 @@ export default function BillwiseView({ company, side, asOf, basedOn, mode, slabs
     const names = Array.from(new Set([...fromTree, ...picked.map((p) => p.name)]));
     // Empty selection → backend picks the top 20 parties by outstanding.
     setLoading(true); setErr('');
-    try { setData(await api.billwise(company || null, side, names, asOf, basedOn, mode, slabs)); }
+    try { setData(await api.billwise(company || null, side, names, asOf, basedOn, mode, slabs, presentationCurrency || null)); }
     catch (e: any) { setErr(String(e?.message || e)); }
     finally { setLoading(false); }
   }
@@ -123,7 +125,7 @@ export default function BillwiseView({ company, side, asOf, basedOn, mode, slabs
       table.ua th{background:#b3261e;} table.ua tr.sub td{background:#fdecea;color:#b3261e;}
       @media print{@page{margin:14mm;}}</style></head><body>
       <h1>${esc(data.company)} — ${side === 'Customer' ? t('AR') : t('AP')} ${t('Bill-wise Analysis')}</h1>
-      <div class="meta">${t('As on')} ${esc(data.as_of)} · ${data.blocks.length} ${t('parties')}</div>
+      <div class="meta">${t('As on')} ${esc(data.as_of)} · ${data.blocks.length} ${t('parties')}${presentationNote(data.presentation) ? ' · ' + esc(presentationNote(data.presentation)) : ''}</div>
       ${body}
       <script>window.onload=function(){window.print();}</script></body></html>`);
     w.document.close();
@@ -166,7 +168,7 @@ export default function BillwiseView({ company, side, asOf, basedOn, mode, slabs
                   </div>
                 ))}
                 <div style={{ padding: '6px 10px', display: 'flex', gap: 6 }}>
-                  <button className="studio-ghost" onClick={() => setPicked([])}>{t('Clear all')}</button>
+                  <button className="studio-ghost" onClick={() => setPicked([])}>{t('Clear All')}</button>
                   <button className="studio-run" onClick={() => setSelOpen(false)}>{t('Done')}</button>
                 </div>
               </div>
@@ -177,6 +179,7 @@ export default function BillwiseView({ company, side, asOf, basedOn, mode, slabs
           {loading ? t('Building…') : t('Bill-wise report') + (effCount ? ` (${effCount})` : ` (${t('Top 20')})`)}
         </button>
         {data && <button className="vat-ghost" onClick={printReport}>{t('Print / PDF')}</button>}
+        {data?.presentation && <CurrencyNote p={data.presentation} />}
         {data && <button className="vat-ghost" onClick={exportCsv}>{t('Export CSV')}</button>}
         {effCount === 0 && (
           <span className="studio-hint">
@@ -240,7 +243,7 @@ export default function BillwiseView({ company, side, asOf, basedOn, mode, slabs
           )}
           {b.open_bills.length > 0 && (
             <div className="bw-open">
-              <div className="theme-sec-title">{t('Open bills (aged)')}</div>
+              <div className="theme-sec-title">{t('Open Bills (Aged)')}</div>
               <table className="studio-table">
                 <thead><tr><th>{t('Bill')}</th><th>{t('Date')}</th><th className="num">{t('Amount')}</th><th className="num">{t('Remaining')}</th><th>{t('Age')}</th><th>{t('Slab')}</th></tr></thead>
                 <tbody>

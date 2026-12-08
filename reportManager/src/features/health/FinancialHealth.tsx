@@ -172,8 +172,8 @@ export default function FinancialHealth() {
               <button className={view === 'cards' ? 'on' : ''} onClick={() => setView('cards')}>{t('Cards')}</button>
               <button className={view === 'graphical' ? 'on' : ''} onClick={() => setView('graphical')}>{t('Graphical')}</button>
             </div>
-            <button className="fh-setup-btn" onClick={openSetup}>⚙ {t('Fix account types')}</button>
-            <button className="fh-setup-btn" onClick={openAddbacks} title={t('Tag accounts as interest/depreciation add-backs for exact EBIT/EBITDA')}>∑ {t('EBITDA add-backs')}</button>
+            <button className="fh-setup-btn" onClick={openSetup}>⚙ {t('Fix Account Types')}</button>
+            <button className="fh-setup-btn" onClick={openAddbacks} title={t('Tag accounts as interest/depreciation add-backs for exact EBIT/EBITDA')}>∑ {t('EBITDA Add-Backs')}</button>
             <button className="fh-setup-btn" onClick={() => setShowClassify(true)} title={t('Tag COGS, Cash, Investing, Financing, Provisions and your own labels — one tag drives Health, Cash Flow and Zakat')}>🏷 {t('Classification')}</button>
           </div>
         </div>
@@ -226,7 +226,7 @@ export default function FinancialHealth() {
                       {applyMsg && <span className="fh-setup-msg">{applyMsg}</span>}
                       <button className="fh-ghost" onClick={() => setSetupOpen(false)}>{t('Close')}</button>
                       <button className="fh-ai-btn" onClick={applySetup} disabled={applying || !setup.can_write}>
-                        {applying ? t('Applying…') : t('Apply selected')}
+                        {applying ? t('Applying…') : t('Apply Selected')}
                       </button>
                     </div>
                   </>
@@ -288,7 +288,7 @@ export default function FinancialHealth() {
                           disabled={!ab.can_write}
                           onChange={(e) => setAbEdit(a.account, current, e.target.value)}
                         >
-                          <option value="">{t('— none —')}</option>
+                          <option value="">{t('— None —')}</option>
                           <option value="Interest">{t('Interest')}</option>
                           <option value="Depreciation">{t('Depreciation')}</option>
                         </select>
@@ -300,7 +300,7 @@ export default function FinancialHealth() {
                   {abMsg && <span className="fh-setup-msg">{abMsg}</span>}
                   <button className="fh-ghost" onClick={() => setAbOpen(false)}>{t('Close')}</button>
                   <button className="fh-ai-btn" onClick={saveAddbacks} disabled={abSaving || !ab.can_write || Object.keys(abEdits).length === 0}>
-                    {abSaving ? t('Saving…') : t('Save tags')}
+                    {abSaving ? t('Saving…') : t('Save Tags')}
                   </button>
                 </div>
               </>
@@ -335,7 +335,7 @@ export default function FinancialHealth() {
               {ai.error && (
                 <div className="fh-ai-err">
                   {ai.error}{' '}
-                  <button type="button" className="bk-btn" onClick={runAi}>{t('Try again')}</button>
+                  <button type="button" className="bk-btn" onClick={runAi}>{t('Try Again')}</button>
                 </div>
               )}
               {ai.text && <Markdown className="fh-ai-body" text={ai.text} />}
@@ -375,7 +375,7 @@ export default function FinancialHealth() {
                                 <span className="fh-part-l">{t(p.label)}</span>
                                 <span className="fh-part-v">{money(p.value)}</span>
                                 {p.bucket && (
-                                  <button className="fh-evi-btn" onClick={() => fetchBreakdown(p.bucket)}>{t('accounts')}</button>
+                                  <button className="fh-evi-btn" onClick={() => fetchBreakdown(p.bucket)}>{t('Accounts')}</button>
                                 )}
                                 {p.bucket && breakdowns[p.bucket] && !breakdowns[p.bucket].loading && (
                                   <div className="fh-accts">
@@ -422,7 +422,7 @@ export default function FinancialHealth() {
             {/* How to read this — legend + healthy targets */}
             <div className="fh-sec fh-info">
               <div className="fh-sec-h"><div>
-                <div className="fh-sec-name">{t('How to read this')}</div>
+                <div className="fh-sec-name">{t('How to Read This')}</div>
                 <div className="fh-sec-q">{t('Status & healthy targets')}</div>
               </div></div>
               <div className="fh-legend">

@@ -20,14 +20,14 @@ export function PrintLayoutModal({ reportLabel, value, onSave, onClose }: {
     <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="theme-panel pl-panel" role="dialog" aria-label={t('Report layout')}>
         <div className="theme-h">
-          <h3>{t('Report layout')} — {reportLabel}</h3>
+          <h3>{t('Report Layout')} — {reportLabel}</h3>
           <button type="button" className="cp-x" onClick={onClose}>×</button>
         </div>
         <p className="bk-hint">{t('For this report only. "Default" keeps the company print setup (⚙ Setup).')}</p>
         <div className="pl-grid">
           <label>{t('Letterhead')}
             <select value={s.letterhead} onChange={(e) => setS({ ...s, letterhead: e.target.value })}>
-              <option value="">{t('Default (company print setup)')}</option>
+              <option value="">{t('Default (Company Print Setup)')}</option>
               {heads.map((h) => <option key={h.name} value={h.name}>{h.label}{h.is_default ? ` · ${t('default')}` : ''}</option>)}
             </select>
           </label>
@@ -43,18 +43,18 @@ export function PrintLayoutModal({ reportLabel, value, onSave, onClose }: {
               {['A4', 'A3', 'Letter', 'Legal'].map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </label>
-          <label>{t('Title size (pt)')}
+          <label>{t('Title Size (pt)')}
             <input type="number" min={0} max={40} value={s.titleSizePt || ''} placeholder={t('Default')}
               onChange={(e) => setS({ ...s, titleSizePt: Number(e.target.value) || 0 })} />
           </label>
-          <label>{t('Table text size (px)')}
+          <label>{t('Table Text Size (px)')}
             <input type="number" min={0} max={24} value={s.bodySizePx || ''} placeholder={t('Default')}
               onChange={(e) => setS({ ...s, bodySizePx: Number(e.target.value) || 0 })} />
           </label>
-          <label>{t('Table lines')}
+          <label>{t('Table Lines')}
             <select value={s.gridLines} onChange={(e) => setS({ ...s, gridLines: e.target.value as any })}>
               <option value="">{t('Default')}</option><option value="grid">{t('Grid')}</option>
-              <option value="rows">{t('Rows only')}</option><option value="none">{t('None')}</option>
+              <option value="rows">{t('Rows Only')}</option><option value="none">{t('None')}</option>
             </select>
           </label>
         </div>
@@ -69,7 +69,7 @@ export function PrintLayoutModal({ reportLabel, value, onSave, onClose }: {
               </select>
             </label>
           ))}
-          <label>{t('Page numbers')}
+          <label>{t('Page Numbers')}
             <select value={s.pageNoPos} onChange={(e) => setS({ ...s, pageNoPos: e.target.value as any })}>
               <option value="">{t('Default')}</option><option value="left">{t('Left')}</option>
               <option value="center">{t('Centre')}</option><option value="right">{t('Right')}</option>
@@ -77,33 +77,33 @@ export function PrintLayoutModal({ reportLabel, value, onSave, onClose }: {
             </select>
           </label>
         </div>
-        <h4 className="pl-h">{t('Header & footer')}</h4>
+        <h4 className="pl-h">{t('Header & Footer')}</h4>
         <div className="pl-grid">
-          <label>{t('Letterhead style')}
+          <label>{t('Letterhead Style')}
             <select value={s.lhStyle} disabled={!s.letterhead} onChange={(e) => setS({ ...s, lhStyle: e.target.value as any })}>
               <option value="">{t('As designed in ERPNext (header & footer)')}</option>
               <option value="band">{t('Insight band (letterhead logo and details only)')}</option>
             </select>
           </label>
-          <label>{t('Letterhead image size')}
+          <label>{t('Letterhead Image Size')}
             <select value={s.lhImageSize || ''} disabled={!s.letterhead || s.lhStyle === 'band'}
               onChange={(e) => setS({ ...s, lhImageSize: e.target.value as any })}>
               <option value="">{t('Fit page width (follows orientation and paper)')}</option>
               <option value="natural">{t('As designed (image\'s own size)')}</option>
             </select>
           </label>
-          <label>{t('Image height (mm)')}
+          <label>{t('Image Height (mm)')}
             <input type="number" min={6} max={60} value={s.imageHeightMm || 18}
               onChange={(e) => setS({ ...s, imageHeightMm: Number(e.target.value) || 18 })} />
           </label>
           <label className="pl-check"><input type="checkbox" checked={s.headerRule}
-            onChange={(e) => setS({ ...s, headerRule: e.target.checked })} /> {t('Line under the header')}</label>
+            onChange={(e) => setS({ ...s, headerRule: e.target.checked })} /> {t('Line Under the Header')}</label>
           <label className="pl-check"><input type="checkbox" checked={s.footerRule}
-            onChange={(e) => setS({ ...s, footerRule: e.target.checked })} /> {t('Line above the footer')}</label>
+            onChange={(e) => setS({ ...s, footerRule: e.target.checked })} /> {t('Line Above the Footer')}</label>
         </div>
         {(['headerImages', 'footerImages'] as const).map((k) => (
           <div key={k} className="pl-imgs">
-            <div className="pl-imgs-h">{k === 'headerImages' ? t('Header images') : t('Footer images')}
+            <div className="pl-imgs-h">{k === 'headerImages' ? t('Header Images') : t('Footer Images')}
               <small> — {t('1 = left · 2 = left / right · 3 = left / centre / right')}</small></div>
             <div className="pl-slots">
               {[0, 1, 2].map((i) => {
@@ -116,7 +116,7 @@ export function PrintLayoutModal({ reportLabel, value, onSave, onClose }: {
                         <button type="button" className="cp-link" onClick={() => setS({ ...s, [k]: s[k].filter((_u, j) => j !== i) })}>{t('Remove')}</button>
                       </>
                     ) : i === s[k].length ? (
-                      <label className="bk-btn">{busy === `${k}${i}` ? t('Uploading…') : t('Upload image')}
+                      <label className="bk-btn">{busy === `${k}${i}` ? t('Uploading…') : t('Upload Image')}
                         <input type="file" accept="image/*" hidden onChange={async (e) => {
                           const f = e.target.files?.[0];
                           if (!f) return;
@@ -133,11 +133,11 @@ export function PrintLayoutModal({ reportLabel, value, onSave, onClose }: {
             </div>
           </div>
         ))}
-        <label className="pl-lines">{t('Footer text (one line per line)')}
+        <label className="pl-lines">{t('Footer Text (One Line per Line)')}
           <textarea rows={2} value={s.footerLines} onChange={(e) => setS({ ...s, footerLines: e.target.value })} />
         </label>
         <div className="pl-actions">
-          <button type="button" className="bk-btn" onClick={() => setS({ ...EMPTY_PRINT, align: {}, headerImages: [], footerImages: [] })}>{t('Reset to default')}</button>
+          <button type="button" className="bk-btn" onClick={() => setS({ ...EMPTY_PRINT, align: {}, headerImages: [], footerImages: [] })}>{t('Reset to Default')}</button>
           <button type="button" className="bk-btn bk-primary" onClick={() => { onSave(s); onClose(); }}>{t('Save')}</button>
         </div>
       </div>

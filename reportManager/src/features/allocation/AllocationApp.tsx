@@ -99,7 +99,7 @@ function PoolStatus({ status, rule, onFixed }: {
               try { await api.allocationSetPoolRow(rule, pick); onFixed(); }
               catch (e: any) { setErr(e?.message || String(e)); }
               finally { setBusy(false); }
-            }}>{busy ? t('Saving…') : t('Use this row')}</button>
+            }}>{busy ? t('Saving…') : t('Use This Row')}</button>
           {err && <span className="ni-exp-err">{err}</span>}
         </div>
       )}
@@ -451,7 +451,7 @@ export function AllocationApp() {
           onClick={() => setView('report')}>{t('Report')}</button>
         <button role="tab" aria-selected={view === 'data'}
           className={'view-subtab' + (view === 'data' ? ' is-active' : '')}
-          onClick={() => setView('data')}>{t('Data entry')}</button>
+          onClick={() => setView('data')}>{t('Data Entry')}</button>
       </nav>
 
       <div className="filters-card">
@@ -496,7 +496,7 @@ export function AllocationApp() {
                 {saving ? t('Saving…') : t('Save')}
               </button>
               <button onClick={loadGrid} disabled={saving}>{t('Reload')}</button>
-              <button onClick={() => setImportOpen(true)} disabled={saving || !rule}>{t('Paste figures')}</button>
+              <button onClick={() => setImportOpen(true)} disabled={saving || !rule}>{t('Paste Figures')}</button>
               {activeRule?.driver_source === 'employee_headcount' && (
                 <button onClick={() => setCaptureOpen(true)} disabled={saving}>
                   {t('Capture from HR')}
@@ -538,7 +538,7 @@ export function AllocationApp() {
             {t('they fall out of the denominator, so every cost centre below is taking a larger share than it should. The totals will still tie, so nothing else will flag it.')}
           </span>
           <button type="button" className="bk-btn" onClick={() => setUnassignedOpen(true)}>
-            {t('Review list')}
+            {t('Review List')}
           </button>
         </div>
       )}
@@ -556,8 +556,8 @@ export function AllocationApp() {
             {' '}<button type="button" className="bk-btn" onClick={() => setDiagOpen(true)}>{t('Diagnose')}</button>
           </span>
           <span style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="bk-btn" onClick={() => setRecoverOpen(true)}>{t('Find my data')}</button>
-            <button type="button" className="bk-btn" onClick={() => setImportOpen(true)}>{t('Paste figures')}</button>
+            <button type="button" className="bk-btn" onClick={() => setRecoverOpen(true)}>{t('Find My Data')}</button>
+            <button type="button" className="bk-btn" onClick={() => setImportOpen(true)}>{t('Paste Figures')}</button>
           </span>
         </div>
       )}
@@ -639,7 +639,7 @@ export function AllocationApp() {
                 <table className="alloc-grid">
                   <thead>
                     <tr>
-                      <th className="sticky-l">{t('Cost centre')}</th>
+                      <th className="sticky-l">{t('Cost Centre')}</th>
                       {MONTHS.map((mm) => <th key={mm} className="num">{t(mm)}</th>)}
                       <th className="num">{t('YTD')}</th>
                       <th />
@@ -702,7 +702,7 @@ export function AllocationApp() {
 
           {activeRule?.pool_mode === 'manual' && (
             <div className="alloc-table-block">
-              <div className="alloc-table-head"><h4>{t('Pool total')}</h4><span>{t('entered by hand')}</span></div>
+              <div className="alloc-table-head"><h4>{t('Pool Total')}</h4><span>{t('entered by hand')}</span></div>
               <table className="alloc-grid">
                 <tbody><tr>
                   <td className="sticky-l">{t('Pool')}</td>
@@ -726,14 +726,14 @@ export function AllocationApp() {
           )}
 
           <div className="alloc-add">
-            <label>{t('Add to head count table')}
+            <label>{t('Add to Head Count Table')}
               <select value="" onChange={(e) => addCostCenter(e.target.value, 'head_count')}>
                 <option value="">{t('Choose…')}</option>
                 {ccOptions.filter((o) => !gridCcs.includes(o.name))
                   .map((o) => <option key={o.name} value={o.name}>{o.label}</option>)}
               </select>
             </label>
-            <label>{t('Add to amount table')}
+            <label>{t('Add to Amount Table')}
               <select value="" onChange={(e) => addCostCenter(e.target.value, 'amount')}>
                 <option value="">{t('Choose…')}</option>
                 {ccOptions.filter((o) => !gridCcs.includes(o.name))
@@ -758,7 +758,7 @@ export function AllocationApp() {
             <table className="alloc-grid">
               <thead>
                 <tr>
-                  <th className="sticky-l">{t('Cost centre')}</th>
+                  <th className="sticky-l">{t('Cost Centre')}</th>
                   {MONTHS.map((mm) => <th key={mm} className="num">{t(mm)}</th>)}
                   <th className="num">{t('YTD')}</th>
                 </tr>
@@ -911,7 +911,7 @@ function AllocReport({ result, decimals, onEvidence }: {
                     const v = result.variance_ytd?.[cc] || 0;
                     return (
                       <td key={cc} className={'num' + (v > 0.005 ? ' alloc-over' : '')}
-                        title={v > 0 ? t('Allocated more than budget') : t('Allocated less than budget')}>
+                        title={v > 0 ? t('Allocated More than Budget') : t('Allocated Less than Budget')}>
                         {fmtD(v, decimals)}
                       </td>
                     );

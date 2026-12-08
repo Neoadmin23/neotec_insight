@@ -128,7 +128,7 @@ export default function VatAdjustments({ company, fromDate, toDate, onClose }: {
 
             {mode === 'period' &&
               <div style={{ marginBottom: 8 }}>
-                <span className="cls-badge">{inPeriod(picked.posting_date) ? t('EXCLUDE (defer)') : t('INCLUDE (add)')}</span>
+                <span className="cls-badge">{inPeriod(picked.posting_date) ? t('Exclude (Defer)') : t('Include (Add)')}</span>
               </div>}
 
             {mode === 'box' &&
@@ -142,13 +142,13 @@ export default function VatAdjustments({ company, fromDate, toDate, onClose }: {
                 : t('Reason — e.g. “SWA invoice 2025, paid in February 2026 — VAT due on payment”')}
               value={reason} onChange={(e) => setReason(e.target.value)} style={{ width: '100%' }} />
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-              <button className="studio-run" onClick={save} disabled={busy}>{busy ? t('Saving…') : t('Save adjustment')}</button>
+              <button className="studio-run" onClick={save} disabled={busy}>{busy ? t('Saving…') : t('Save Adjustment')}</button>
               <button className="studio-ghost" onClick={() => setPicked(null)}>{t('Cancel')}</button>
             </div>
           </div>
         )}
 
-        <div className="theme-sec-title" style={{ marginTop: 16 }}>{t('Adjustments for this period')}</div>
+        <div className="theme-sec-title" style={{ marginTop: 16 }}>{t('Adjustments for This Period')}</div>
         <table className="studio-table" style={{ width: '100%' }}>
           <thead><tr><th>{t('Action')}</th><th>{t('Invoice')}</th><th>{t('Reason')}</th><th>{t('By')}</th><th /></tr></thead>
           <tbody>

@@ -141,11 +141,11 @@ def get_financial_ratios(company: str, fiscal_year: str | int) -> dict:
     dpo = dpo * 365 if dpo is not None else None
     ccc = (dso - dpo) if (dso is not None and dpo is not None) else None
     efficiency = [
-        {"key": "dso", "label": "DSO (days)", "value": dso, "format": "days",
+        {"key": "dso", "label": "DSO (Days)", "value": dso, "format": "days",
          "good": "low", "benchmark": 45},
-        {"key": "dpo", "label": "DPO (days)", "value": dpo, "format": "days",
+        {"key": "dpo", "label": "DPO (Days)", "value": dpo, "format": "days",
          "good": "low", "benchmark": 60},
-        {"key": "ccc", "label": "Cash Conversion Cycle (days)", "value": ccc,
+        {"key": "ccc", "label": "Cash Conversion Cycle (Days)", "value": ccc,
          "format": "days", "good": "low", "benchmark": 30},
     ]
 

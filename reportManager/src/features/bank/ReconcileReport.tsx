@@ -191,7 +191,7 @@ export default function ReconcileReport() {
                           meta={`${rep.bank_account} · ${rep.from_date ? rep.from_date + ' → ' + rep.to_date : t('All dates')}`} />
                 <button className="btn btn-xs btn-default"
                         onClick={async () => { try { const r = await api.backfillClearance(bankAccount); setErr(''); alert(t('Stamped cleared dates on') + ' ' + r.stamped + ' ' + t('vouchers')); } catch (e: any) { setErr(e.message || String(e)); } }}>
-                  {t('Sync cleared dates to vouchers')}
+                  {t('Sync Cleared Dates to Vouchers')}
                 </button>
               </div>
             </div>

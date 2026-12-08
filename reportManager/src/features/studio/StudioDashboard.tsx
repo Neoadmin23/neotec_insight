@@ -123,7 +123,7 @@ export default function StudioDashboard({ onOpen }: { onOpen?: (slug: string) =>
               <button onClick={() => clearFilter(f.field)} aria-label={t('Clear')}>×</button>
             </span>
           ))}
-          <button className="studio-ghost" style={{ padding: '2px 10px' }} onClick={() => clearFilter()}>{t('Clear all')}</button>
+          <button className="studio-ghost" style={{ padding: '2px 10px' }} onClick={() => clearFilter()}>{t('Clear All')}</button>
         </div>
       )}
       <div className="studio-dash-grid">

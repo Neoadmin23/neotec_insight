@@ -471,7 +471,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
               ))}
             </select>
           </label>
-          <label><span className="flbl">Fiscal year</span>
+          <label><span className="flbl">Fiscal Year</span>
             <select value={String(fy)} onChange={(e) => setFy(e.target.value)}>
               {fiscalYears.length === 0 && (
                 <>
@@ -483,10 +483,10 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
               ))}
             </select>
           </label>
-          <label><span className="flbl">From date</span>
+          <label><span className="flbl">From Date</span>
             <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
           </label>
-          <label><span className="flbl">To date</span>
+          <label><span className="flbl">To Date</span>
             <input type="date" value={asOfDate} onChange={(e) => setAsOfDate(e.target.value)} />
           </label>
           <label><span className="flbl">{t('Default Row Expand')}</span>
@@ -498,16 +498,16 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
           {viewMode === 'multi_period' && (
             <label><span className="flbl">Granularity</span>
               <select value={mpGranularity} onChange={(e) => setMpGranularity(e.target.value as any)}>
-                <option value="month">Month (12 cols)</option>
-                <option value="quarter">Quarter (4 cols)</option>
-                <option value="half">Half-year (2 cols)</option>
-                <option value="year">Year (1 col)</option>
+                <option value="month">Month (12 Cols)</option>
+                <option value="quarter">Quarter (4 Cols)</option>
+                <option value="half">Half-Year (2 Cols)</option>
+                <option value="year">Year (1 Col)</option>
               </select>
             </label>
           )}
           {viewMode === 'combo' && (
             <>
-              <label><span className="flbl">Outer dim</span>
+              <label><span className="flbl">Outer Dim</span>
                 <select value={comboDim1} onChange={(e) => setComboDim1(e.target.value)}>
                   <option value="cost_center">Cost Center</option>
                   <option value="department">Department</option>
@@ -519,7 +519,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
                   ))}
                 </select>
               </label>
-              <label><span className="flbl">Inner dim</span>
+              <label><span className="flbl">Inner Dim</span>
                 <select value={comboDim2} onChange={(e) => setComboDim2(e.target.value)}>
                   <option value="cost_center">Cost Center</option>
                   <option value="department">Department</option>
@@ -534,7 +534,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
             </>
           )}
           {viewMode === 'dimension' && (
-            <label><span className="flbl">Pivot by</span>
+            <label><span className="flbl">Pivot By</span>
               <select value={pivotBy} onChange={(e) => setPivotBy(e.target.value)}>
                 <option value="cost_center">Cost Center</option>
                 <option value="department">Department</option>
@@ -552,7 +552,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
               value={costCenter}
               options={costCenters.map((c: any) => ({ name: c.name, label: c.label }))}
               onChange={setCostCenter}
-              placeholder="— All cost centers —"
+              placeholder="All Cost Centers"
             />
           </label>
           <label><span className="flbl">Project</span>
@@ -560,7 +560,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
               value={project}
               options={projects.map((p: any) => ({ name: p.name, label: p.label }))}
               onChange={setProject}
-              placeholder="— All projects —"
+              placeholder="All Projects"
             />
           </label>
           <label><span className="flbl">Department</span>
@@ -568,7 +568,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
               value={department}
               options={departments.map((d: any) => ({ name: d.name, label: d.label }))}
               onChange={setDepartment}
-              placeholder="— All departments —"
+              placeholder="All Departments"
             />
           </label>
           <label><span className="flbl">Branch {branches.length > 0 && <span className="muted" style={{ fontSize: 9 }}>({branches.length})</span>}</span>
@@ -576,11 +576,11 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
               value={branch}
               options={branches.map((b: any) => ({ name: b.name, label: b.label }))}
               onChange={setBranch}
-              placeholder="— All branches —"
+              placeholder="All Branches"
             />
           </label>
           {filterOptions && filterOptions.finance_books.length > 0 && (
-            <label><span className="flbl">Finance book</span>
+            <label><span className="flbl">Finance Book</span>
               <select value={financeBook} onChange={(e) => setFinanceBook(e.target.value)}>
                 <option value="">— All finance books —</option>
                 {filterOptions.finance_books.map((fb) => (
@@ -624,7 +624,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
               </label>
             );
           })}
-          <label><span className="flbl">Search accounts</span>
+          <label><span className="flbl">Search Accounts</span>
             <input
               type="text"
               placeholder="Code or name…"
@@ -639,7 +639,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
           </label>
         </div>
         <div className="chip-strip" style={{ marginTop: 10 }}>
-          <span className="chip-strip-label">Root types</span>
+          <span className="chip-strip-label">Root Types</span>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {ROOT_TYPES.map((rt) => (
               <div
@@ -653,24 +653,24 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
           </div>
         </div>
         <div className="derived-row">
-          <label className="chk"><input type="checkbox" checked={showGroupAccounts} onChange={(e) => setShowGroupAccounts(e.target.checked)} /> Show group accounts</label>
-          <label className="chk"><input type="checkbox" checked={showZeroValues} onChange={(e) => setShowZeroValues(e.target.checked)} /> Show zero values</label>
+          <label className="chk"><input type="checkbox" checked={showGroupAccounts} onChange={(e) => setShowGroupAccounts(e.target.checked)} /> Show Group Accounts</label>
+          <label className="chk"><input type="checkbox" checked={showZeroValues} onChange={(e) => setShowZeroValues(e.target.checked)} /> Show Zero Values</label>
           <label className="chk" title={t('Opening and closing as one net figure per row; the Total adds the netted top-level groups (as ERPNext)')}>
-            <input type="checkbox" checked={netValues} onChange={(e) => setNetValues(e.target.checked)} /> {t('Net values (as ERPNext)')}
+            <input type="checkbox" checked={netValues} onChange={(e) => setNetValues(e.target.checked)} /> {t('Net Values (as ERPNext)')}
           </label>
           <label className="chk" title={t("Insight (default): Insight's engine — fast, several cost centres and projects. ERP: the ERP's own Trial Balance, as a cross-check.")}>
             {t('Calculation')}
             <select value={engine} onChange={(e) => { setEngine(e.target.value); localStorage.setItem('insight.tbEngine.v395', e.target.value); }}>
-              <option value="insight">{t('Insight (default)')}</option>
+              <option value="insight">{t('Insight (Default)')}</option>
               <option value="erpnext">{t('ERP')}</option>
             </select>
           </label>
-          <label className="chk"><input type="checkbox" checked={erpPcvOpening} onChange={(e) => setErpPcvOpening(e.target.checked)} /> {t('With Period Closing Entry for opening balances')}</label>
-          <label className="chk"><input type="checkbox" checked={erpPcvCurrent} onChange={(e) => setErpPcvCurrent(e.target.checked)} /> {t('Period Closing Entry for current period')}</label>
+          <label className="chk"><input type="checkbox" checked={erpPcvOpening} onChange={(e) => setErpPcvOpening(e.target.checked)} /> {t('With Period Closing Entry for Opening Balances')}</label>
+          <label className="chk"><input type="checkbox" checked={erpPcvCurrent} onChange={(e) => setErpPcvCurrent(e.target.checked)} /> {t('Period Closing Entry for Current Period')}</label>
           <label className="chk"><input type="checkbox" checked={erpUnclosedPl} onChange={(e) => setErpUnclosedPl(e.target.checked)} /> {t("Show unclosed fiscal year's P&L balances")}</label>
           <label className="chk"><input type="checkbox" checked={erpDefaultFb} onChange={(e) => setErpDefaultFb(e.target.checked)} /> {t('Include Default FB Entries')}</label>
           {viewMode === 'dimension' && (
-            <label className="chk"><input type="checkbox" checked={hideEmptyDims} onChange={(e) => setHideEmptyDims(e.target.checked)} /> Hide empty dimensions</label>
+            <label className="chk"><input type="checkbox" checked={hideEmptyDims} onChange={(e) => setHideEmptyDims(e.target.checked)} /> Hide Empty Dimensions</label>
           )}
           {result?.result?.currency?.rate_missing && (
             <span style={{ fontSize: 11, color: '#854f0b' }}>
@@ -688,7 +688,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
             <i className="ti ti-refresh" aria-hidden /> {loading ? 'Running…' : 'Run'}
           </button>
           {viewMode === 'period' ? (
-            <ExportBar reportKey="trial_balance" reportLabel={t('Trial Balance')}
+            <ExportBar presentation={result?.result?.currency} reportKey="trial_balance" reportLabel={t('Trial Balance')}
               company={company}
               companyLabel={company}
               disabled={!result}
@@ -911,7 +911,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
       {viewMode === 'combo' && !comboResult && !loading && comboDim1 !== comboDim2 && (
         <div className="empty-state">
           <div className="empty-state-icon"><i className="ti ti-table" aria-hidden /></div>
-          <h3 className="empty-state-title">Combo view ready</h3>
+          <h3 className="empty-state-title">Combo View Ready</h3>
           <p className="empty-state-body">Click Run to see the {comboDim1} × {comboDim2} breakdown.</p>
         </div>
       )}
@@ -951,7 +951,7 @@ export function TrialBalanceView({ reports, selectedReport, setSelectedReport, c
       {viewMode === 'multi_period' && !mpResult && !loading && (
         <div className="empty-state">
           <div className="empty-state-icon"><i className="ti ti-calendar-stats" aria-hidden /></div>
-          <h3 className="empty-state-title">Multi-period view ready</h3>
+          <h3 className="empty-state-title">Multi-Period View Ready</h3>
           <p className="empty-state-body">Click Run to see closing balances at each period boundary.</p>
         </div>
       )}

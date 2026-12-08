@@ -88,14 +88,14 @@ export default function DatasetWizard({ onCreated, onClose }: {
             {sources.map((s) => <option key={s.name} value={s.name}>{s.label}{s.is_child ? ` · ${t('lines of')} ${s.parent_doctype}` : ''}</option>)}
           </select>
           <label className="studio-cbx" style={{ display: 'flex', gap: 6, alignItems: 'center', whiteSpace: 'nowrap' }}>
-            <input type="checkbox" checked={submittedOnly} onChange={(e) => setSubmittedOnly(e.target.checked)} /> {t('Submitted only')}
+            <input type="checkbox" checked={submittedOnly} onChange={(e) => setSubmittedOnly(e.target.checked)} /> {t('Submitted Only')}
           </label>
         </div>
 
         {doctype && (
           <div className="dsw-cols">
             <div>
-              <div className="theme-sec-title">{t('Measures — what gets aggregated')}</div>
+              <div className="theme-sec-title">{t('Measures — What Gets Aggregated')}</div>
               <div className="dsw-list">
                 {measures.map((m, i) => (
                   <div key={m.field} className={'dsw-measure' + (m.on ? ' on' : '')}>
@@ -132,11 +132,11 @@ export default function DatasetWizard({ onCreated, onClose }: {
               {chosenDims.map((f) => <option key={f.fieldname} value={f.fieldname}>{t('Preview by')} {f.label}</option>)}
             </select>
             <button className="studio-ghost" onClick={runPreview} disabled={busy !== ''}>
-              {busy === 'preview' ? t('Running…') : t('Live preview')}
+              {busy === 'preview' ? t('Running…') : t('Live Preview')}
             </button>
             <span style={{ flex: 1 }} />
             <button className="studio-run" onClick={save} disabled={busy !== ''}>
-              {busy === 'save' ? t('Saving…') : t('Create dataset')}
+              {busy === 'save' ? t('Saving…') : t('Create Dataset')}
             </button>
           </div>
         )}

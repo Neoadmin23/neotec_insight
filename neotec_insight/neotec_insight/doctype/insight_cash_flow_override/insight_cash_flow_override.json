@@ -47,18 +47,22 @@
   {
    "fieldname": "note",
    "fieldtype": "Small Text",
-   "label": "Why this can't be a binding rule",
-   "description": "The last resort, for a transaction Tier-1 filters genuinely can't separate from others on the same account \u2014 same direction, same party, same cost centre, distinguishable only by a human knowing what it actually was. Required so the override still means something to someone else in six months."
+   "label": "Why This Can't Be a Binding Rule",
+   "description": "The last resort, for a transaction Tier-1 filters genuinely can't separate from others on the same account — same direction, same party, same cost centre, distinguishable only by a human knowing what it actually was. Required so the override still means something to someone else in six months."
   },
-  {"fieldname": "sb_provenance", "fieldtype": "Section Break", "label": "Provenance"},
+  {
+   "fieldname": "sb_provenance",
+   "fieldtype": "Section Break",
+   "label": "Provenance"
+  },
   {
    "fieldname": "decision_kind",
    "fieldtype": "Select",
-   "options": "Manual\nRule Suggested \u2014 Confirmed\nRule Suggested \u2014 Changed",
+   "options": "Manual\nRule Suggested — Confirmed\nRule Suggested — Changed",
    "default": "Manual",
    "label": "Decision Kind",
    "in_list_view": 1,
-   "description": "Manual: typed from scratch, exactly today's process. Confirmed: the Classification Queue suggested this line and the accountant agreed. Changed: the Queue suggested a DIFFERENT line (see Suggested Line) and the accountant picked this one instead \u2014 this is what feeds rolling_precision back to the rule that got it wrong."
+   "description": "Manual: typed from scratch, exactly today's process. Confirmed: the Classification Queue suggested this line and the accountant agreed. Changed: the Queue suggested a DIFFERENT line (see Suggested Line) and the accountant picked this one instead — this is what feeds rolling_precision back to the rule that got it wrong."
   },
   {
    "fieldname": "suggested_by_rule",
@@ -74,14 +78,14 @@
    "options": "Insight Cash Flow Line",
    "label": "Originally Suggested Line",
    "read_only": 1,
-   "description": "Only set when Decision Kind is 'Changed' \u2014 what the rule suggested, distinct from Line above, which is what the accountant actually chose."
+   "description": "Only set when Decision Kind is 'Changed' — what the rule suggested, distinct from Line above, which is what the accountant actually chose."
   },
   {
    "fieldname": "confidence_at_decision",
    "fieldtype": "Percent",
    "label": "Confidence At Decision",
    "read_only": 1,
-   "description": "The rule's rolling_precision at the moment this suggestion was made \u2014 a snapshot, not a live link, so this record stays an accurate audit trail even after the rule's own precision later changes."
+   "description": "The rule's rolling_precision at the moment this suggestion was made — a snapshot, not a live link, so this record stays an accurate audit trail even after the rule's own precision later changes."
   },
   {
    "fieldname": "created_by_user",
@@ -97,7 +101,7 @@
   }
  ],
  "links": [],
- "modified": "2026-08-21 00:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "module": "Neotec Insight",
  "name": "Insight Cash Flow Override",
  "owner": "Administrator",

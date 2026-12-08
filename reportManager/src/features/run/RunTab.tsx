@@ -1,4 +1,5 @@
 import { t, arName } from '../../utils/i18n';
+import { CurrencyNote, CurrencySelect, presentationNote } from '../CurrencySelect';
 import GlDrillModal, { GlDrillArgs } from './GlDrillModal';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import type {
@@ -46,10 +47,10 @@ interface Props {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  draft: 'DRAFT',
-  submitted: 'SUBMITTED',
-  approved: 'APPROVED',
-  locked: 'LOCKED',
+  draft: 'Draft',
+  submitted: 'Submitted',
+  approved: 'Approved',
+  locked: 'Locked',
 };
 
 export function RunTab({ reports, selectedReport, setSelectedReport, report, onRunResult, lastRun, onPushSnapshot }: Props) {
@@ -59,6 +60,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
   const [granularity, setGranularity] = useState<Granularity>('month_quarter');
   const [company, setCompany] = useState('');
   useEffect(() => { setActiveCompany(company); }, [company]);
+  const [presCur, setPresCur] = useState('');            // v3.9.13 — presentation currency
   // v1.9.58 — native dimension filters are arrays (multi-select).
   // Backward compat: APIs accept either scalar or list; we always send list.
   const [costCenter, setCostCenter] = useState<string[]>([]);
@@ -521,6 +523,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
         period_mode: periodMode,
         period_from_date: periodMode === 'date_range' ? periodFromDate : null,
         period_to_date: periodMode === 'date_range' ? periodToDate : null,
+        presentation_currency: presCur || null,
       })) as RunResult;
       onRunResult(result);
     } catch (e: any) {
@@ -932,16 +935,16 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
             * date-based (From/To date pickers). */}
           <label>
             <span className="flbl" title="Choose between fiscal-year reporting and ad-hoc date range">
-              {t('Period mode')}
+              {t('Period Mode')}
             </span>
             <select value={periodMode} onChange={(e) => setPeriodMode(e.target.value as any)}>
-              <option value="fiscal_year">{t('Fiscal year')}</option>
-              <option value="date_range">{t('Date range')}</option>
+              <option value="fiscal_year">{t('Fiscal Year')}</option>
+              <option value="date_range">{t('Date Range')}</option>
             </select>
           </label>
           {periodMode === 'fiscal_year' && (
             <>
-              <label><span className="flbl">{t('Fiscal year')}</span>
+              <label><span className="flbl">{t('Fiscal Year')}</span>
                 <select value={fy} onChange={(e) => setFy(parseInt(e.target.value))}>
                   {fiscalYears.length > 0
                     ? fiscalYears.map((y) => (
@@ -955,7 +958,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
               {reportingCalendars.length > 1 && (
                 <label>
                   <span className="flbl" title="Switch between local statutory reporting and group reporting calendar">
-                    {t('Reporting calendar')}
+                    {t('Reporting Calendar')}
                   </span>
                   <select value={calendarKey} onChange={(e) => setCalendarKey(e.target.value)}>
                     {reportingCalendars.map((c) => (
@@ -985,7 +988,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
               </label>
               {granularity === 'quarter_frame' && (
                 <>
-                  <label><span className="flbl">{t('Future quarters')}</span>
+                  <label><span className="flbl">{t('Future Quarters')}</span>
                     <select value={qfFuture} onChange={(e) => setQfFuture(e.target.value)}>
                       <option value="budget">{t('Budget')}</option>
                       <option value="blank">{t('Blank')}</option>
@@ -1014,23 +1017,23 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
           )}
           {periodMode === 'date_range' && (
             <>
-              <label><span className="flbl">{t('Quick range')}</span>
+              <label><span className="flbl">{t('Quick Range')}</span>
                 <select value={datePreset} onChange={(e) => applyDatePreset(e.target.value)}>
                   <option value="custom">{t('Custom')}</option>
-                  <option value="ytd">{t('Year to date')}</option>
-                  <option value="current_year">{t('Current year')}</option>
-                  <option value="prior_year">{t('Prior year')}</option>
-                  <option value="this_quarter">{t('This quarter')}</option>
-                  <option value="last_quarter">{t('Last quarter')}</option>
-                  <option value="this_month">{t('This month')}</option>
-                  <option value="last_month">{t('Last month')}</option>
-                  <option value="t12m">{t('Trailing 12 months')}</option>
+                  <option value="ytd">{t('Year to Date')}</option>
+                  <option value="current_year">{t('Current Year')}</option>
+                  <option value="prior_year">{t('Prior Year')}</option>
+                  <option value="this_quarter">{t('This Quarter')}</option>
+                  <option value="last_quarter">{t('Last Quarter')}</option>
+                  <option value="this_month">{t('This Month')}</option>
+                  <option value="last_month">{t('Last Month')}</option>
+                  <option value="t12m">{t('Trailing 12 Months')}</option>
                 </select>
               </label>
-              <label><span className="flbl">{t('From date')}</span>
+              <label><span className="flbl">{t('From Date')}</span>
                 <input type="date" value={periodFromDate} onChange={(e) => { setPeriodFromDate(e.target.value); setDatePreset('custom'); }} />
               </label>
-              <label><span className="flbl">{t('To date')}</span>
+              <label><span className="flbl">{t('To Date')}</span>
                 <input type="date" value={periodToDate} onChange={(e) => { setPeriodToDate(e.target.value); setDatePreset('custom'); }} />
               </label>
             </>
@@ -1046,18 +1049,18 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
             </select>
           </label>
           {viewMode === 'years' && (
-            <label><span className="flbl">{t('Comparative years')}</span>
+            <label><span className="flbl">{t('Comparative Years')}</span>
               <select value={yearsCount} onChange={(e) => setYearsCount(parseInt(e.target.value))}>
-                <option value="1">Current + 1 prior</option>
-                <option value="2">Current + 2 priors</option>
-                <option value="3">Current + 3 priors</option>
-                <option value="4">Current + 4 priors</option>
+                <option value="1">Current + 1 Prior</option>
+                <option value="2">Current + 2 Priors</option>
+                <option value="3">Current + 3 Priors</option>
+                <option value="4">Current + 4 Priors</option>
               </select>
             </label>
           )}
           {viewMode === 'combo' && (
             <>
-              <label><span className="flbl">{t('Outer dim')}</span>
+              <label><span className="flbl">{t('Outer Dim')}</span>
                 <select value={comboDim1} onChange={(e) => setComboDim1(e.target.value)}>
                   <option value="cost_center">Cost Center</option>
                   <option value="project">Project</option>
@@ -1069,7 +1072,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
                   ))}
                 </select>
               </label>
-              <label><span className="flbl">{t('Inner dim')}</span>
+              <label><span className="flbl">{t('Inner Dim')}</span>
                 <select value={comboDim2} onChange={(e) => setComboDim2(e.target.value)}>
                   <option value="cost_center">Cost Center</option>
                   <option value="project">Project</option>
@@ -1093,8 +1096,8 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
               if (viewMode !== 'combo') setViewMode('combo');
             }}>
               <option value="standard">{t('Standard')}</option>
-              <option value="crosstab">{t('Cross-tab')}</option>
-              <option value="pldrill">{t('P&L Drill (with subtotals)')}</option>
+              <option value="crosstab">{t('Cross-Tab')}</option>
+              <option value="pldrill">{t('P&L Drill (with Subtotals)')}</option>
             </select>
           </label>
           <label><span className="flbl">{t('Default Row Expand')}</span>
@@ -1104,7 +1107,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
             </select>
           </label>
           {viewMode === 'dimension' && (
-            <label><span className="flbl">{t('Pivot by')}</span>
+            <label><span className="flbl">{t('Pivot By')}</span>
               <select value={pivotBy} onChange={(e) => setPivotBy(e.target.value as PivotBy)}>
                 <option value="cost_center">Cost Center</option>
                 <option value="department">Department</option>
@@ -1119,36 +1122,36 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
           )}
         </div>
         {viewMode === 'period' && <div className="filter-grid">
-          <label><span className="flbl">{t('Cost center')} {costCenters.length > 0 && <span className="muted" style={{ fontSize: 9 }}>({costCenters.length})</span>}</span>
+          <label><span className="flbl">{t('Cost Center')} {costCenters.length > 0 && <span className="muted" style={{ fontSize: 9 }}>({costCenters.length})</span>}</span>
             <DimensionMultiSelect
               value={costCenter}
-              options={[{ name: '__BLANK__', label: t('(No value)') }, ...costCenters.map((c: any) => ({ name: c.name, label: c.label }))]}
+              options={[{ name: '__BLANK__', label: t('(No Value)') }, ...costCenters.map((c: any) => ({ name: c.name, label: c.label }))]}
               onChange={setCostCenter}
-              placeholder="— All cost centers —"
+              placeholder="All Cost Centers"
             />
           </label>
           <label><span className="flbl">{t('Project')} {projects.length > 0 && <span className="muted" style={{ fontSize: 9 }}>({projects.length})</span>}</span>
             <DimensionMultiSelect
               value={project}
-              options={[{ name: '__BLANK__', label: t('(No value)') }, ...projects.map((p: any) => ({ name: p.name, label: p.label }))]}
+              options={[{ name: '__BLANK__', label: t('(No Value)') }, ...projects.map((p: any) => ({ name: p.name, label: p.label }))]}
               onChange={setProject}
-              placeholder="— All projects —"
+              placeholder="All Projects"
             />
           </label>
           <label><span className="flbl">{t('Department')} {departments.length > 0 && <span className="muted" style={{ fontSize: 9 }}>({departments.length})</span>}</span>
             <DimensionMultiSelect
               value={department}
-              options={[{ name: '__BLANK__', label: t('(No value)') }, ...departments.map((d: any) => ({ name: d.name, label: d.label }))]}
+              options={[{ name: '__BLANK__', label: t('(No Value)') }, ...departments.map((d: any) => ({ name: d.name, label: d.label }))]}
               onChange={setDepartment}
-              placeholder="— All departments —"
+              placeholder="All Departments"
             />
           </label>
           <label><span className="flbl">{t('Branch')} {branches.length > 0 && <span className="muted" style={{ fontSize: 9 }}>({branches.length})</span>}</span>
             <DimensionMultiSelect
               value={branch}
-              options={[{ name: '__BLANK__', label: t('(No value)') }, ...branches.map((b: any) => ({ name: b.name, label: b.label }))]}
+              options={[{ name: '__BLANK__', label: t('(No Value)') }, ...branches.map((b: any) => ({ name: b.name, label: b.label }))]}
               onChange={setBranch}
-              placeholder="— All branches —"
+              placeholder="All Branches"
             />
           </label>
           {/* v1.9.52 — custom Accounting Dimensions discovered from this
@@ -1182,14 +1185,15 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
               </label>
             );
           })}
+          <CurrencySelect company={company || (report as any)?.company || ''} value={presCur} onChange={setPresCur} />
           <label><span className="flbl">{t('Comparison')}</span>
             <select value={comparisonMode} onChange={(e) => setComparisonMode(e.target.value as ComparisonMode)}>
-              <option value="actuals_only">{t('Actuals only')}</option>
+              <option value="actuals_only">{t('Actuals Only')}</option>
               <option value="vs_budget">{t('Actual vs Budget')}</option>
             </select>
           </label>
           {comparisonMode === 'vs_budget' && (
-            <label style={{ gridColumn: 'span 2' }}><span className="flbl">{t('Compare to (budget book)')}</span>
+            <label style={{ gridColumn: 'span 2' }}><span className="flbl">{t('Compare to (Budget Book)')}</span>
               {(lastRun as any)?.filters?.compare_to_book_resolved && (
                 <span className="muted" style={{ display: 'block', fontSize: 10, marginTop: 2 }}>
                   {(() => {
@@ -1214,7 +1218,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
                 else if (b.dimension_type === 'department') setDepartment(b.dimension_value ? [b.dimension_value] : []);
                 else if (b.dimension_type === 'total') { setCostCenter([]); setProject([]); setDepartment([]); }
               }} style={{ fontWeight: 500 }}>
-                {availableBooks.length === 0 && <option value="">— Total (auto) —</option>}
+                {availableBooks.length === 0 && <option value="">— Total (Auto) —</option>}
                 {availableBooks.map((b) => (
                   <option key={b.slug} value={b.slug}>
                     {b.label}  [{STATUS_LABEL[b.status] || b.status}]
@@ -1223,14 +1227,14 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
               </select>
             </label>
           )}
-          <label><span className="flbl">{t('Prior years')}</span>
+          <label><span className="flbl">{t('Prior Years')}</span>
             <select value={priorYears} onChange={(e) => setPriorYears(parseInt(e.target.value))}>
               <option value={0}>None</option>
               <option value={1}>1</option>
               <option value={2}>2</option>
               <option value={3}>3</option>
               <option value={4}>4</option>
-              <option value={5}>5 (max)</option>
+              <option value={5}>5 (Max)</option>
             </select>
           </label>
         </div>}
@@ -1250,7 +1254,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
           <label className="chk"><input type="checkbox" checked={showAch} onChange={(e) => setShowAch(e.target.checked)} /> {t('% Achieved')}</label>
           {costCenter.length > 1 && (
             <label className="chk" title={t('How allocation rows show when several cost centres are selected')}>
-              {t('Allocation with several cost centres')}
+              {t('Allocation with Several Cost Centres')}
               <select value={allocMulti} onChange={(e) => { setAllocMulti(e.target.value); localStorage.setItem('insight.allocMulti', e.target.value); }}>
                 <option value="net">{t('Combined — allocations between selected centres cancel')}</option>
                 <option value="received">{t('Combined — only what is charged into them')}</option>
@@ -1259,30 +1263,30 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
             </label>
           )}
           <label className="chk" title={t('Print / export the % and variance columns only under the total (Yearly) column')}>
-            <input type="checkbox" checked={pctLastOnly} onChange={(e) => setPctLastOnly(e.target.checked)} /> {t('% on total column only')}</label>
+            <input type="checkbox" checked={pctLastOnly} onChange={(e) => setPctLastOnly(e.target.checked)} /> {t('% on Total Column Only')}</label>
           <label className="chk"><input type="checkbox" checked={showVar} onChange={(e) => setShowVar(e.target.checked)} /> {t('Variance')}</label>
-          <label className="chk" title={t('Show prior-year values and growth % on the account rows when a source row is expanded — applies on screen and in every export')}><input type="checkbox" checked={showDrillCmp} onChange={(e) => setShowDrillCmp(e.target.checked)} /> {t('Account comparisons')}</label>
+          <label className="chk" title={t('Show prior-year values and growth % on the account rows when a source row is expanded — applies on screen and in every export')}><input type="checkbox" checked={showDrillCmp} onChange={(e) => setShowDrillCmp(e.target.checked)} /> {t('Account Comparisons')}</label>
           <label className="chk" title={t('Print text size. Auto fits the font to the number of visible columns — with quarter frame + hidden columns the print comes out large and readable; fixed sizes override.')}>
-            {t('Print size')}
+            {t('Print Size')}
             <select defaultValue={(() => { try { return localStorage.getItem('ni-print-size') || 'auto'; } catch { return 'auto'; } })()}
               onChange={(e) => { try { localStorage.setItem('ni-print-size', e.target.value); } catch { /* */ } }}
               style={{ marginInlineStart: 4 }}>
-              <option value="auto">{t('Auto (fit columns)')}</option>
+              <option value="auto">{t('Auto (Fit Columns)')}</option>
               <option value="s">{t('Compact')}</option>
               <option value="m">{t('Medium')}</option>
               <option value="l">{t('Large')}</option>
             </select>
           </label>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 8 }}>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('Decimals')}</span>
+            <span className="inl-lbl">{t('Decimals')}</span>
             <select value={decimals} onChange={(e) => setDecimals(parseInt(e.target.value))} style={{ padding: '2px 6px' }}>
               {[0, 1, 2, 3, 4].map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </span>
         </div>}
         {viewMode === 'dimension' && <div className="derived-row">
-          <label className="chk"><input type="checkbox" checked={pivotHideZero} onChange={(e) => setPivotHideZero(e.target.checked)} /> Hide all-zero columns</label>
-          <label className="chk"><input type="checkbox" checked={pivotTotalLast} onChange={(e) => setPivotTotalLast(e.target.checked)} /> Total column last</label>
+          <label className="chk"><input type="checkbox" checked={pivotHideZero} onChange={(e) => setPivotHideZero(e.target.checked)} /> Hide All-Zero Columns</label>
+          <label className="chk"><input type="checkbox" checked={pivotTotalLast} onChange={(e) => setPivotTotalLast(e.target.checked)} /> Total Column Last</label>
         </div>}
         <div className="action-row">
           {viewMode === 'period' ? (
@@ -1438,7 +1442,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
         <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) setCoverage(null); }}>
           <div className="theme-panel" role="dialog" style={{ width: 'min(860px, 100%)' }}>
             <div className="theme-h">
-              <h3>{t('Coverage check')} — {coverage.mapped}/{coverage.total_pl_accounts} {t('P&L accounts mapped')}</h3>
+              <h3>{t('Coverage Check')} — {coverage.mapped}/{coverage.total_pl_accounts} {t('P&L accounts mapped')}</h3>
               <button className="fh-x" onClick={() => setCoverage(null)}>×</button>
             </div>
             {coverage.missing.length === 0 ? (
@@ -1450,7 +1454,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
                 </div>
                 <div style={{ maxHeight: '55vh', overflow: 'auto' }}>
                   <table className="studio-table" style={{ width: '100%' }}>
-                    <thead><tr><th>{t('Account')}</th><th>{t('Type')}</th><th className="num">{t('FY value')}</th><th>{t('Assign to row')}</th></tr></thead>
+                    <thead><tr><th>{t('Account')}</th><th>{t('Type')}</th><th className="num">{t('FY Value')}</th><th>{t('Assign to Row')}</th></tr></thead>
                     <tbody>
                       {coverage.missing.map((a: any) => (
                         <tr key={a.account}>
@@ -1466,7 +1470,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
                                 setCoverage({ ...coverage, mapped: coverage.mapped + 1, missing: coverage.missing.filter((x: any) => x.account !== a.account) });
                               } catch (err: any) { alert(String(err?.message || err)); }
                             }}>
-                              <option value="">{t('— pick row —')}</option>
+                              <option value="">{t('— Pick Row —')}</option>
                               {coverage.rows.map((r: any) => <option key={r.key} value={r.key}>{r.label}</option>)}
                             </select>
                           </td>
@@ -1494,11 +1498,14 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
             {t('The accounts assigned to its rows are missing — usually deleted, not a reporting error.')}{' '}
             <button type="button" className="bk-btn bk-primary"
               onClick={() => window.dispatchEvent(new CustomEvent('ni:open-backup', { detail: { tab: 'recover' } }))}>
-              {t('Recover mappings')}
+              {t('Recover Mappings')}
             </button>
           </div>
         );
       })()}
+      {lastRun && (lastRun as any).presentation && presentationNote((lastRun as any).presentation) && (
+        <div style={{ margin: '6px 0' }}><CurrencyNote p={(lastRun as any).presentation} /></div>
+      )}
       {lastRun && (() => {
         // v2.90.0 — a formula that could not be computed (division by zero,
         // a non-finite result) is shown as 0 so totals still add up — and
@@ -1655,7 +1662,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
             ) : !loading ? (
               <div className="empty-state">
                 <div className="empty-state-icon"><i className="ti ti-binary-tree" aria-hidden /></div>
-                <h3 className="empty-state-title">P&amp;L drill ready</h3>
+                <h3 className="empty-state-title">P&amp;L Drill Ready</h3>
                 <p className="empty-state-body">
                   Pick a primary dimension (e.g. Cost Center) and an optional secondary
                   (e.g. Intercompany). Revenue, Gross Profit and Net Profit are computed
@@ -1666,7 +1673,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
           ) : comboDim1 === comboDim2 ? (
             <div className="empty-state">
               <div className="empty-state-icon"><i className="ti ti-alert-triangle" aria-hidden /></div>
-              <h3 className="empty-state-title">Pick two different dimensions</h3>
+              <h3 className="empty-state-title">Pick Two Different Dimensions</h3>
               <p className="empty-state-body">
                 Combo view requires two different dimensions to combine. Set
                 the Outer and Inner dimensions to distinct values.
@@ -1681,7 +1688,7 @@ export function RunTab({ reports, selectedReport, setSelectedReport, report, onR
           ) : !loading ? (
             <div className="empty-state">
               <div className="empty-state-icon"><i className="ti ti-table" aria-hidden /></div>
-              <h3 className="empty-state-title">Combo view ready</h3>
+              <h3 className="empty-state-title">Combo View Ready</h3>
               <p className="empty-state-body">
                 The combo view will populate automatically. Adjust the dimensions
                 or filters above to refresh.
@@ -1731,7 +1738,7 @@ function PivotChipStrip({
   if (result.dimensions.length === 0) {
     return (
       <div className="chip-strip" style={{ marginTop: 12 }}>
-        <span className="chip-strip-label">Columns visible</span>
+        <span className="chip-strip-label">Columns Visible</span>
         <span className="muted" style={{ fontSize: 11 }}>
           No {result.filters.pivot_by.replace('_', ' ')} values found in ERP for this company.
         </span>
@@ -1740,7 +1747,7 @@ function PivotChipStrip({
   }
   return (
     <div className="chip-strip" style={{ marginTop: 12 }}>
-      <span className="chip-strip-label">Columns visible</span>
+      <span className="chip-strip-label">Columns Visible</span>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', flex: 1 }}>
         {result.dimensions.map((d) => (
           <div
@@ -1755,7 +1762,7 @@ function PivotChipStrip({
       </div>
       <div className="quick-btns" style={{ display: 'flex', gap: 6 }}>
         <button type="button" onClick={allOn}>All</button>
-        <button type="button" onClick={top5}>Top 5 by revenue</button>
+        <button type="button" onClick={top5}>Top 5 by Revenue</button>
         <button type="button" onClick={noneOn}>Clear</button>
       </div>
     </div>
@@ -2068,7 +2075,7 @@ function Matrix({
           </button>
           {secMenuOpen && (
             <div className="navgrp-menu" role="menu" style={{ insetInlineEnd: 0, insetInlineStart: 'auto', minWidth: 260 }}>
-              <div className="navgrp-title">{t('Expand / collapse only these sections')}</div>
+              <div className="navgrp-title">{t('Expand / Collapse Only These Sections')}</div>
               {sectionMap.map((sec) => (
                 <label key={sec.label} className="navgrp-item" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <input type="checkbox" checked={pickedSections.has(sec.label)}
@@ -2077,14 +2084,14 @@ function Matrix({
                 </label>
               ))}
               <div style={{ display: 'flex', gap: 6, padding: '8px 10px 4px' }}>
-                <button className="btn btn-xs btn-default" onClick={expandSelectedSections} disabled={!pickedSections.size}>{t('Expand selected')}</button>
-                <button className="btn btn-xs btn-default" onClick={collapseSelectedSections} disabled={!pickedSections.size}>{t('Collapse selected')}</button>
+                <button className="btn btn-xs btn-default" onClick={expandSelectedSections} disabled={!pickedSections.size}>{t('Expand Selected')}</button>
+                <button className="btn btn-xs btn-default" onClick={collapseSelectedSections} disabled={!pickedSections.size}>{t('Collapse Selected')}</button>
               </div>
             </div>
           )}
         </span>
-        <button className="btn btn-xs btn-default" onClick={expandAllRows}>{t('Expand all')}</button>
-        <button className="btn btn-xs btn-default" onClick={collapseAllRows}>{t('Collapse all')}</button>
+        <button className="btn btn-xs btn-default" onClick={expandAllRows}>{t('Expand All')}</button>
+        <button className="btn btn-xs btn-default" onClick={collapseAllRows}>{t('Collapse All')}</button>
       </div>
       <div className="matrix-scroll">
         <table className="matrix">
@@ -2099,7 +2106,7 @@ function Matrix({
                 return (
                   <th key={p.key + '-h'} colSpan={subs.length} className={tierClass(p.tier)}>
                     {expandable && (
-                      <button className="q-expander" title={isOpen ? t('Collapse months') : t('Expand months')}
+                      <button className="q-expander" title={isOpen ? t('Collapse Months') : t('Expand Months')}
                         onClick={() => (show as any).onToggleQ(qIdx)}>{isOpen ? '−' : '+'}</button>
                     )}
                     {p.label}

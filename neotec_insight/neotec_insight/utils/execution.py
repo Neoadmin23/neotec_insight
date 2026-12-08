@@ -61,6 +61,7 @@ def execute_report(
     period_mode: str = "fiscal_year",
     period_from_date: str | None = None,
     period_to_date: str | None = None,
+    conversion_rate: float = 1.0,     # v3.9.13 — presentation currency (amounts times rate, before formulas)
 ) -> dict[str, Any]:
     """Run a report for one fiscal year.
 
@@ -143,6 +144,8 @@ def execute_report(
                 )
                 if row.get("sign") == "invert":
                     monthly = {m: -v for m, v in monthly.items()}
+            if conversion_rate != 1.0:
+                monthly = {m: v * conversion_rate for m, v in monthly.items()}
             ctx[key] = monthly
         elif kind == "allocation":
             # v2.58.0 — a row that pulls its monthly figures from an
@@ -185,6 +188,10 @@ def execute_report(
                 )
             if row.get("sign") == "invert":
                 monthly = {m: -v for m, v in monthly.items()}
+            if conversion_rate != 1.0:
+                monthly = {m: v * conversion_rate for m, v in monthly.items()}
+                for xr in extra_rows:
+                    xr["monthly"] = {m: v * conversion_rate for m, v in xr["monthly"].items()}
             ctx[key] = monthly
             # v2.62.1 — an allocation row is meaningful for one cost centre.
             # Run consolidated, it would show the whole pool sitting beside

@@ -42,8 +42,8 @@ export default function ExpenseAudit() {
         </select>
         <label>{t('From')} <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
         <label>{t('To')} <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
-        <button type="button" className="bk-btn bk-primary" disabled={busy || !company} onClick={run}>{busy ? t('Auditing…') : t('Run audit')}</button>
-        {d && <button type="button" className="bk-btn" onClick={csv}>{t('Download cleaned table (CSV)')}</button>}
+        <button type="button" className="bk-btn bk-primary" disabled={busy || !company} onClick={run}>{busy ? t('Auditing…') : t('Run Audit')}</button>
+        {d && <button type="button" className="bk-btn" onClick={csv}>{t('Download Cleaned Table (CSV)')}</button>}
         {d && <span className="bk-hint">{d.lines} {t('lines')} · {d.from_date} → {d.to_date}</span>}
       </div>
       <p className="bk-hint">{t('Company bank and card statements imported in Operations → Reconcile. Every figure is computed from the statement lines.')}</p>
@@ -60,7 +60,7 @@ export default function ExpenseAudit() {
             {d.card_payments.length > 0 && <> · <span className="fm-bad">{d.card_payments.length} {t('card payment(s) with no card statement imported')}</span></>}
           </p>
 
-          <h3 className="ea-h">{t('Step 2 · First look')}</h3>
+          <h3 className="ea-h">{t('Step 2 · First Look')}</h3>
           <div className="br-proof">
             <div><span>{t('Money in')}</span><b>{money(d.money_in)}</b></div>
             <div><span>{t('Money out')}</span><b>{money(d.money_out)}</b></div>
@@ -72,7 +72,7 @@ export default function ExpenseAudit() {
               <td className="num" style={{ color: m.left < 0 ? '#b91c1c' : undefined }}>{money(m.left)}</td></tr>)}</tbody>
           </table></div>
 
-          <h4 className="pl-h">{t('Cost centres — biggest first')}</h4>
+          <h4 className="pl-h">{t('Cost Centres — Biggest First')}</h4>
           {d.centres.map((c: any) => (
             <div key={c.centre} className="ea-centre">
               <button type="button" className="ea-row" onClick={() => setOpen(open === c.centre ? '' : c.centre)}>
@@ -86,11 +86,11 @@ export default function ExpenseAudit() {
             </div>
           ))}
 
-          <h4 className="pl-h">{t('Recurring charges')}</h4>
+          <h4 className="pl-h">{t('Recurring Charges')}</h4>
           {d.recurring.length ? (
             <div className="cp-table-wrap"><table className="cp-table">
-              <thead><tr><th>{t('Payee')}</th><th>{t('Every')}</th><th className="num">{t('Price')}</th><th className="num">{t('Per year')}</th>
-                <th>{t('Last')}</th><th>{t('Next renewal')}</th><th>{t('Note')}</th></tr></thead>
+              <thead><tr><th>{t('Payee')}</th><th>{t('Every')}</th><th className="num">{t('Price')}</th><th className="num">{t('Per Year')}</th>
+                <th>{t('Last')}</th><th>{t('Next Renewal')}</th><th>{t('Note')}</th></tr></thead>
               <tbody>{d.recurring.map((r: any, i: number) => <tr key={i}><td>{r.merchant}{r.via ? ` · ${t('via')} ${r.via}` : ''}</td><td>{t(r.period)}</td>
                 <td className="num">{money(r.price)}</td><td className="num">{money(r.per_year)}</td><td>{r.last}</td><td>{r.next}</td>
                 <td>{r.price_rise ? `${t('price up')} ${money(r.price_rise)}` : ''}</td></tr>)}</tbody>

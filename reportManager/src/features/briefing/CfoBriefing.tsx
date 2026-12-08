@@ -148,7 +148,7 @@ export function CfoBriefing() {
       </div>
 
       {loading && <div className="dash-empty">Loading the briefing…</div>}
-      {error && <div className="dash-empty"><h2>{t('Briefing unavailable')}</h2><p>{error}</p></div>}
+      {error && <div className="dash-empty"><h2>{t('Briefing Unavailable')}</h2><p>{error}</p></div>}
 
       {!loading && !error && run && (
         <>
@@ -718,19 +718,19 @@ function AgeingSkewDetail({ details, currency }: { details: any; currency: strin
     return <div className="dash-sub">No outstanding receivables.</div>;
   }
   const ORDER = [
-    { key: 'not_due', label: 'Not yet due', color: '#0c447c' },
-    { key: '0_30', label: '0-30 days', color: '#6e9d4f' },
-    { key: '30_60', label: '30-60 days', color: '#c9a227' },
-    { key: '60_90', label: '60-90 days', color: '#d97706' },
-    { key: '90_180', label: '90-180 days', color: '#b03a3a' },
-    { key: '180_plus', label: '180+ days', color: '#7a1f1f' },
+    { key: 'not_due', label: 'Not Yet Due', color: '#0c447c' },
+    { key: '0_30', label: '0-30 Days', color: '#6e9d4f' },
+    { key: '30_60', label: '30-60 Days', color: '#c9a227' },
+    { key: '60_90', label: '60-90 Days', color: '#d97706' },
+    { key: '90_180', label: '90-180 Days', color: '#b03a3a' },
+    { key: '180_plus', label: '180+ Days', color: '#7a1f1f' },
   ];
   let cum = 0;
   return (
     <>
       <div className="fragility-metrics-row">
         <div className="fragility-mini">
-          <div className="fragility-mini-lbl">In 90+ days</div>
+          <div className="fragility-mini-lbl">In 90+ Days</div>
           <div className="fragility-mini-val">{(details.aged_90plus_share * 100).toFixed(0)}%</div>
           <div className="fragility-mini-sub">{fmtShort(details.aged_90plus_amount)} {currency}</div>
         </div>
@@ -1483,7 +1483,7 @@ function TrendDataTable({ row, years, currency, isRatio }: {
         <tr>
           <th>{t('Year')}</th>
           <th className="num">{isRatio ? 'Margin' : currency}</th>
-          <th className="num">{t('Y/Y change')}</th>
+          <th className="num">{t('Y/Y Change')}</th>
         </tr>
       </thead>
       <tbody>

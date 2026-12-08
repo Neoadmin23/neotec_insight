@@ -70,7 +70,7 @@ export default function DatasetExplorer({ onDeleted }: { onDeleted?: () => void 
           <option value="">{t('Pick a dataset…')}</option>
           {list.map((d) => <option key={d.slug} value={d.slug}>{d.title} · {d.base_doctype}</option>)}
         </select>
-        <button className="studio-run" onClick={() => setShowWizard(true)}>+ {t('New dataset')}</button>
+        <button className="studio-run" onClick={() => setShowWizard(true)}>+ {t('New Dataset')}</button>
         {ds && <button className="studio-ghost" onClick={remove}>{t('Delete')}</button>}
         {list.length === 0 && <span className="studio-hint">{t('No datasets yet — create one with the wizard, or use “Save as Dataset” from the Builder.')}</span>}
       </div>
@@ -94,7 +94,7 @@ export default function DatasetExplorer({ onDeleted }: { onDeleted?: () => void 
             ))}
             <span className="studio-lbl" style={{ marginInlineStart: 10 }}>{t('By')}</span>
             <select value={dim} onChange={(e) => setDim(e.target.value)}>
-              <option value="">{t('Total only')}</option>
+              <option value="">{t('Total Only')}</option>
               {dims.map((d) => <option key={d.field} value={d.field}>{d.label}</option>)}
             </select>
             <select value={chartType} onChange={(e) => setChartType(e.target.value)}>

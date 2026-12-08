@@ -68,7 +68,7 @@ export default function ControlsApp() {
               onClick={() => setSeverity(severity === s ? '' : s)}>{t(s)} · {data?.counts?.[s] || 0}</button>
           ))}
         </div>
-        <button type="button" className="bk-btn bk-primary" disabled={busy || !company} onClick={runNow}>{busy ? t('Running…') : t('Run now')}</button>
+        <button type="button" className="bk-btn bk-primary" disabled={busy || !company} onClick={runNow}>{busy ? t('Running…') : t('Run Now')}</button>
         <button type="button" className="bk-btn" onClick={() => setShowRules((v) => !v)}>{t('Rules')}</button>
         {msg && <span className="bk-hint">{msg}</span>}
       </div>
@@ -79,7 +79,7 @@ export default function ControlsApp() {
         <div className="ctl-bulk">
           {sel.length} {t('selected')}:
           <button type="button" className="bk-btn" onClick={() => act(sel, 'Acknowledged')}>{t('Acknowledge')}</button>
-          <button type="button" className="bk-btn" onClick={() => act(sel, 'Fixed')}>{t('Mark fixed')}</button>
+          <button type="button" className="bk-btn" onClick={() => act(sel, 'Fixed')}>{t('Mark Fixed')}</button>
           <button type="button" className="bk-btn" onClick={() => act(sel, 'Dismissed')}>{t('Dismiss…')}</button>
           <button type="button" className="bk-btn" onClick={() => act(sel, 'Open')}>{t('Reopen')}</button>
         </div>
@@ -91,7 +91,7 @@ export default function ControlsApp() {
             <th><input type="checkbox" checked={!!rows.length && sel.length === rows.length}
               onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.name) : [])} /></th>
             <th>{t('Severity')}</th><th>{t('Finding')}</th><th>{t('Document')}</th><th>{t('Related')}</th>
-            <th className="num">{t('Amount')}</th><th>{t('First seen')}</th><th>{t('Last seen')}</th><th>{t('Status')}</th><th />
+            <th className="num">{t('Amount')}</th><th>{t('First Seen')}</th><th>{t('Last Seen')}</th><th>{t('Status')}</th><th />
           </tr></thead>
           <tbody>
             {rows.map((r) => (
@@ -129,7 +129,7 @@ function RulesPanel({ rules, onSaved }: { rules: any[]; onSaved: () => void }) {
     <div className="card ctl-rules">
       <table className="cp-table">
         <thead><tr><th>{t('On')}</th><th>{t('Control')}</th><th>{t('Severity')}</th><th>{t('Threshold')}</th>
-          <th>{t('Look back (days)')}</th><th /></tr></thead>
+          <th>{t('Look Back (Days)')}</th><th /></tr></thead>
         <tbody>{rules.map((r) => (
           <tr key={r.name} title={r.description}>
             <td><input type="checkbox" checked={!!Number(val(r, 'enabled'))} onChange={(e) => set(r, 'enabled', e.target.checked ? 1 : 0)} /></td>

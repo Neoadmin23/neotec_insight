@@ -136,7 +136,7 @@ function AnswerCard({ turn, onAsk }: { turn: Turn; onAsk: (q: string) => void })
       )}
       {a.sql && (
         <details className="cp-sql">
-          <summary>{t('Query used')} · {a.source_name}</summary>
+          <summary>{t('Query Used')} · {a.source_name}</summary>
           <pre>{a.sql}</pre>
         </details>
       )}
@@ -234,7 +234,7 @@ export function CopilotPanel() {
               {!!sources.length && (
                 <select value={source} onChange={(e) => setSource(e.target.value)} aria-label={t('Data')}
                   title={t('Which data to ask about')}>
-                  <option value="">{t('This ERPNext site')}</option>
+                  <option value="">{t('This ERPNext Site')}</option>
                   {sources.map((s) => <option key={s.name} value={s.name}>{s.name} ({s.db_type})</option>)}
                 </select>
               )}

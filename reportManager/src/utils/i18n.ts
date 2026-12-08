@@ -495,9 +495,21 @@ const DICT: Record<string, string> = {
   'Header and footer repeat on every printed page and adapt to the chosen paper size and orientation. Saved per company. PDF = Print → Save as PDF.': 'يتكرر الرأس والتذييل في كل صفحة مطبوعة ويتكيّفان مع حجم الورق والاتجاه المختارين. تُحفظ الإعدادات لكل شركة. ملف PDF = طباعة ← حفظ كـ PDF.',
 };
 
+// v3.9.14 — labels are shown in Title Case; the dictionary keeps its original
+// keys, so a lookup that misses tries the same words ignoring case.
+let DICT_CI: Map<string, string> | null = null;
+function dictCi(): Map<string, string> {
+  if (!DICT_CI) {
+    DICT_CI = new Map();
+    for (const k of Object.keys(DICT)) if (!DICT_CI.has(k.toLowerCase())) DICT_CI.set(k.toLowerCase(), DICT[k]);
+  }
+  return DICT_CI;
+}
+
 export function t(s: string): string {
   if (currentLang !== 'ar') return s;
-  return Object.prototype.hasOwnProperty.call(DICT, s) ? DICT[s] : s;
+  if (Object.prototype.hasOwnProperty.call(DICT, s)) return DICT[s];
+  return dictCi().get(String(s).toLowerCase()) ?? s;
 }
 
 export const LangContext = createContext<{ lang: Lang; toggle: () => void }>({

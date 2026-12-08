@@ -35,7 +35,7 @@ export function PrintBar({ title, meta, getBody, targetRef, defaultOrientation =
 
   return (
     <div className="no-print" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', position: 'relative' }}>
-      <button className="btn btn-xs btn-default" onClick={() => setShow(!show)}>{t('Define header')}</button>
+      <button className="btn btn-xs btn-default" onClick={() => setShow(!show)}>{t('Define Header')}</button>
       <select className="form-control" style={{ width: 'auto', height: 26, padding: '2px 6px', fontSize: 12 }}
               value={orient} onChange={(e) => setOrient(e.target.value as Orientation)}>
         <option value="portrait">{t('Portrait')}</option>

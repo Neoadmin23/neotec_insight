@@ -126,13 +126,13 @@ export default function MenuSetupModal({ sections, catalogLabels, onSaved, onClo
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
             <span className="theme-hint">{t('Region preset')}:</span>
             <button className="studio-ghost" onClick={() => applyPreset('ksa')}>🇸🇦 {t('KSA (VAT · Zakat · Packs)')}</button>
-            <button className="studio-ghost" onClick={() => applyPreset('india')}>🇮🇳 {t('India (GST · lakh/crore)')}</button>
+            <button className="studio-ghost" onClick={() => applyPreset('india')}>🇮🇳 {t('India (GST · Lakh/Crore)')}</button>
             <span className="theme-hint">{t('Applies hidden tabs + site number format — Save to commit for ALL users of this site.')}</span>
           </div>
-          <button className="studio-run" onClick={save} disabled={busy}>{busy ? t('Saving…') : t('Save menu')}</button>
-          <button className="studio-ghost" onClick={addSection}>+ {t('New section')}</button>
+          <button className="studio-run" onClick={save} disabled={busy}>{busy ? t('Saving…') : t('Save Menu')}</button>
+          <button className="studio-ghost" onClick={addSection}>+ {t('New Section')}</button>
           <span style={{ flex: 1 }} />
-          <button className="studio-ghost" onClick={reset} disabled={busy}>{t('Reset to default')}</button>
+          <button className="studio-ghost" onClick={reset} disabled={busy}>{t('Reset to Default')}</button>
         </div>
         {msg && <div className="theme-err" style={{ marginTop: 8 }}>{msg}</div>}
       </div>

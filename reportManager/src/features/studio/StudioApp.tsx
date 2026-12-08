@@ -401,7 +401,7 @@ export default function StudioApp() {
       body{font-family:Calibri,Segoe UI,sans-serif;color:#2a2440;padding:24px;} h1{font-size:20px;margin:0 0 2px;}
       .meta{color:#888;font-size:12px;margin-bottom:14px;} table{width:100%;border-collapse:collapse;font-size:12px;}
       th,td{padding:5px 9px;border-bottom:.5px solid #e6e0d4;} thead th{background:#2a2440;color:#fff;}
-      tr.grp td{background:#efeaf9;color:#6c5ce7;font-weight:700;} tr.band td{background:#f3f0fb;color:#6c5ce7;font-weight:700;font-size:10px;text-transform:uppercase;}
+      tr.grp td{background:#efeaf9;color:#6c5ce7;font-weight:700;} tr.band td{background:#f3f0fb;color:#6c5ce7;font-weight:700;font-size:11px;}
       tr.band.ret td{background:#fbeef0;color:#b3261e;} tr.sub td{background:#faf7f0;font-weight:700;color:#8a6d3b;}
       tr.sub.ret td{background:#fdf2f4;color:#b3261e;} tr.sub.net td{background:#eef7f4;color:#11816f;font-weight:800;}
       tr.tot td{background:#eef7f4;font-weight:800;border-top:2px solid #2a2440;}
@@ -479,7 +479,7 @@ export default function StudioApp() {
               ) : null)}
             </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-              <button className="studio-run" onClick={() => { setPromptOpen(false); run(); }}>{t('Run report')}</button>
+              <button className="studio-run" onClick={() => { setPromptOpen(false); run(); }}>{t('Run Report')}</button>
               <button className="studio-ghost" onClick={() => setPromptOpen(false)}>{t('Cancel')}</button>
             </div>
           </div>
@@ -511,7 +511,7 @@ export default function StudioApp() {
               <div className="studio-card-h">{t('Fields')} <small>{cols.length}/{fields.length}</small></div>
               <input className="studio-field-search" value={fieldSearch} onChange={(e) => setFieldSearch(e.target.value)} placeholder={t('Search fields…')} />
               <div className="studio-field-tools">
-                <button className={'studio-mini' + (selectedOnly ? ' on' : '')} onClick={() => setSelectedOnly((s) => !s)}>{t('Selected only')}</button>
+                <button className={'studio-mini' + (selectedOnly ? ' on' : '')} onClick={() => setSelectedOnly((s) => !s)}>{t('Selected Only')}</button>
                 {cols.length > 0 && <button className="studio-mini" onClick={() => setCols([])}>{t('Clear')}</button>}
               </div>
               <div className="studio-field-list">
@@ -528,7 +528,7 @@ export default function StudioApp() {
 
           {doctype && cols.length > 0 && (
             <div className="studio-card">
-              <div className="studio-card-h">{t('Columns (drag to reorder)')}</div>
+              <div className="studio-card-h">{t('Columns (Drag to Reorder)')}</div>
               <div className="studio-selcols">
                 {cols.map((c, i) => {
                   const f = fieldMap[c];
@@ -551,7 +551,7 @@ export default function StudioApp() {
 
           {doctype && linkFields.length > 0 && (
             <div className="studio-card">
-              <div className="studio-card-h">{t('Linked documents')}</div>
+              <div className="studio-card-h">{t('Linked Documents')}</div>
               {linkFields.map((lf) => (
                 <div key={lf.link_field} className="studio-link">
                   <button className={'studio-link-h' + (openLink === lf.link_field ? ' on' : '')} onClick={() => toggleLink(lf)}>
@@ -571,7 +571,7 @@ export default function StudioApp() {
                       })}
                       {!!linkLinks[lf.link_field]?.length && (
                         <div className="studio-go-further">
-                          <div className="studio-lbl">{t('Go further')}</div>
+                          <div className="studio-lbl">{t('Go Further')}</div>
                           {linkLinks[lf.link_field].map((mid) => {
                             const mk = `${lf.link_field}.${mid.link_field}`;
                             return (
@@ -607,7 +607,7 @@ export default function StudioApp() {
 
           {doctype && relChoices.length > 0 && (
             <div className="studio-card">
-              <div className="studio-card-h">{t('Totals from related documents')}</div>
+              <div className="studio-card-h">{t('Totals from Related Documents')}</div>
               <p className="studio-hint">{t('Add a column totalled from documents that point at each row — e.g. invoiced, paid and ordered per customer.')}</p>
               <select value={relPick} onChange={(e) => { setRelPick(e.target.value); setRelField(''); }} style={{ width: '100%' }}>
                 <option value="">{t('Choose a related document…')}</option>
@@ -628,10 +628,10 @@ export default function StudioApp() {
                     )}
                     <input placeholder={t('Column label (optional)')} value={relLabel} onChange={(e) => setRelLabel(e.target.value)} />
                     {ch.submittable && (
-                      <label className="studio-hint"><input type="checkbox" checked={relSubmitted} onChange={(e) => setRelSubmitted(e.target.checked)} /> {t('Submitted only')}</label>
+                      <label className="studio-hint"><input type="checkbox" checked={relSubmitted} onChange={(e) => setRelSubmitted(e.target.checked)} /> {t('Submitted Only')}</label>
                     )}
                     <button type="button" className="bk-btn bk-primary" onClick={addRelated}
-                      disabled={relMeasure !== 'count' && !relField}>{t('Add column')}</button>
+                      disabled={relMeasure !== 'count' && !relField}>{t('Add Column')}</button>
                   </div>
                 );
               })()}
@@ -649,13 +649,13 @@ export default function StudioApp() {
           {doctype && (
             <div className="studio-controls studio-card">
               <div className="studio-ctl-row">
-                <div className="studio-ctl"><span className="studio-lbl">{t('Group by')}</span>
+                <div className="studio-ctl"><span className="studio-lbl">{t('Group By')}</span>
                   <select value={groupBy} onChange={(e) => setGroupBy(e.target.value)}>
                     <option value="">{t('None')}</option>
                     {fields.map((f) => <option key={f.fieldname} value={f.fieldname}>{f.label}</option>)}
                   </select>
                 </div>
-                <div className="studio-ctl"><span className="studio-lbl">{t('Row limit')}</span>
+                <div className="studio-ctl"><span className="studio-lbl">{t('Row Limit')}</span>
                   <select value={limit} onChange={(e) => setLimit(parseInt(e.target.value))}>
                     {[100, 500, 1000, 2000, 5000].map((n) => <option key={n} value={n}>{n}</option>)}
                   </select>
@@ -679,7 +679,7 @@ export default function StudioApp() {
 
               <div className="studio-filters">
                 <div className="studio-filters-h"><span className="studio-lbl">{t('Filters')}</span>
-                  <button className="studio-addf" onClick={addFilter}>+ {t('Add filter')}</button></div>
+                  <button className="studio-addf" onClick={addFilter}>+ {t('Add Filter')}</button></div>
                 {filters.length === 0 && <div className="studio-hint">{t('No filters — showing everything.')}</div>}
                 {filters.map((f, i) => (
                   <div key={i} className="studio-frow">
@@ -726,7 +726,7 @@ export default function StudioApp() {
 
               <div className="studio-calc">
                 <label className="studio-cbx" style={{ display: 'flex', gap: 7, alignItems: 'center', fontSize: 12.5 }}>
-                  <input type="checkbox" checked={pivotOn} onChange={(e) => { setPivotOn(e.target.checked); setResult(null); }} /> {t('Advanced pivot (cross-tab)')}
+                  <input type="checkbox" checked={pivotOn} onChange={(e) => { setPivotOn(e.target.checked); setResult(null); }} /> {t('Advanced Pivot (Cross-Tab)')}
                 </label>
                 {pivotOn && (
                   <div className="studio-frow" style={{ marginTop: 6, flexWrap: 'wrap' }}>
@@ -770,7 +770,7 @@ export default function StudioApp() {
               )}
 
               <div className="studio-calc">
-                <div className="studio-filters-h"><span className="studio-lbl">{t('Calculated columns')}</span></div>
+                <div className="studio-filters-h"><span className="studio-lbl">{t('Calculated Columns')}</span></div>
                 <div className="studio-frow">
                   <input value={calcLabel} onChange={(e) => setCalcLabel(e.target.value)} placeholder={t('Column name (e.g. Net)')} style={{ flex: 1 }} />
                   <input value={calcFormula} onChange={(e) => setCalcFormula(e.target.value)} placeholder={t('Formula e.g. qty * rate')} style={{ flex: 1.6 }} />
@@ -809,7 +809,7 @@ export default function StudioApp() {
               <h2>{t('Pick a document to begin')}</h2>
               {saved.length > 0 && (
                 <div className="studio-empty-saved">
-                  <div className="theme-sec-title">{t('Or open a saved report')}</div>
+                  <div className="theme-sec-title">{t('Or Open a Saved Report')}</div>
                   <div className="studio-saved-grid">
                     {saved.slice(0, 12).map((r: any) => (
                       <button key={r.slug} className="studio-saved-card" onClick={() => load(r.slug)}>
@@ -827,7 +827,7 @@ export default function StudioApp() {
           {result && view === 'chart' && (
             <div className="studio-result studio-card">
               <div className="studio-chart-ctl">
-                <div className="rf"><span className="studio-lbl">{t('Chart type')}</span>
+                <div className="rf"><span className="studio-lbl">{t('Chart Type')}</span>
                   <select value={chartType} onChange={(e) => setChartType(e.target.value)}>
                     {CHART_TYPES.map((ct) => <option key={ct} value={ct}>{t(ct)}</option>)}
                   </select>
@@ -835,7 +835,7 @@ export default function StudioApp() {
                 {result.rows && !result.pivot && (
                   <div className="rf"><span className="studio-lbl">{t('Category')}</span>
                     <select value={chartCategory} onChange={(e) => setChartCategory(e.target.value)}>
-                      <option value="">{t('auto')}</option>
+                      <option value="">{t('Auto')}</option>
                       {(result.columns || []).filter((c: any) => !c.numeric).map((c: any) => <option key={c.field} value={c.field}>{c.label}</option>)}
                     </select>
                   </div>
@@ -1005,7 +1005,7 @@ export default function StudioApp() {
             <div className="studio-inspect-h">{t('Column')}: <b>{c.label}</b><button onClick={() => setInspect('')} aria-label="close">×</button></div>
             <label>{t('Label')}<input value={m.label ?? ''} onChange={(e) => setMeta(inspect, { label: e.target.value })} placeholder={c.label} /></label>
             <div className="studio-inspect-row">
-              <label>{t('Align')}<select value={m.align || (c.numeric ? 'right' : 'left')} onChange={(e) => setMeta(inspect, { align: e.target.value })}><option value="left">left</option><option value="center">center</option><option value="right">right</option></select></label>
+              <label>{t('Align')}<select value={m.align || (c.numeric ? 'right' : 'left')} onChange={(e) => setMeta(inspect, { align: e.target.value })}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
               {c.numeric && <label>{t('Decimals')}<select value={m.decimals ?? 2} onChange={(e) => setMeta(inspect, { decimals: parseInt(e.target.value) })}><option value={0}>0</option><option value={2}>2</option><option value={3}>3</option></select></label>}
             </div>
             <div className="studio-inspect-row">
@@ -1013,11 +1013,11 @@ export default function StudioApp() {
               <label>{t('Color')}<input type="color" value={m.color || '#2a2440'} onChange={(e) => setMeta(inspect, { color: e.target.value })} /></label>
             </div>
             {c.numeric && (
-              <label>{t('Show as')}<select value={colModes[inspect] || 'value'} onChange={(e) => { const v = e.target.value; setColModes((mm) => { const n = { ...mm }; if (v === 'value') delete n[inspect]; else n[inspect] = v; return n; }); }}>
-                <option value="value">{t('Value')}</option><option value="running">{t('Running total')}</option><option value="pct_total">{t('% of total')}</option>
+              <label>{t('Show As')}<select value={colModes[inspect] || 'value'} onChange={(e) => { const v = e.target.value; setColModes((mm) => { const n = { ...mm }; if (v === 'value') delete n[inspect]; else n[inspect] = v; return n; }); }}>
+                <option value="value">{t('Value')}</option><option value="running">{t('Running Total')}</option><option value="pct_total">{t('% of Total')}</option>
               </select></label>
             )}
-            <button className="studio-run" style={{ width: '100%', marginTop: 8 }} onClick={() => { setInspect(''); run(); }}>{t('Apply & run')}</button>
+            <button className="studio-run" style={{ width: '100%', marginTop: 8 }} onClick={() => { setInspect(''); run(); }}>{t('Apply & Run')}</button>
           </div>
         );
       })()}

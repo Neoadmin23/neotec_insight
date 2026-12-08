@@ -422,12 +422,12 @@ export const api = {
   partyTree: (partyType: string) => call<any[]>('ageing.party_tree', { party_type: partyType }),
   ageingListParties: (company: string | null, partyType: string, query: string) =>
     call<any[]>('ageing.list_parties', { company: company ?? null, party_type: partyType, query }),
-  billwise: (company: string | null, partyType: string, parties: string[], asOf: string, basedOn: string, mode: string, slabs: string) =>
-    call<any>('ageing.billwise', { company: company ?? null, party_type: partyType, parties: JSON.stringify(parties), as_of: asOf, based_on: basedOn, mode, slabs }, 'POST'),
+  billwise: (company: string | null, partyType: string, parties: string[], asOf: string, basedOn: string, mode: string, slabs: string, presentationCurrency?: string | null) =>
+    call<any>('ageing.billwise', { company: company ?? null, party_type: partyType, parties: JSON.stringify(parties), as_of: asOf, based_on: basedOn, mode, slabs, presentation_currency: presentationCurrency || null }, 'POST'),
   listGlAccounts: (company: string | null) => call<any[]>('packs.list_gl_accounts', { company: company ?? null }),
 
-  cashFlow: (company?: string | null, fromDate?: string | null, toDate?: string | null) =>
-    call<any>('cashflow.cash_flow', { company: company ?? null, from_date: fromDate ?? null, to_date: toDate ?? null }),
+  cashFlow: (company?: string | null, fromDate?: string | null, toDate?: string | null, presentationCurrency?: string | null) =>
+    call<any>('cashflow.cash_flow', { company: company ?? null, from_date: fromDate ?? null, to_date: toDate ?? null, presentation_currency: presentationCurrency || null }),
   companyBranding: () => call<any[]>('cashflow.company_branding'),
   studioTimeIntel: (config: any) => call<any>('studio.time_intelligence', { config: JSON.stringify(config) }, 'POST'),
 
@@ -776,6 +776,7 @@ export const api = {
 
   runReport: (args: {
     alloc_multi?: string;   // v3.8.3
+    presentation_currency?: string | null;   // v3.9.13
     report: string;
     fiscal_year: number;
     month_from: number;
@@ -925,6 +926,7 @@ export const api = {
     ignore_cr_dr_notes?: number;
     voucher_no?: string | null;
     against_voucher_no?: string | null;
+    presentation_currency?: string | null;   // v3.9.13
   }) => {
     const serial = (v: string | string[] | null | undefined) =>
       Array.isArray(v) ? (v.length ? JSON.stringify(v) : null) : (v ?? null);

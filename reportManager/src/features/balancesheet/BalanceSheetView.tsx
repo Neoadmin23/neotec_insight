@@ -381,7 +381,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
               ))}
             </select>
           </label>
-          <label><span className="flbl">As of date</span>
+          <label><span className="flbl">As of Date</span>
             <input type="date" value={asOfDate} onChange={(e) => setAsOfDate(e.target.value)} />
           </label>
           <label><span className="flbl">{t('Default Row Expand')}</span>
@@ -392,22 +392,22 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
           </label>
           {viewMode === 'multi_period' && (
             <>
-              <label><span className="flbl">Fiscal year</span>
+              <label><span className="flbl">Fiscal Year</span>
                 <input type="number" value={bsFy as any} onChange={(e) => setBsFy(parseInt(e.target.value) || 2026)} />
               </label>
               <label><span className="flbl">Granularity</span>
                 <select value={mpGranularity} onChange={(e) => setMpGranularity(e.target.value as any)}>
-                  <option value="month">Month (12 cols)</option>
-                  <option value="quarter">Quarter (4 cols)</option>
-                  <option value="half">Half-year (2 cols)</option>
-                  <option value="year">Year (1 col)</option>
+                  <option value="month">Month (12 Cols)</option>
+                  <option value="quarter">Quarter (4 Cols)</option>
+                  <option value="half">Half-Year (2 Cols)</option>
+                  <option value="year">Year (1 Col)</option>
                 </select>
               </label>
             </>
           )}
           {viewMode === 'combo' && (
             <>
-              <label><span className="flbl">Outer dim</span>
+              <label><span className="flbl">Outer Dim</span>
                 <select value={comboDim1} onChange={(e) => setComboDim1(e.target.value)}>
                   <option value="cost_center">Cost Center</option>
                   <option value="department">Department</option>
@@ -419,7 +419,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
                   ))}
                 </select>
               </label>
-              <label><span className="flbl">Inner dim</span>
+              <label><span className="flbl">Inner Dim</span>
                 <select value={comboDim2} onChange={(e) => setComboDim2(e.target.value)}>
                   <option value="cost_center">Cost Center</option>
                   <option value="department">Department</option>
@@ -434,7 +434,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
             </>
           )}
           {viewMode === 'dimension' && (
-            <label><span className="flbl">Pivot by</span>
+            <label><span className="flbl">Pivot By</span>
               <select value={pivotBy} onChange={(e) => setPivotBy(e.target.value)}>
                 <option value="cost_center">Cost Center</option>
                 <option value="department">Department</option>
@@ -447,15 +447,15 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
               </select>
             </label>
           )}
-          <label><span className="flbl">Prior date (compare)</span>
+          <label><span className="flbl">Prior Date (Compare)</span>
             <input type="date" value={priorAsOfDate} onChange={(e) => setPriorAsOfDate(e.target.value)} disabled={!showPrior} />
           </label>
-          <label><span className="flbl">Cost center</span>
+          <label><span className="flbl">Cost Center</span>
             <DimensionMultiSelect
               value={costCenter}
               options={costCenters.map((c: any) => ({ name: c.name, label: c.label }))}
               onChange={setCostCenter}
-              placeholder="— All cost centers —"
+              placeholder="All Cost Centers"
             />
           </label>
           <label><span className="flbl">Project</span>
@@ -463,7 +463,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
               value={project}
               options={projects.map((p: any) => ({ name: p.name, label: p.label }))}
               onChange={setProject}
-              placeholder="— All projects —"
+              placeholder="All Projects"
             />
           </label>
           <label><span className="flbl">Department</span>
@@ -471,7 +471,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
               value={department}
               options={departments.map((d: any) => ({ name: d.name, label: d.label }))}
               onChange={setDepartment}
-              placeholder="— All departments —"
+              placeholder="All Departments"
             />
           </label>
           <label><span className="flbl">Branch {branches.length > 0 && <span className="muted" style={{ fontSize: 9 }}>({branches.length})</span>}</span>
@@ -479,11 +479,11 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
               value={branch}
               options={branches.map((b: any) => ({ name: b.name, label: b.label }))}
               onChange={setBranch}
-              placeholder="— All branches —"
+              placeholder="All Branches"
             />
           </label>
           {filterOptions && filterOptions.finance_books.length > 0 && (
-            <label><span className="flbl">Finance book</span>
+            <label><span className="flbl">Finance Book</span>
               <select value={financeBook} onChange={(e) => setFinanceBook(e.target.value)}>
                 <option value="">— All finance books —</option>
                 {filterOptions.finance_books.map((fb) => (
@@ -526,7 +526,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
               </label>
             );
           })}
-          <label><span className="flbl">Search accounts</span>
+          <label><span className="flbl">Search Accounts</span>
             <input
               type="text"
               placeholder="Code or name…"
@@ -541,13 +541,13 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
           </label>
         </div>
         <div className="derived-row">
-          <label className="chk"><input type="checkbox" checked={showPrior} onChange={(e) => setShowPrior(e.target.checked)} /> Show prior period column</label>
-          <label className="chk"><input type="checkbox" checked={showGroupAccounts} onChange={(e) => setShowGroupAccounts(e.target.checked)} /> Show group accounts</label>
-          <label className="chk"><input type="checkbox" checked={showZeroValues} onChange={(e) => setShowZeroValues(e.target.checked)} /> Show zero values</label>
+          <label className="chk"><input type="checkbox" checked={showPrior} onChange={(e) => setShowPrior(e.target.checked)} /> Show Prior Period Column</label>
+          <label className="chk"><input type="checkbox" checked={showGroupAccounts} onChange={(e) => setShowGroupAccounts(e.target.checked)} /> Show Group Accounts</label>
+          <label className="chk"><input type="checkbox" checked={showZeroValues} onChange={(e) => setShowZeroValues(e.target.checked)} /> Show Zero Values</label>
           {viewMode === 'dimension' && (
-            <label className="chk"><input type="checkbox" checked={hideEmptyDims} onChange={(e) => setHideEmptyDims(e.target.checked)} /> Hide empty dimensions</label>
+            <label className="chk"><input type="checkbox" checked={hideEmptyDims} onChange={(e) => setHideEmptyDims(e.target.checked)} /> Hide Empty Dimensions</label>
           )}
-          <label className="chk"><input type="checkbox" checked={showUnclosedPl} onChange={(e) => setShowUnclosedPl(e.target.checked)} /> Show unclosed P&amp;L in equity</label>
+          <label className="chk"><input type="checkbox" checked={showUnclosedPl} onChange={(e) => setShowUnclosedPl(e.target.checked)} /> Show Unclosed P&amp;L in Equity</label>
           {result?.result && (result.result as any).currency?.rate_missing && (
             <span style={{ fontSize: 11, color: '#854f0b' }}>
               ⚠ No exchange rate found — showing unconverted figures.
@@ -564,7 +564,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
             <i className="ti ti-refresh" aria-hidden /> {loading ? 'Running…' : 'Run'}
           </button>
           {viewMode === 'period' ? (
-            <ExportBar reportKey="balance_sheet" reportLabel={t('Balance Sheet')}
+            <ExportBar presentation={(result?.result as any)?.currency} reportKey="balance_sheet" reportLabel={t('Balance Sheet')}
               company={company}
               companyLabel={company}
               disabled={!result}
@@ -762,7 +762,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
       {viewMode === 'combo' && !comboResult && !loading && comboDim1 !== comboDim2 && (
         <div className="empty-state">
           <div className="empty-state-icon"><i className="ti ti-table" aria-hidden /></div>
-          <h3 className="empty-state-title">Combo view ready</h3>
+          <h3 className="empty-state-title">Combo View Ready</h3>
           <p className="empty-state-body">Click Run to see the {comboDim1} × {comboDim2} breakdown.</p>
         </div>
       )}
@@ -802,7 +802,7 @@ export function BalanceSheetView({ reports, selectedReport, setSelectedReport, c
       {viewMode === 'multi_period' && !mpResult && !loading && (
         <div className="empty-state">
           <div className="empty-state-icon"><i className="ti ti-calendar-stats" aria-hidden /></div>
-          <h3 className="empty-state-title">Multi-period view ready</h3>
+          <h3 className="empty-state-title">Multi-Period View Ready</h3>
           <p className="empty-state-body">Click Run to see closing balances at each period boundary.</p>
         </div>
       )}

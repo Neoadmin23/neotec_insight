@@ -87,14 +87,14 @@ export default function GstTab() {
       {data && !loading && (
         <>
           <div className="vat-kpis">
-            <div className="vat-kpi"><span className="vat-kpi-l">{t('Outward taxable value')}</span>
+            <div className="vat-kpi"><span className="vat-kpi-l">{t('Outward Taxable Value')}</span>
               <span className="vat-kpi-v">{fmtD(data.outward_taxable_value, 2)}</span></div>
-            <div className="vat-kpi"><span className="vat-kpi-l">{t('Total output tax')}</span>
+            <div className="vat-kpi"><span className="vat-kpi-l">{t('Total Output Tax')}</span>
               <span className="vat-kpi-v">{fmtD(data.total_output, 2)}</span></div>
             <div className="vat-kpi"><span className="vat-kpi-l">{t('Total ITC')}</span>
               <span className="vat-kpi-v">{fmtD(data.total_itc, 2)}</span></div>
             <div className={'vat-kpi vat-kpi-net ' + (data.net_payable >= 0 ? 'pay' : 'refund')}>
-              <span className="vat-kpi-l">{data.net_payable >= 0 ? t('Net GST payable') : t('Net credit')}</span>
+              <span className="vat-kpi-l">{data.net_payable >= 0 ? t('Net GST Payable') : t('Net Credit')}</span>
               <span className="vat-kpi-v">{fmtD(Math.abs(data.net_payable), 2)} {cur}</span></div>
           </div>
 

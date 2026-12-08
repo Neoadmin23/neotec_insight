@@ -287,9 +287,9 @@ export default function VatReturn() {
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
         </label>
         <div className="vat-quick">
-          <button onClick={() => quickPeriod('this_month')}>{t('This month')}</button>
-          <button onClick={() => quickPeriod('last_month')}>{t('Last month')}</button>
-          <button onClick={() => quickPeriod('this_quarter')}>{t('This quarter')}</button>
+          <button onClick={() => quickPeriod('this_month')}>{t('This Month')}</button>
+          <button onClick={() => quickPeriod('last_month')}>{t('Last Month')}</button>
+          <button onClick={() => quickPeriod('this_quarter')}>{t('This Quarter')}</button>
         </div>
         <button className="vat-ghost" onClick={() => setShowAdj(true)} title={t('Include out-of-period invoices (e.g. government invoices paid this quarter) or defer unpaid ones — with a mandatory reason')}>
           ⇄ {t('Adjustments')}{(data?.adjustments && (data.adjustments.included.length + data.adjustments.excluded.length) > 0) ? ` (${data.adjustments.included.length + data.adjustments.excluded.length})` : ''}
@@ -307,10 +307,10 @@ export default function VatReturn() {
         <>
           {/* KPI summary */}
           <div className="vat-kpis">
-            <div className="vat-kpi"><span className="vat-kpi-l">{t('Output VAT (sales)')}</span><span className="vat-kpi-v">{fmtD(box6?.vat || 0, 2)} {cur}</span></div>
-            <div className="vat-kpi"><span className="vat-kpi-l">{t('Input VAT (purchases)')}</span><span className="vat-kpi-v">{fmtD(box12?.vat || 0, 2)} {cur}</span></div>
+            <div className="vat-kpi"><span className="vat-kpi-l">{t('Output VAT (Sales)')}</span><span className="vat-kpi-v">{fmtD(box6?.vat || 0, 2)} {cur}</span></div>
+            <div className="vat-kpi"><span className="vat-kpi-l">{t('Input VAT (Purchases)')}</span><span className="vat-kpi-v">{fmtD(box12?.vat || 0, 2)} {cur}</span></div>
             <div className={'vat-kpi vat-kpi-net ' + (box16 >= 0 ? 'pay' : 'refund')}>
-              <span className="vat-kpi-l">{box16 >= 0 ? t('Net VAT payable') : t('Net VAT reclaimable')}</span>
+              <span className="vat-kpi-l">{box16 >= 0 ? t('Net VAT Payable') : t('Net VAT Reclaimable')}</span>
               <span className="vat-kpi-v">{fmtD(Math.abs(box16), 2)} {cur}</span>
             </div>
           </div>
@@ -336,25 +336,25 @@ export default function VatReturn() {
               <tr className="vat-section"><td colSpan={5}>{t('Net VAT Due')}</td></tr>
               <tr className="vat-total-row">
                 <td className="vat-box-num">13</td>
-                <td className="vat-box-label">{t('Total VAT due for the period')}</td>
+                <td className="vat-box-label">{t('Total VAT Due for the Period')}</td>
                 <td colSpan={2}></td>
                 <td className="vat-num vat-vatcol">{fmtD(box13, 2)}</td>
               </tr>
               <tr>
                 <td className="vat-box-num">14</td>
-                <td className="vat-box-label">{t('Corrections from previous period')} <small>(±5,000)</small></td>
+                <td className="vat-box-label">{t('Corrections from Previous Period')} <small>(±5,000)</small></td>
                 <td colSpan={2}></td>
                 <td className="vat-num"><input type="number" className="vat-edit" value={box14} onChange={(e) => setBox14(Number(e.target.value) || 0)} /></td>
               </tr>
               <tr>
                 <td className="vat-box-num">15</td>
-                <td className="vat-box-label">{t('VAT credit carried forward')}</td>
+                <td className="vat-box-label">{t('VAT Credit Carried Forward')}</td>
                 <td colSpan={2}></td>
                 <td className="vat-num"><input type="number" className="vat-edit" value={box15} onChange={(e) => setBox15(Number(e.target.value) || 0)} /></td>
               </tr>
               <tr className={'vat-grand ' + (box16 >= 0 ? 'pay' : 'refund')}>
                 <td className="vat-box-num">16</td>
-                <td className="vat-box-label">{box16 >= 0 ? t('Net VAT due to ZATCA') : t('Net VAT reclaimable')}</td>
+                <td className="vat-box-label">{box16 >= 0 ? t('Net VAT Due to ZATCA') : t('Net VAT Reclaimable')}</td>
                 <td colSpan={2}></td>
                 <td className="vat-num vat-vatcol">{fmtD(box16, 2)}</td>
               </tr>
@@ -441,7 +441,7 @@ export default function VatReturn() {
               </table>
               {(drill as any).excluded?.length > 0 && (
                 <>
-                  <div className="vat-excl-head">{t('Excluded from this return — VAT not payable this period')}</div>
+                  <div className="vat-excl-head">{t('Excluded from This Return — VAT not payable this period')}</div>
                   <table className="vat-drill-table vat-excl">
                     <tbody>
                       {(drill as any).excluded.map((r: any) => (

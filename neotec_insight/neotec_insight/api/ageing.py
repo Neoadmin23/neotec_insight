@@ -18,6 +18,8 @@ from frappe import _
 from frappe.utils import flt, getdate
 
 from neotec_insight.neotec_insight.utils.access import insight_api
+from neotec_insight.neotec_insight.utils.presentation import AGEING_KEYS, BILLWISE_KEYS
+from neotec_insight.neotec_insight.utils.presentation import apply as _present
 
 from .health import _default_company
 
@@ -56,12 +58,14 @@ def _slab_index(age, bounds):
     return len(bounds)
 
 
+
 @insight_api()
 def ar_ap_ageing(company=None, as_of=None, party_type="Customer", based_on="due",
                  mode="days", slabs="30,60,90,120", top_n=0, exclude_parties=None,
                  allocation="actual", include_parties=None, split_not_due=0,
                  party_account=None, cost_center=None, finance_book=None, include_default_book_entries=1,
-                 party_group=None, in_party_currency=0, ignore_err=0):   # v3.9.6 — ERPNext's AR/AP filters
+                 party_group=None, in_party_currency=0, ignore_err=0,   # v3.9.6 — ERPNext's AR/AP filters
+                 presentation_currency=None):                           # v3.9.13
     company = company or _default_company()
     if not frappe.has_permission("GL Entry", "read"):
         frappe.throw(_("Not permitted."))
@@ -214,7 +218,7 @@ def ar_ap_ageing(company=None, as_of=None, party_type="Customer", based_on="due"
              "outstanding": flt(sum(r["outstanding"] for r in shown), 2),
              "buckets": [flt(sum(r["buckets"][i] for r in shown), 2) for i in range(n_slabs)]}
 
-    return {
+    _res = {
         "company": company, "as_of": str(as_of), "party_type": party_type,
         "based_on": based_on, "mode": mode, "bounds": bounds, "allocation": allocation,
         "labels": _slab_labels(bounds, mode),
@@ -230,6 +234,8 @@ def ar_ap_ageing(company=None, as_of=None, party_type="Customer", based_on="due"
             "Ageing base: " + ("due date (falling back to posting date)" if based_on == "due" else "posting date") + ".",
         ],
     }
+    return _present(_res, company, None if int(in_party_currency or 0) else presentation_currency, as_of,
+                    AGEING_KEYS)
 
 
 @insight_api()
@@ -249,7 +255,7 @@ def list_parties(company=None, party_type="Customer", query=""):
 
 @insight_api()
 def billwise(company=None, party_type="Customer", parties=None, as_of=None,
-             based_on="due", mode="days", slabs="30,60,90,120", max_parties=20):
+             based_on="due", mode="days", slabs="30,60,90,120", max_parties=20, presentation_currency=None):
     """Bill-wise analysis (v2.32.0) — per-party document statement in the
     classic ledger-analysis layout: every invoice and payment row in date
     order, payments allocated FIFO with the AGAINST VOUCHER shown, per-bill
@@ -399,10 +405,10 @@ def billwise(company=None, party_type="Customer", parties=None, as_of=None,
                        "unallocated_total": unalloc_total,
                        "buckets": [flt(x, 2) for x in buckets]})
 
-    return {"company": company, "as_of": str(as_of), "party_type": party_type,
-            "based_on": based_on, "mode": mode, "labels": labels,
-            "currency": frappe.db.get_value("Company", company, "default_currency") or "SAR",
-            "blocks": blocks}
+    return _present({"company": company, "as_of": str(as_of), "party_type": party_type,
+                     "based_on": based_on, "mode": mode, "labels": labels,
+                     "currency": frappe.db.get_value("Company", company, "default_currency") or "SAR",
+                     "blocks": blocks}, company, presentation_currency, as_of, BILLWISE_KEYS)
 
 
 @insight_api()

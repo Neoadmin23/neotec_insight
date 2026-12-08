@@ -34,8 +34,8 @@ export interface ReportPrintSettings {
 
 export const BAND_ELEMENTS: Array<{ key: keyof BandAlign; label: string }> = [
   { key: 'logo', label: 'Logo' }, { key: 'title', label: 'Title' }, { key: 'company', label: 'Company' },
-  { key: 'headerText', label: 'Header text / address' }, { key: 'period', label: 'Period' },
-  { key: 'footerText', label: 'Footer text' }, { key: 'timestamp', label: 'Printed on' },
+  { key: 'headerText', label: 'Header Text / Address' }, { key: 'period', label: 'Period' },
+  { key: 'footerText', label: 'Footer Text' }, { key: 'timestamp', label: 'Printed On' },
 ];
 
 export const EMPTY_PRINT: ReportPrintSettings = {

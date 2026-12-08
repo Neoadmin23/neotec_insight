@@ -203,7 +203,7 @@ export default function BoardsApp() {
     <div className="bd">
       <div className="bd-bar">
         <select value={name} onChange={(e) => openBoard(e.target.value)}>
-          <option value="">{t('＋ New dashboard')}</option>
+          <option value="">{t('＋ New Dashboard')}</option>
           {boards.map((b) => <option key={b.name} value={b.name}>{b.title}{b.mine ? '' : ` · ${b.owner}`}</option>)}
         </select>
         {editing ? <input className="bd-title" value={title} onChange={(e) => setTitle(e.target.value)} /> : <h3>{title}</h3>}
@@ -229,7 +229,7 @@ export default function BoardsApp() {
       )}
       <div className="bd-filters">
         <select value={filters.company} onChange={(e) => setFilters({ ...filters, company: e.target.value })}>
-          <option value="">{t('Default company')}</option>
+          <option value="">{t('Default Company')}</option>
           {companies.map((c: any) => <option key={c.name} value={c.name}>{c.company_name || c.name}</option>)}
         </select>
         <label>{t('From')} <input type="date" value={filters.from_date} onChange={(e) => setFilters({ ...filters, from_date: e.target.value })} /></label>

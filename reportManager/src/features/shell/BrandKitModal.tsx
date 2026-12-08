@@ -93,7 +93,7 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
     <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="theme-panel bk-panel" role="dialog" aria-label={t('Print setup')}>
         <div className="theme-h">
-          <h3>{t('Print setup')}{companyLabel ? ` — ${companyLabel}` : ''}</h3>
+          <h3>{t('Print Setup')}{companyLabel ? ` — ${companyLabel}` : ''}</h3>
           <span className={'bk-status bk-' + (status || 'idle')}>
             {status === 'saving' ? t('Saving…')
               : status === 'saved' ? t('Saved for everyone')
@@ -109,38 +109,38 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
             {/* No per-report title here on purpose: each report supplies its
                 own heading, so a heading typed once cannot leak onto every
                 other report's letterhead. */}
-            <label>{t('Header text')}
+            <label>{t('Header Text')}
               <input value={b.headerText || ''} placeholder={t('free text block in the letterhead')}
                 onChange={(e) => set({ headerText: e.target.value })} />
             </label>
-            <label>{t('Footer text')}
+            <label>{t('Footer Text')}
               <input value={b.footerText || ''} placeholder={t('e.g. Confidential — internal use only')}
                 onChange={(e) => set({ footerText: e.target.value })} />
             </label>
           </section>
 
           <section className="bk-sec">
-            <h4>{t('Company identity')}</h4>
+            <h4>{t('Company Identity')}</h4>
             <label className="chk">
               <input type="checkbox" checked={b.showCompany !== false}
-                onChange={(e) => set({ showCompany: e.target.checked })} /> {t('Show company name')}
+                onChange={(e) => set({ showCompany: e.target.checked })} /> {t('Show Company Name')}
             </label>
             {b.showCompany !== false && (
               <>
-                <label>{t('Company name (as printed)')}
+                <label>{t('Company Name (as Printed)')}
                   <input value={b.companyName || ''} placeholder={companyLabel || company || ''}
                     onChange={(e) => set({ companyName: e.target.value })} />
                 </label>
-                <label>{t('Company name — Arabic')}
+                <label>{t('Company Name — Arabic')}
                   <input value={b.companyNameAr || ''} lang="ar" placeholder={t('optional second line')}
                     onChange={(e) => set({ companyNameAr: e.target.value })} />
                 </label>
                 <div className="bk-row">
-                  <label>{t('VAT number')}
+                  <label>{t('VAT Number')}
                     <input value={b.vatNo || ''} placeholder="3xxxxxxxxxxxxx3"
                       onChange={(e) => set({ vatNo: e.target.value })} />
                   </label>
-                  <label>{t('CR number')}
+                  <label>{t('Cr Number')}
                     <input value={b.crNo || ''} placeholder="10xxxxxxxx"
                       onChange={(e) => set({ crNo: e.target.value })} />
                   </label>
@@ -149,7 +149,7 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
             )}
             <label className="chk">
               <input type="checkbox" checked={b.showPeriod !== false}
-                onChange={(e) => set({ showPeriod: e.target.checked })} /> {t('Show period (from → to)')}
+                onChange={(e) => set({ showPeriod: e.target.checked })} /> {t('Show Period (from → To)')}
             </label>
           </section>
 
@@ -215,12 +215,12 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
           </section>
 
           <section className="bk-sec">
-            <h4>{t('Table rules')}</h4>
+            <h4>{t('Table Rules')}</h4>
             <div className="bk-row">
-              <label>{t('Grid lines')}
+              <label>{t('Grid Lines')}
                 <select value={b.gridLines || 'grid'} onChange={(e) => set({ gridLines: e.target.value as Brand['gridLines'] })}>
                   <option value="grid">{t('Full grid (box every cell)')}</option>
-                  <option value="rows">{t('Horizontal rules only')}</option>
+                  <option value="rows">{t('Horizontal Rules Only')}</option>
                   <option value="none">{t('No rules')}</option>
                 </select>
               </label>
@@ -231,7 +231,7 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
                   <option value="strong">{t('Strong')}</option>
                 </select>
               </label>
-              <label>{t('Accent colour')}
+              <label>{t('Accent Colour')}
                 <input type="color" className="bk-color" value={b.accent || '#16404d'}
                   onChange={(e) => set({ accent: e.target.value })} />
               </label>
@@ -253,13 +253,13 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
                   <option value="landscape">{t('Landscape')}</option>
                 </select>
               </label>
-              <label>{t('Heading size')}
+              <label>{t('Heading Size')}
                 <select value={b.titleSizePt || 15} onChange={(e) => set({ titleSizePt: parseInt(e.target.value) })}>
                   <option value={13}>{t('Small')}</option><option value={15}>{t('Default')}</option>
                   <option value={18}>{t('Large')}</option><option value={22}>{t('XL')}</option>
                 </select>
               </label>
-              <label>{t('Body size')}
+              <label>{t('Body Size')}
                 <select value={b.bodySizePx || 12} onChange={(e) => set({ bodySizePx: parseInt(e.target.value) })}>
                   <option value={10}>{t('Compact')}</option><option value={12}>{t('Default')}</option>
                   <option value={14}>{t('Large')}</option>
@@ -267,19 +267,19 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
               </label>
             </div>
             <div className="bk-row">
-              <label>{t('Print colours')}
+              <label>{t('Print Colours')}
                 <select value={b.printColors || 'brand'} onChange={(e) => set({ printColors: e.target.value as Brand['printColors'] })}>
                   <option value="brand">{t('Brand Kit')}</option>
-                  <option value="theme">{t('Match app theme')}</option>
+                  <option value="theme">{t('Match App Theme')}</option>
                 </select>
               </label>
-              <label>{t('Browser header & footer')}
+              <label>{t('Browser Header & Footer')}
                 <select value={b.browserChrome || 'suppress'} onChange={(e) => set({ browserChrome: e.target.value as Brand['browserChrome'] })}>
                   <option value="suppress">{t('Suppress')}</option>
                   <option value="show">{t('Show')}</option>
                 </select>
               </label>
-              <label>{t('Page numbers')}
+              <label>{t('Page Numbers')}
                 <select value={b.pageNoPos || 'center'} disabled={(b.browserChrome || 'suppress') !== 'show'}
                   onChange={(e) => set({ pageNoPos: e.target.value as Brand['pageNoPos'] })}>
                   <option value="left">{t('Left')}</option>
@@ -295,7 +295,7 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
           </section>
 
           <section className="bk-sec">
-            <h4>{t('Letterhead layout')}</h4>
+            <h4>{t('Letterhead Layout')}</h4>
             <div className="align-grid">
               <div className="ag-row ag-head">
                 <span>{t('Element')}</span><span>{t('Left')}</span><span>{t('Center')}</span>
@@ -321,7 +321,7 @@ export default function BrandKitModal({ company, companyLabel, onClose, onSaved 
           <div className="bk-foot">
             <button type="button" className="bk-btn"
               onClick={() => { const d = brandDefaults(); setB(d); saveBrand(company || null, d).then((ok) => setStatus(ok ? 'saved' : 'local')); }}>
-              {t('Reset to defaults')}
+              {t('Reset to Defaults')}
             </button>
             <button type="button" className="bk-btn bk-primary" onClick={onClose}>{t('Done')}</button>
           </div>

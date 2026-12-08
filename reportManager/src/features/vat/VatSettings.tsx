@@ -182,7 +182,7 @@ export default function VatSettings() {
           {/* ---------------- VAT accounts ---------------- */}
           <section className="vs-card">
             <div className="vs-card-h">
-              <h3>{t('VAT control accounts')}</h3>
+              <h3>{t('VAT Control Accounts')}</h3>
               {data.can_write &&
                 <button className="vs-btn ghost" onClick={() => suggestOpen ? setSuggestOpen(false) : openSuggest()}>
                   {suggestOpen ? t('Hide') : '🔧 ' + t('Tag or reset an account')}
@@ -203,7 +203,7 @@ export default function VatSettings() {
                 {!suggestBusy && suggestions.length > 0 && (
                   <table className="studio-table vs-table">
                     <thead><tr>
-                      <th>{t('Account')}</th><th>{t('Type')}</th><th>{t('Current tag')}</th><th />
+                      <th>{t('Account')}</th><th>{t('Type')}</th><th>{t('Current Tag')}</th><th />
                     </tr></thead>
                     <tbody>
                       {suggestions.map((s) => (
@@ -227,7 +227,7 @@ export default function VatSettings() {
                             {s.tag !== 'input_vat' &&
                               <button className="vat-drill-link" disabled={busy} onClick={() => tagAccount(s.account, 'input_vat')}>{t('Set Input VAT')}</button>}
                             {s.tag && <>{' · '}
-                              <button className="vat-drill-link" disabled={busy} onClick={() => tagAccount(s.account, '')}>{t('Clear tag')}</button>
+                              <button className="vat-drill-link" disabled={busy} onClick={() => tagAccount(s.account, '')}>{t('Clear Tag')}</button>
                             </>}
                           </td>
                         </tr>
@@ -258,7 +258,7 @@ export default function VatSettings() {
                       ? <div className="vs-empty">
                           {t('No accounts resolved. The return will show no VAT on this side.')}
                           {data.can_write && !suggestOpen &&
-                            <> {' '}<button className="vat-drill-link" onClick={openSuggest}>{t('Find and tag one')}</button></>}
+                            <> {' '}<button className="vat-drill-link" onClick={openSuggest}>{t('Find and Tag One')}</button></>}
                         </div>
                       : <ul className="vs-acc-list">
                           {s.accounts.map((a: any) => (
@@ -283,9 +283,9 @@ export default function VatSettings() {
           {/* ---------------- GTPL rules ---------------- */}
           <section className="vs-card">
             <div className="vs-card-h">
-              <h3>{t('Government VAT deferral (GTPL)')}</h3>
+              <h3>{t('Government VAT Deferral (GTPL)')}</h3>
               {data.can_write && !editing &&
-                <button className="vs-btn" onClick={() => setEditing({ ...BLANK })}>＋ {t('New rule')}</button>}
+                <button className="vs-btn" onClick={() => setEditing({ ...BLANK })}>＋ {t('New Rule')}</button>}
             </div>
             <p className="theme-hint">
               {t('Output VAT on supplies to government entities falls due when the supply is paid, not when it is invoiced. The rule governing a period is the newest active rule effective on or before that period end — supersede by adding a later-dated rule rather than editing this one, so a filed quarter still reproduces.')}
@@ -297,7 +297,7 @@ export default function VatSettings() {
             {rules.length > 0 && (
               <table className="studio-table vs-table">
                 <thead><tr>
-                  <th>{t('Effective from')}</th><th>{t('Box')}</th><th>{t('Tax due')}</th>
+                  <th>{t('Effective From')}</th><th>{t('Box')}</th><th>{t('Tax Due')}</th>
                   <th>{t('Scope')}</th><th>{t('Status')}</th><th />
                 </tr></thead>
                 <tbody>
@@ -330,37 +330,37 @@ export default function VatSettings() {
 
             {editing && (
               <div className="vs-editor">
-                <h4>{editing.name ? t('Edit rule') : t('New rule')}</h4>
+                <h4>{editing.name ? t('Edit Rule') : t('New Rule')}</h4>
                 {editing.name &&
                   <div className="vs-warn">
                     {t('Editing a rule that has already governed a filed quarter restates that quarter when it is re-run. To change the treatment going forward, close this and add a new rule with a later effective date instead.')}
                   </div>}
                 <div className="vs-form">
-                  <label>{t('Effective from')}
+                  <label>{t('Effective From')}
                     <input type="date" value={editing.effective_from}
                       onChange={(e) => setEditing({ ...editing, effective_from: e.target.value })} />
                   </label>
-                  <label>{t('Return presentation')}
+                  <label>{t('Return Presentation')}
                     <select value={editing.target_box ? 'split' : 'merged'}
                       onChange={(e) => setEditing({ ...editing,
                         target_box: e.target.value === 'split' ? (editing.target_box || '1.2') : '' })}>
                       <option value="split">{t('Separate government box on the return')}</option>
-                      <option value="merged">{t('Merged into standard-rated sales')}</option>
+                      <option value="merged">{t('Merged into Standard-Rated Sales')}</option>
                     </select>
                     <span className="studio-hint">{t('The deferral is the same either way — this is only how it is disclosed.')}</span>
                   </label>
                   {editing.target_box !== '' && editing.target_box !== undefined &&
-                    <label>{t('Government box number')}
+                    <label>{t('Government Box Number')}
                       <input value={editing.target_box}
                         onChange={(e) => setEditing({ ...editing, target_box: e.target.value })} />
                     </label>}
-                  <label>{t('Tax becomes due')}
+                  <label>{t('Tax Becomes Due')}
                     <select value={editing.trigger_basis}
                       onChange={(e) => setEditing({ ...editing, trigger_basis: e.target.value })}>
                       {Object.keys(BASIS).map((k) => <option key={k} value={k}>{t(BASIS[k])}</option>)}
                     </select>
                   </label>
-                  <label>{t('Credit note presentation')}
+                  <label>{t('Credit Note Presentation')}
                     <select value={editing.credit_note_presentation}
                       onChange={(e) => setEditing({ ...editing, credit_note_presentation: e.target.value })}>
                       <option value="gross_with_adjustment">{t('Gross — invoice in Amount, credit note in Adjustment')}</option>
@@ -368,7 +368,7 @@ export default function VatSettings() {
                     </select>
                   </label>
                   {['order_only', 'earlier_of_receipt_or_order'].includes(editing.trigger_basis) &&
-                    <label>{t('Payment order date field')}
+                    <label>{t('Payment Order Date Field')}
                       <input placeholder="custom_payment_order_date" value={editing.order_date_field || ''}
                         onChange={(e) => setEditing({ ...editing, order_date_field: e.target.value })} />
                       <span className="studio-hint">{t('ERPNext has no native field. Blank falls back to payment receipt.')}</span>
@@ -432,19 +432,19 @@ export default function VatSettings() {
                     ...editing,
                     customer_overrides: [...editing.customer_overrides,
                                          { customer: '', treatment: 'Government', reason: '' }],
-                  })}>＋ {t('Add override')}</button>
+                  })}>＋ {t('Add Override')}</button>
                 </div>
 
                 <div className="vs-sub">
                   <strong>{t('Accounts for the ledger cross-check')}</strong>
                   <p className="studio-hint">{t('Optional, and reporting only — Insight never posts. Named here, the deferral register prints their period movement against the carried-forward figure.')}</p>
                   <div className="vs-form">
-                    <label>{t('Output VAT account')}
+                    <label>{t('Output VAT Account')}
                       <LinkField doctype="Account" company={company}
                         value={editing.output_vat_account || ''}
                         onChange={(v) => setEditing({ ...editing, output_vat_account: v })} />
                     </label>
-                    <label>{t('Deferred output VAT account')}
+                    <label>{t('Deferred Output VAT Account')}
                       <LinkField doctype="Account" company={company}
                         value={editing.deferred_vat_account || ''}
                         onChange={(v) => setEditing({ ...editing, deferred_vat_account: v })} />
@@ -454,7 +454,7 @@ export default function VatSettings() {
 
                 <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                   <button className="vs-btn" onClick={saveRule} disabled={busy}>
-                    {busy ? t('Saving…') : t('Save rule')}
+                    {busy ? t('Saving…') : t('Save Rule')}
                   </button>
                   <button className="vs-btn ghost" onClick={() => setEditing(null)}>{t('Cancel')}</button>
                 </div>
@@ -465,12 +465,12 @@ export default function VatSettings() {
           {/* ---------------- Payment orders ---------------- */}
           <section className="vs-card">
             <div className="vs-card-h">
-              <h3>{t('Payment orders (أمر الدفع)')}</h3>
+              <h3>{t('Payment Orders (أمر الدفع)')}</h3>
               {data.can_write && !newOrder &&
                 <button className="vs-btn" onClick={() => setNewOrder({
                   sales_invoice: '', order_date: new Date().toISOString().slice(0, 10),
                   order_reference: '', amount: '', notes: '',
-                })}>＋ {t('Record order')}</button>}
+                })}>＋ {t('Record Order')}</button>}
             </div>
             <p className="theme-hint">
               {t('A government payment order is itself a tax point: the invoice enters the return of the quarter containing the order date, whether or not the money has arrived. Record one here to bring a deferred supply into that quarter.')}
@@ -494,16 +494,16 @@ export default function VatSettings() {
                         {t('oldest')}: {deferred[0].voucher_no}</button></>}
                     </span>
                   </label>
-                  <label>{t('Payment order date')}
+                  <label>{t('Payment Order Date')}
                     <input type="date" value={newOrder.order_date}
                       onChange={(e) => setNewOrder({ ...newOrder, order_date: e.target.value })} />
                   </label>
-                  <label>{t('Order reference')}
+                  <label>{t('Order Reference')}
                     <input value={newOrder.order_reference}
                       onChange={(e) => setNewOrder({ ...newOrder, order_reference: e.target.value })} />
                     <span className="studio-hint">{t('What ZATCA asks for on query.')}</span>
                   </label>
-                  <label>{t('Amount (part orders only)')}
+                  <label>{t('Amount (Part Orders Only)')}
                     <input type="number" placeholder={t('Blank = whole invoice')} value={newOrder.amount}
                       onChange={(e) => setNewOrder({ ...newOrder, amount: e.target.value })} />
                     <span className="studio-hint">{t('A part-ordered invoice is flagged for a decision, not released.')}</span>
@@ -511,7 +511,7 @@ export default function VatSettings() {
                 </div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                   <button className="vs-btn" onClick={saveOrder} disabled={busy}>
-                    {busy ? t('Saving…') : t('Record order')}
+                    {busy ? t('Saving…') : t('Record Order')}
                   </button>
                   <button className="vs-btn ghost" onClick={() => setNewOrder(null)}>{t('Cancel')}</button>
                 </div>
@@ -523,7 +523,7 @@ export default function VatSettings() {
               : orders.length > 0 && (
                 <table className="studio-table vs-table">
                   <thead><tr>
-                    <th>{t('Order date')}</th><th>{t('Invoice')}</th><th>{t('Customer')}</th>
+                    <th>{t('Order Date')}</th><th>{t('Invoice')}</th><th>{t('Customer')}</th>
                     <th>{t('Reference')}</th><th>{t('Amount')}</th><th />
                   </tr></thead>
                   <tbody>
@@ -547,7 +547,7 @@ export default function VatSettings() {
 
           {/* ---------------- Adjustments ---------------- */}
           <section className="vs-card">
-            <h3>{t('Period adjustments')}</h3>
+            <h3>{t('Period Adjustments')}</h3>
             <p className="theme-hint">
               {t('Per-voucher include/exclude decisions, whether keyed by hand from the return drill-down or written by the deferral engine. The reason is what an auditor reads, so it is shown in full.')}
             </p>

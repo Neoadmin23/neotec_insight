@@ -144,6 +144,13 @@ def _match(rec, filters):
             elif op == "=":
                 if v != arg:
                     return False
+            elif op in (">", "<", ">=", "<="):          # v3.9.13 — compared as text (dates)
+                if v is None:
+                    return False
+                a, b = str(v)[:len(str(arg))] if isinstance(v, datetime.date) else v, arg
+                a, b = (str(a), str(b)) if isinstance(a, (str, datetime.date)) or isinstance(b, str) else (a, b)
+                if not {">": a > b, "<": a < b, ">=": a >= b, "<=": a <= b}[op]:
+                    return False
         else:
             if (str(v) if isinstance(v, (datetime.date,)) else v) != cond:
                 return False

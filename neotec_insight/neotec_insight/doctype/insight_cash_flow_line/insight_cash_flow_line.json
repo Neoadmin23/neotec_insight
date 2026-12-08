@@ -33,13 +33,13 @@
    "options": "Cash Out\nCash In",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "Which side of the statement this line prints on. A single account can back a Cash Out line and a Cash In line separately \u2014 see each binding's Direction Mode, not this field, for how the two are told apart."
+   "description": "Which side of the statement this line prints on. A single account can back a Cash Out line and a Cash In line separately — see each binding's Direction Mode, not this field, for how the two are told apart."
   },
   {
    "fieldname": "section",
    "fieldtype": "Data",
    "label": "Section",
-   "description": "Groups lines under a shared header on the statement, e.g. 'Operating', 'Financing'. Free text on purpose \u2014 this is a print grouping, not a coded taxonomy."
+   "description": "Groups lines under a shared header on the statement, e.g. 'Operating', 'Financing'. Free text on purpose — this is a print grouping, not a coded taxonomy."
   },
   {
    "fieldname": "sort_key",
@@ -65,7 +65,7 @@
    "fieldtype": "Table",
    "options": "Insight Cash Flow Line Binding",
    "label": "Bindings",
-   "description": "One or more accounts (any root type) this line reads from. A line with zero bindings never errors \u2014 it simply contributes nothing, the same 'blank vs zero' distinction the rest of the app uses \u2014 but it also never appears in the reconciliation as a source of residual, which makes an accidentally-unbound line easy to miss. Check Line Setup's binding count, not just the statement, before trusting a run."
+   "description": "One or more accounts (any root type) this line reads from. A line with zero bindings never errors — it simply contributes nothing, the same 'blank vs zero' distinction the rest of the app uses — but it also never appears in the reconciliation as a source of residual, which makes an accidentally-unbound line easy to miss. Check Line Setup's binding count, not just the statement, before trusting a run."
   },
   {
    "fieldname": "sb_dimension",
@@ -75,9 +75,9 @@
   {
    "fieldname": "dimension_field",
    "fieldtype": "Select",
-   "label": "Dimension field",
+   "label": "Dimension Field",
    "options": "\nCost Center\nProject",
-   "description": "v2.86.6 \u2014 no longer restricted to Cash In. Your own Cash Out lines need this too (Kafaa Project Allowance, Municipalities Project Per Diem) \u2014 they're project/department-specific the same way Collection is, just on the spending side. Set which GL Entry field carries the distinction here, then set the matching value(s) on each binding row below."
+   "description": "v2.86.6 — no longer restricted to Cash In. Your own Cash Out lines need this too (Kafaa Project Allowance, Municipalities Project Per Diem) — they're project/department-specific the same way Collection is, just on the spending side. Set which GL Entry field carries the distinction here, then set the matching value(s) on each binding row below."
   },
   {
    "fieldname": "description",
@@ -86,7 +86,7 @@
   }
  ],
  "links": [],
- "modified": "2026-08-21 00:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "module": "Neotec Insight",
  "name": "Insight Cash Flow Line",
  "owner": "Administrator",

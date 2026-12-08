@@ -455,7 +455,7 @@ export function CashFlowForecastTab() {
               <span className="cff-company-fixed">{company || (companies[0] && companies[0].name) || t('(no company)')}</span>
             ) : (
               <select className="cff-input" value={company || ''} onChange={(e) => setCompany(e.target.value || null)}>
-                <option value="">{t('— select company —')}</option>
+                <option value="">{t('— Select Company —')}</option>
                 {companies.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
               </select>
             )}
@@ -649,7 +649,7 @@ export function CashFlowForecastTab() {
                     <div className="cff-drill-tx-section">
                       {drillTransactions === null && (
                         <button className="cff-btn-sm" disabled={drillTxLoading} onClick={loadDrillTransactions}>
-                          {drillTxLoading ? t('Loading…') : t('Show transactions')}
+                          {drillTxLoading ? t('Loading…') : t('Show Transactions')}
                         </button>
                       )}
                       {drillTxError && <div className="cff-error">{drillTxError}</div>}
@@ -716,7 +716,7 @@ export function CashFlowForecastTab() {
               <span className="cff-company-fixed">{company || (companies[0] && companies[0].name) || t('(no company)')}</span>
             ) : (
               <select className="cff-input" value={company || ''} onChange={(e) => setCompany(e.target.value || null)}>
-                <option value="">{t('— select company —')}</option>
+                <option value="">{t('— Select Company —')}</option>
                 {companies.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
               </select>
             )}
@@ -788,15 +788,15 @@ export function CashFlowForecastTab() {
           <div className="cff-setup-cols">
             <div className="cff-setup-list">
               <div className="cff-setup-list-hdr">
-                <button className="cff-btn-sm" onClick={() => newLine('Cash Out')}>+ {t('Cash Out line')}</button>
-                <button className="cff-btn-sm" onClick={() => newLine('Cash In')}>+ {t('Cash In line')}</button>
-                <button className="cff-btn-sm" onClick={() => setShowImport(true)}>{t('Import history')}</button>
+                <button className="cff-btn-sm" onClick={() => newLine('Cash Out')}>+ {t('Cash Out Line')}</button>
+                <button className="cff-btn-sm" onClick={() => newLine('Cash In')}>+ {t('Cash in Line')}</button>
+                <button className="cff-btn-sm" onClick={() => setShowImport(true)}>{t('Import History')}</button>
               </div>
               {lines.map((l) => (
                 <div key={l.name} className={`cff-line-row ${editing?.name === l.name ? 'active' : ''}`}
                   onClick={() => { setSaveError(null); setEditing(l); }}>
                   <span className={`cff-dir-tag ${l.direction === 'Cash Out' ? 'out' : 'in'}`}>
-                    {l.direction === 'Cash Out' ? t('OUT') : t('IN')}
+                    {l.direction === 'Cash Out' ? t('Out') : t('In')}
                   </span>
                   {l.label}
                   {(!l.bindings || l.bindings.length === 0) && <span className="cff-warn-dot" title={t('No bindings')} />}
@@ -829,7 +829,7 @@ export function CashFlowForecastTab() {
                       <span>{t('Dimension field')}</span>
                       <select value={editing.dimension_field || ''}
                         onChange={(e) => setEditing({ ...editing, dimension_field: e.target.value })}>
-                        <option value="">{t('— none —')}</option>
+                        <option value="">{t('— None —')}</option>
                         <option value="Cost Center">{t('Cost Center')}</option>
                         <option value="Project">{t('Project')}</option>
                       </select>
@@ -916,7 +916,7 @@ export function CashFlowForecastTab() {
           <div className="cff-drill-panel cff-import-panel" onClick={(e) => e.stopPropagation()}>
             <div className="cff-drill-hdr">
               <div>
-                <strong>{importMode === 'history' ? t('Import classified history') : t('Import Lines + Budget from a statement')}</strong>
+                <strong>{importMode === 'history' ? t('Import Classified History') : t('Import Lines + Budget from a statement')}</strong>
                 <div className="cff-drill-sub">
                   {importMode === 'history'
                     ? t('Bring in already-classified transactions from a workbook — matched by category label to your existing Lines — instead of re-classifying the same history one row at a time in the Queue.')
@@ -928,10 +928,10 @@ export function CashFlowForecastTab() {
 
             <div className="cff-import-mode-toggle">
               <button className={importMode === 'history' ? 'active' : ''} onClick={() => switchImportMode('history')}>
-                {t('Transaction history')}
+                {t('Transaction History')}
               </button>
               <button className={importMode === 'statement' ? 'active' : ''} onClick={() => switchImportMode('statement')}>
-                {t('Lines + Budget statement')}
+                {t('Lines + Budget Statement')}
               </button>
               <a className="cff-import-sample-link"
                 href={importMode === 'history' ? '/api/method/neotec_insight.neotec_insight.api.cash_flow_forecast.download_sample_history_template'
@@ -1007,10 +1007,10 @@ export function CashFlowForecastTab() {
                 </div>
                 {importPreview.new_lines?.length > 0 && (
                   <details className="cff-import-errors">
-                    <summary>{t('New lines to be created')} ({importPreview.new_lines.length})</summary>
+                    <summary>{t('New Lines to Be Created')} ({importPreview.new_lines.length})</summary>
                     <ul>
                       {importPreview.new_lines.slice(0, 20).map((l: any, i: number) => (
-                        <li key={i}>{l.direction === 'Cash Out' ? t('OUT') : t('IN')} — {l.section} — {l.label}</li>
+                        <li key={i}>{l.direction === 'Cash Out' ? t('Out') : t('In')} — {l.section} — {l.label}</li>
                       ))}
                       {importPreview.new_lines.length > 20 && <li>… {importPreview.new_lines.length - 20} {t('more')}</li>}
                     </ul>
@@ -1021,7 +1021,7 @@ export function CashFlowForecastTab() {
                 )}
                 {importPreview.invalid_cells?.length > 0 && (
                   <details className="cff-import-errors" open>
-                    <summary>{t('Cells that are not amounts — fix them first')} ({importPreview.invalid_cells.length})</summary>
+                    <summary>{t('Cells That Are Not Amounts — Fix Them First')} ({importPreview.invalid_cells.length})</summary>
                     <ul>
                       {importPreview.invalid_cells.slice(0, 30).map((x: string, i: number) => <li key={i}>{x}</li>)}
                     </ul>
@@ -1030,7 +1030,7 @@ export function CashFlowForecastTab() {
                 <button className="cff-btn-primary"
                   disabled={importBusy || !importPreview.fiscal_year_guess || importPreview.invalid_cells?.length > 0}
                   onClick={doCommitImport}>
-                  {importBusy ? t('Importing…') : t('Import lines and budget')}
+                  {importBusy ? t('Importing…') : t('Import Lines and Budget')}
                 </button>
               </div>
             )}

@@ -155,7 +155,7 @@ export function VisualsApp({ snapshots, setSnapshots: _setSnapshots, reportName 
           </div>
         </div>
         <div className="visuals-controls">
-          <label style={{ minWidth: 200 }}><span className="flbl">{t('Saved dashboards')}</span>
+          <label style={{ minWidth: 200 }}><span className="flbl">{t('Saved Dashboards')}</span>
             <select value={activeDashboardName} onChange={(e) => loadDashboard(e.target.value)}>
               <option value="">— New / unsaved —</option>
               {savedDashboards.map((d) => (
@@ -165,7 +165,7 @@ export function VisualsApp({ snapshots, setSnapshots: _setSnapshots, reportName 
               ))}
             </select>
           </label>
-          <label><span className="flbl">{t('Source run')}</span>
+          <label><span className="flbl">{t('Source Run')}</span>
             <select value={activeRunId} onChange={(e) => { setActiveRunId(e.target.value); if (!activeDashboardName) setTiles([]); }}>
               {snapshots.length === 0
                 ? <option>No runs yet — click Visualize on a report run</option>
@@ -260,7 +260,7 @@ function SaveDashboardDialog({
           <button onClick={onCancel} aria-label="Close"><i className="ti ti-x" aria-hidden /></button>
         </div>
         <div className="modal-body">
-          <label><span className="flbl">{t('Dashboard name')}</span>
+          <label><span className="flbl">{t('Dashboard Name')}</span>
             <input
               type="text"
               value={label}
@@ -318,18 +318,18 @@ function TileBuilder({ run, onCancel, onCreate }: { run: RunSnapshot; onCancel: 
       </div>
       <div className="form-grid-5">
         <label><span className="flbl">{t('Title')}</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-        <label><span className="flbl">{t('Chart type')}</span>
+        <label><span className="flbl">{t('Chart Type')}</span>
           <select value={type} onChange={(e) => setType(e.target.value as ChartType)}>
             <option value="bar">{t('Bar')}</option>
             <option value="line">{t('Line')}</option>
             <option value="area">{t('Area')}</option>
-            <option value="stacked">{t('Stacked bar')}</option>
-            <option value="grouped">{t('Grouped bar')}</option>
-            <option value="hbar">{t('Horizontal bar')}</option>
+            <option value="stacked">{t('Stacked Bar')}</option>
+            <option value="grouped">{t('Grouped Bar')}</option>
+            <option value="hbar">{t('Horizontal Bar')}</option>
             <option value="pie">{t('Pie')}</option>
             <option value="donut">{t('Donut')}</option>
-            <option value="kpi">{t('KPI tile')}</option>
-            <option value="table">{t('Mini table')}</option>
+            <option value="kpi">{t('KPI Tile')}</option>
+            <option value="table">{t('Mini Table')}</option>
           </select>
         </label>
         <label><span className="flbl">{t('Rows')}</span>
@@ -339,18 +339,18 @@ function TileBuilder({ run, onCancel, onCreate }: { run: RunSnapshot; onCancel: 
         </label>
         <label><span className="flbl">{t('Series')}</span>
           <select value={series} onChange={(e) => setSeries(e.target.value as Tile['series'])}>
-            <option value="actual">{t('Actual only')}</option>
+            <option value="actual">{t('Actual Only')}</option>
             <option value="actual_budget">Actual vs Budget</option>
-            <option value="actual_prior">Actual vs prior year(s)</option>
+            <option value="actual_prior">Actual vs Prior Year(s)</option>
             <option value="actual_budget_prior">Actual + Budget + Prior</option>
           </select>
         </label>
         <label><span className="flbl">{t('Palette')}</span>
           <select value={palette} onChange={(e) => setPalette(e.target.value as Tile['palette'])}>
-            <option value="brand">{t('Neotec brand')}</option>
+            <option value="brand">{t('Neotec Brand')}</option>
             <option value="cool">{t('Cool')}</option>
             <option value="warm">{t('Warm')}</option>
-            <option value="mono">{t('Mono blue')}</option>
+            <option value="mono">{t('Mono Blue')}</option>
           </select>
         </label>
       </div>

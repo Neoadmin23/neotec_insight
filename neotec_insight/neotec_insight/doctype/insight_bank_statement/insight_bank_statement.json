@@ -40,14 +40,14 @@
   {
    "fieldname": "gl_account",
    "fieldtype": "Link",
-   "label": "GL account",
+   "label": "GL Account",
    "options": "Account",
    "read_only": 1
   },
   {
    "fieldname": "bank_format",
    "fieldtype": "Link",
-   "label": "Bank format",
+   "label": "Bank Format",
    "options": "Insight Bank Format",
    "reqd": 1
   },
@@ -111,7 +111,7 @@
   {
    "fieldname": "charges_account",
    "fieldtype": "Link",
-   "label": "Bank charges account",
+   "label": "Bank Charges Account",
    "options": "Account"
   },
   {
@@ -128,7 +128,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-01 00:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Bank Statement",

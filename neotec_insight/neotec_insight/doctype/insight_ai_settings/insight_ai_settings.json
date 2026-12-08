@@ -72,7 +72,7 @@
   {
    "fieldname": "ai_endpoint",
    "fieldtype": "Data",
-   "label": "AI Endpoint (OpenAI-compatible base URL)",
+   "label": "AI Endpoint (OpenAI-compatible Base URL)",
    "default": "http://host.docker.internal:11434/v1",
    "description": "OpenAI: https://api.openai.com/v1 · Gemini: https://generativelanguage.googleapis.com/v1beta/openai/ · Ollama: http://<host>:11434/v1 · Claude: leave blank (https://api.anthropic.com) · Azure: https://<resource>.openai.azure.com"
   },
@@ -86,7 +86,7 @@
   {
    "fieldname": "ai_api_key",
    "fieldtype": "Password",
-   "label": "API Key (optional)",
+   "label": "API Key (Optional)",
    "description": "Leave blank for local engines (Ollama/LM Studio)."
   },
   {
@@ -103,7 +103,7 @@
   {
    "fieldname": "ai_timeout_seconds",
    "fieldtype": "Int",
-   "label": "Timeout (seconds)",
+   "label": "Timeout (Seconds)",
    "default": "120",
    "description": "How long one call may take. Calls run in the background, so this is not limited by the web gateway."
   },
@@ -117,7 +117,7 @@
   {
    "fieldname": "ai_fallback_section",
    "fieldtype": "Section Break",
-   "label": "Fallback model",
+   "label": "Fallback Model",
    "collapsible": 1,
    "description": "Used only when the main model is still overloaded or rate-limited after three retries. Leave the model blank for no fallback."
   },
@@ -153,7 +153,7 @@
   {
    "fieldname": "ai_system_prompt",
    "fieldtype": "Small Text",
-   "label": "System Prompt (optional)",
+   "label": "System Prompt (Optional)",
    "description": "Override the default analyst persona. Leave blank to use the built-in prompt."
   },
   {
@@ -209,7 +209,7 @@
   {
    "fieldname": "company_aliases",
    "fieldtype": "Small Text",
-   "label": "Company Name Tokens (direction classifier)",
+   "label": "Company Name Tokens (Direction Classifier)",
    "default": "IRSAA, ارساء, إرساء",
    "description": "Distinctive tokens that identify your company on bank slips. Accounts are read from company Bank Accounts; these cover name-only slips."
   },
@@ -223,7 +223,7 @@
    "fieldname": "input_vat_account",
    "fieldtype": "Link",
    "options": "Account",
-   "label": "Default Input VAT Account (recoverable)"
+   "label": "Default Input VAT Account (Recoverable)"
   },
   {
    "fieldname": "print_org_name",
@@ -258,7 +258,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-10 09:00:00.000000",
+ "modified": "2026-12-08 18:00:00.000000",
  "module": "Neotec Insight",
  "name": "Insight AI Settings",
  "owner": "Administrator",

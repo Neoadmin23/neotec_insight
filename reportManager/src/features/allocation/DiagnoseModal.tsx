@@ -77,7 +77,7 @@ export function DiagnoseModal({ rule, year, company, onClose, onChanged, onOpenR
                         onClick={() => act('row', async () => {
                           const r = await api.allocationSetPoolRow(rule, pick);
                           return `${t('Pool row set to')} ${r.label}`;
-                        })}>{t('Use this row')}</button>
+                        })}>{t('Use This Row')}</button>
                     </>
                   )}
                   {c.fix === 'restore_report' && (
@@ -86,13 +86,13 @@ export function DiagnoseModal({ rule, year, company, onClose, onChanged, onOpenR
                         if (!confirm(t('Put this earlier version of the report back? The current version is kept in a snapshot first.'))) return '';
                         const r = await api.recoveryRestoreReport(c.report, c.version_id);
                         return `${t('Report restored from')} ${r.from} · ${r.when} · ${r.summary.rows} ${t('rows')}`;
-                      })}>{t('Restore this version')}</button>
+                      })}>{t('Restore This Version')}</button>
                   )}
                   {c.fix === 'snapshots' && (
-                    <button className="bk-btn" onClick={() => { onClose(); onOpenRecovery(); }}>{t('Find my data')}</button>
+                    <button className="bk-btn" onClick={() => { onClose(); onOpenRecovery(); }}>{t('Find My Data')}</button>
                   )}
                   {c.fix === 'paste' && (
-                    <button className="bk-btn" onClick={() => { onClose(); onOpenPaste(); }}>{t('Paste figures')}</button>
+                    <button className="bk-btn" onClick={() => { onClose(); onOpenPaste(); }}>{t('Paste Figures')}</button>
                   )}
                 </div>
               </div>
@@ -102,7 +102,7 @@ export function DiagnoseModal({ rule, year, company, onClose, onChanged, onOpenR
           {err && <div className="ni-exp-err" style={{ marginTop: 10 }}>{err}</div>}
         </div>
         <div style={{ paddingTop: 10, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <button className="bk-btn" onClick={load} disabled={!!busy}>{t('Check again')}</button>
+          <button className="bk-btn" onClick={load} disabled={!!busy}>{t('Check Again')}</button>
           <button className="bk-btn" onClick={onClose}>{t('Close')}</button>
         </div>
       </div>

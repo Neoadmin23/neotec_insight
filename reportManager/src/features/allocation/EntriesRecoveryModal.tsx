@@ -54,7 +54,7 @@ export function EntriesRecoveryModal({ rule, year, onClose, onDone }: Props) {
               <p><strong>{t('Automatic snapshots that hold figures for this rule:')}</strong>{' '}
                 {t('Restore adds the entries that are missing; figures already on the site and frozen months are left as they are.')}</p>
               <table className="cap-table">
-                <thead><tr><th>{t('Taken')}</th><th>{t('Type')}</th><th className="num">{year}</th><th className="num">{t('All years')}</th><th /></tr></thead>
+                <thead><tr><th>{t('Taken')}</th><th>{t('Type')}</th><th className="num">{year}</th><th className="num">{t('All Years')}</th><th /></tr></thead>
                 <tbody>
                   {snaps.slice(0, 12).map((s: any) => (
                     <tr key={s.name} title={s.label}>
@@ -87,7 +87,7 @@ export function EntriesRecoveryModal({ rule, year, onClose, onDone }: Props) {
             <>
               <p><strong>{t('Deleted entries found in the Deleted Document log:')}</strong></p>
               <table className="cap-table">
-                <thead><tr><th>{t('Belonged to rule')}</th><th className="num">{t('Entries')}</th><th>{t('Deleted by')}</th><th>{t('When')}</th><th /></tr></thead>
+                <thead><tr><th>{t('Belonged to Rule')}</th><th className="num">{t('Entries')}</th><th>{t('Deleted By')}</th><th>{t('When')}</th><th /></tr></thead>
                 <tbody>
                   {d.deleted.map((g: any) => (
                     <tr key={g.rule}>
@@ -109,7 +109,7 @@ export function EntriesRecoveryModal({ rule, year, onClose, onDone }: Props) {
             <>
               <p><strong>{t('Entries whose rule no longer exists:')}</strong> {t('they can be moved onto this rule.')}</p>
               <table className="cap-table">
-                <thead><tr><th>{t('Was attached to')}</th><th className="num">{t('Entries')}</th><th /></tr></thead>
+                <thead><tr><th>{t('Was Attached To')}</th><th className="num">{t('Entries')}</th><th /></tr></thead>
                 <tbody>
                   {d.orphans.map((o: any) => (
                     <tr key={o.rule}>
@@ -117,7 +117,7 @@ export function EntriesRecoveryModal({ rule, year, onClose, onDone }: Props) {
                       <td><button className="bk-btn bk-primary" disabled={!!busy}
                         onClick={() => run('move', () => api.allocationReattachEntries(o.rule, rule),
                           (r) => `${r.moved} ${t('moved')}${r.skipped ? ` · ${r.skipped} ${t('skipped (already present)')}` : ''}`)}>
-                        {busy === 'move' ? t('Moving…') : t('Move to this rule')}
+                        {busy === 'move' ? t('Moving…') : t('Move to This Rule')}
                       </button></td>
                     </tr>
                   ))}
@@ -144,7 +144,7 @@ export function EntriesRecoveryModal({ rule, year, onClose, onDone }: Props) {
           )}
 
           <div className="bk-foot cap-foot">
-            <button className="bk-btn" onClick={load} disabled={!!busy}>{t('Check again')}</button>
+            <button className="bk-btn" onClick={load} disabled={!!busy}>{t('Check Again')}</button>
             <button className="bk-btn bk-primary" onClick={onClose}>{t('Close')}</button>
           </div>
         </div>

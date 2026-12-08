@@ -105,19 +105,19 @@
   {
    "fieldname": "use_ssl",
    "fieldtype": "Check",
-   "label": "Use TLS/SSL",
+   "label": "Use Tls/Ssl",
    "default": "1"
   },
   {
    "fieldname": "section_scope",
    "fieldtype": "Section Break",
-   "label": "What it may read, and who"
+   "label": "What It May Read, and Who"
   },
   {
    "fieldname": "allowed_tables",
    "fieldtype": "Small Text",
    "label": "Allowed Tables",
-   "description": "One per line or comma-separated (schema.table allowed). Queries reading any other table are refused. Blank = every table the database user can see \u2014 not recommended."
+   "description": "One per line or comma-separated (schema.table allowed). Queries reading any other table are refused. Blank = every table the database user can see — not recommended."
   },
   {
    "fieldname": "allowed_roles",
@@ -138,13 +138,13 @@
   {
    "fieldname": "timeout_seconds",
    "fieldtype": "Int",
-   "label": "Timeout (seconds)",
+   "label": "Timeout (Seconds)",
    "default": "20"
   },
   {
    "fieldname": "section_schema",
    "fieldtype": "Section Break",
-   "label": "Table structure",
+   "label": "Table Structure",
    "collapsible": 1
   },
   {
@@ -162,7 +162,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-18 00:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Data Source",

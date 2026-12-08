@@ -725,11 +725,11 @@ def get_sensitivity_tornado(
     base_ending = float(proj_rows[-1].get("closing") if proj_rows else 0)
 
     LEVERS = [
-        {"key": "collection_days", "label": "Collection delay (days)",
+        {"key": "collection_days", "label": "Collection Delay (Days)",
          "stresses": [("mild", 10, 0, 0), ("moderate", 20, 0, 0), ("severe", 30, 0, 0)]},
-        {"key": "revenue_pct", "label": "Revenue shortfall",
+        {"key": "revenue_pct", "label": "Revenue Shortfall",
          "stresses": [("mild", 0, -5, 0), ("moderate", 0, -10, 0), ("severe", 0, -20, 0)]},
-        {"key": "cost_pct", "label": "Cost inflation",
+        {"key": "cost_pct", "label": "Cost Inflation",
          "stresses": [("mild", 0, 0, 3), ("moderate", 0, 0, 7), ("severe", 0, 0, 12)]},
     ]
 

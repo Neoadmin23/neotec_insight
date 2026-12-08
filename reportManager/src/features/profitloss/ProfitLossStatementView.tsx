@@ -342,10 +342,10 @@ export function ProfitLossStatementView({
               ))}
             </select>
           </label>
-          <label><span className="flbl">From date</span>
+          <label><span className="flbl">From Date</span>
             <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
           </label>
-          <label><span className="flbl">To date</span>
+          <label><span className="flbl">To Date</span>
             <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
           </label>
           <label><span className="flbl">{t('Default Row Expand')}</span>
@@ -355,7 +355,7 @@ export function ProfitLossStatementView({
             </select>
           </label>
           {viewMode === 'dimension' && (
-            <label><span className="flbl">Pivot by</span>
+            <label><span className="flbl">Pivot By</span>
               <select value={pivotBy} onChange={(e) => setPivotBy(e.target.value as PivotBy)}>
                 <option value="cost_center">Cost Center</option>
                 <option value="department">Department</option>
@@ -366,7 +366,7 @@ export function ProfitLossStatementView({
           )}
           {viewMode === 'combo' && (
             <>
-              <label><span className="flbl">Outer dim</span>
+              <label><span className="flbl">Outer Dim</span>
                 <select value={comboDim1} onChange={(e) => setComboDim1(e.target.value)}>
                   <option value="cost_center">Cost Center</option>
                   <option value="department">Department</option>
@@ -378,7 +378,7 @@ export function ProfitLossStatementView({
                   ))}
                 </select>
               </label>
-              <label><span className="flbl">Inner dim</span>
+              <label><span className="flbl">Inner Dim</span>
                 <select value={comboDim2} onChange={(e) => setComboDim2(e.target.value)}>
                   <option value="cost_center">Cost Center</option>
                   <option value="department">Department</option>
@@ -392,19 +392,19 @@ export function ProfitLossStatementView({
               </label>
               <label><span className="flbl">{t('Layout')}</span>
                 <select value={comboLayout} onChange={(e) => setComboLayout(e.target.value as 'crosstab' | 'pldrill')}>
-                  <option value="crosstab">{t('Cross-tab')}</option>
-                  <option value="pldrill">{t('P&L Drill (with subtotals)')}</option>
+                  <option value="crosstab">{t('Cross-Tab')}</option>
+                  <option value="pldrill">{t('P&L Drill (with Subtotals)')}</option>
                 </select>
               </label>
             </>
           )}
           {viewMode === 'period' && <>
-            <label><span className="flbl">Cost center</span>
+            <label><span className="flbl">Cost Center</span>
               <DimensionMultiSelect
                 value={costCenter}
                 options={costCenters.map((c: any) => ({ name: c.name, label: c.label }))}
                 onChange={setCostCenter}
-                placeholder="— All cost centers —"
+                placeholder="All Cost Centers"
               />
             </label>
             <label><span className="flbl">Project</span>
@@ -412,7 +412,7 @@ export function ProfitLossStatementView({
                 value={project}
                 options={projects.map((p: any) => ({ name: p.name, label: p.label }))}
                 onChange={setProject}
-                placeholder="— All projects —"
+                placeholder="All Projects"
               />
             </label>
             <label><span className="flbl">Department</span>
@@ -420,7 +420,7 @@ export function ProfitLossStatementView({
                 value={department}
                 options={departments.map((d: any) => ({ name: d.name, label: d.label }))}
                 onChange={setDepartment}
-                placeholder="— All departments —"
+                placeholder="All Departments"
               />
             </label>
             <label><span className="flbl">Branch {branches.length > 0 && <span className="muted" style={{ fontSize: 9 }}>({branches.length})</span>}</span>
@@ -428,12 +428,12 @@ export function ProfitLossStatementView({
                 value={branch}
                 options={branches.map((b: any) => ({ name: b.name, label: b.label }))}
                 onChange={setBranch}
-                placeholder="— All branches —"
+                placeholder="All Branches"
               />
             </label>
           </>}
           {filterOptions && filterOptions.finance_books.length > 0 && (
-            <label><span className="flbl">Finance book</span>
+            <label><span className="flbl">Finance Book</span>
               <select value={financeBook} onChange={(e) => setFinanceBook(e.target.value)}>
                 <option value="">— All finance books —</option>
                 {filterOptions.finance_books.map((fb: string) => <option key={fb} value={fb}>{fb}</option>)}
@@ -469,7 +469,7 @@ export function ProfitLossStatementView({
               </label>
             );
           })}
-          <label><span className="flbl">Search accounts</span>
+          <label><span className="flbl">Search Accounts</span>
             <input type="text" placeholder="Code or name…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
           </label>
           <label><span className="flbl">Decimals</span>
@@ -482,16 +482,16 @@ export function ProfitLossStatementView({
           {viewMode === 'period' && (
             <label className="gran-inline">{t('Granularity')}
               <select value={granularity} onChange={(e) => setGranularity(e.target.value)}>
-                <option value="total">{t('Single column (whole period)')}</option>
+                <option value="total">{t('Single Column (Whole Period)')}</option>
                 {GRANULARITY_OPTIONS.filter((g) => g.value !== 'quarter_ytd')
                   .map((g) => <option key={g.value} value={g.value}>{t(g.label)}</option>)}
               </select>
             </label>
           )}
-          <label className="chk"><input type="checkbox" checked={showGroupAccounts} onChange={(e) => setShowGroupAccounts(e.target.checked)} /> Show group accounts</label>
-          <label className="chk"><input type="checkbox" checked={showZeroValues} onChange={(e) => setShowZeroValues(e.target.checked)} /> Show zero values</label>
+          <label className="chk"><input type="checkbox" checked={showGroupAccounts} onChange={(e) => setShowGroupAccounts(e.target.checked)} /> Show Group Accounts</label>
+          <label className="chk"><input type="checkbox" checked={showZeroValues} onChange={(e) => setShowZeroValues(e.target.checked)} /> Show Zero Values</label>
           {viewMode === 'dimension' && (
-            <label className="chk"><input type="checkbox" checked={hideEmptyDims} onChange={(e) => setHideEmptyDims(e.target.checked)} /> Hide empty dimensions</label>
+            <label className="chk"><input type="checkbox" checked={hideEmptyDims} onChange={(e) => setHideEmptyDims(e.target.checked)} /> Hide Empty Dimensions</label>
           )}
           {currency?.rate_missing && (
             <span style={{ fontSize: 11, color: '#854f0b' }}>⚠ No exchange rate found — showing unconverted figures.</span>
@@ -510,7 +510,7 @@ export function ProfitLossStatementView({
               Dimension and Combo views keep their own pivot exporters, which
               understand the crosstab shape the flat document model does not. */}
           {viewMode === 'period' ? (
-            <ExportBar reportKey="profit_loss" reportLabel={t('Profit & Loss')}
+            <ExportBar presentation={currency} reportKey="profit_loss" reportLabel={t('Profit & Loss')}
               company={company}
               companyLabel={company}
               disabled={!result && !periods}
@@ -521,9 +521,9 @@ export function ProfitLossStatementView({
               <button
                 onClick={() => {
                   if (viewMode === 'dimension' && effectivePivot) {
-                    exportDimensionPivotXlsx(effectivePivot.result as any, 'profit_and_loss_by_dimension.xlsx', decimals);
+                    exportDimensionPivotXlsx(effectivePivot.result as any, 'profit_and_loss_by_dimension.xlsx', decimals, 'pnl');
                   } else if (viewMode === 'combo' && comboResult) {
-                    exportDimensionPivotXlsx(comboResult.result as any, 'profit_and_loss_combo.xlsx', decimals);
+                    exportDimensionPivotXlsx(comboResult.result as any, 'profit_and_loss_combo.xlsx', decimals, 'pnl');
                   }
                 }}
                 disabled={(viewMode === 'dimension' && !pivotResult) || (viewMode === 'combo' && !comboResult)}
@@ -538,13 +538,13 @@ export function ProfitLossStatementView({
                     printDimensionPivot(
                       'Profit & Loss Statement — by ' + dimName(pivotBy),
                       `${company} · as of ${toDate}` + (co?.presentation_currency ? ` · ${co.presentation_currency}` : ''),
-                      effectivePivot.result as any, decimals);
+                      effectivePivot.result as any, decimals, 'pnl');
                   } else if (viewMode === 'combo' && comboResult) {
                     const co = comboResult.result.currency;
                     printDimensionPivot(
                       `Profit & Loss Statement — ${dimName(comboDim1)} × ${dimName(comboDim2)}`,
                       `${company} · ${fromDate} → ${toDate}` + (co?.presentation_currency ? ` · ${co.presentation_currency}` : ''),
-                      comboResult.result as any, decimals);
+                      comboResult.result as any, decimals, 'pnl');
                   }
                 }}
                 disabled={(viewMode === 'dimension' && !pivotResult) || (viewMode === 'combo' && !comboResult)}

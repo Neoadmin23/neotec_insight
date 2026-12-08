@@ -183,9 +183,9 @@ export function ConfigBackupModal({ onClose, initialTab }: { onClose: () => void
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, gap: 10 }}>
                   <label style={{ fontSize: 12.5, fontWeight: 600, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}>
                     <input type="checkbox" checked={allOn} ref={(el) => { if (el) el.indeterminate = !allOn && selected.size > 0; }} onChange={toggleAll} />
-                    {t('All areas')}
+                    {t('All Areas')}
                   </label>
-                  <button className="bk-btn" type="button" onClick={setOnlyConfig}>{t('Setup only (no data)')}</button>
+                  <button className="bk-btn" type="button" onClick={setOnlyConfig}>{t('Setup Only (No Data)')}</button>
                   <span style={{ fontSize: 11, color: '#9a948a', marginInlineStart: 'auto' }}>{selected.size}/{allDt.length} {t('selected')}</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 14px', marginBottom: 10,
@@ -229,7 +229,7 @@ export function ConfigBackupModal({ onClose, initialTab }: { onClose: () => void
                     </div>
                     <button className="btn-primary gl-open" onClick={doImport} disabled={!!busy}
                       style={{ border: 0, background: mode === 'replace' ? '#b3261e' : undefined }}>
-                      {busy === 'import' ? t('Restoring…') : mode === 'merge' ? t('Restore (merge)') : t('Restore (replace)')}
+                      {busy === 'import' ? t('Restoring…') : mode === 'merge' ? t('Restore (Merge)') : t('Restore (Replace)')}
                     </button>
                   </div>
                 )}
@@ -248,7 +248,7 @@ export function ConfigBackupModal({ onClose, initialTab }: { onClose: () => void
                     const r = await api.snapshotTake(prompt(t('Label (optional)')) || '');
                     setMsg(`${t('Snapshot taken')}: ${r.name} · ${r.records} ${t('records')}`);
                     await loadSnaps();
-                  })}>{busy === 'take' ? t('Working…') : t('Take snapshot now')}</button>
+                  })}>{busy === 'take' ? t('Working…') : t('Take Snapshot Now')}</button>
               </div>
               {snaps && !snaps.ready && <div className="gl-msg gl-err">{t('The snapshot store is not installed yet. Run Migrate Database.')}</div>}
               {snaps?.ready && !snaps.rows.length && <p className="bk-hint">{t('No snapshots yet.')}</p>}
@@ -323,7 +323,7 @@ export function ConfigBackupModal({ onClose, initialTab }: { onClose: () => void
                   ))}
                 </tbody>
               </table>
-              <div className="flbl" style={{ marginTop: 12 }}>{t('Not backed up')}</div>
+              <div className="flbl" style={{ marginTop: 12 }}>{t('Not Backed Up')}</div>
               <ul style={{ fontSize: 12, paddingLeft: 18 }}>
                 {Object.entries(coverage.excluded_reasons || {}).map(([k, v]: any) => <li key={k}><b>{k}</b> — {v}</li>)}
               </ul>

@@ -35,9 +35,9 @@ function SourcePicker({ label, value, opts, onChange }: any) {
       <div style={{ display: 'flex', gap: 4 }}>
         <select className="form-control" value={kind || 'field'} style={{ width: 110 }}
                 onChange={(e) => set(e.target.value, '')}>
-          <option value="field">Employee field</option>
-          <option value="component">Salary component</option>
-          <option value="fixed">Fixed / employee</option>
+          <option value="field">Employee Field</option>
+          <option value="component">Salary Component</option>
+          <option value="fixed">Fixed / Employee</option>
         </select>
         {kind === 'fixed' ? (
           <input className="form-control" type="number" placeholder="0" value={val || ''} onChange={(e) => set('fixed', e.target.value)} />
@@ -153,9 +153,9 @@ export default function HrApp() {
                       <th style={{ padding: '5px 8px' }}>{t('Employee')}</th>
                       <th style={{ padding: '5px 8px' }}>{t('Joined')}</th>
                       <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('Years')}</th>
-                      <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('Base wage')}</th>
-                      <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('½ mo × first 5y')}</th>
-                      <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('1 mo × beyond 5y')}</th>
+                      <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('Base Wage')}</th>
+                      <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('½ Mo × First 5y')}</th>
+                      <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('1 Mo × Beyond 5y')}</th>
                       <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('EOSB')}</th>
                     </tr></thead>
                     <tbody>
@@ -186,7 +186,7 @@ export default function HrApp() {
           {/* people provisions */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
             <div style={{ fontWeight: 700 }}>{t('People provisions & liabilities')}</div>
-            <button className="btn btn-xs btn-default" onClick={() => setShowProvCfg(!showProvCfg)}>{t('Configure sources')}</button>
+            <button className="btn btn-xs btn-default" onClick={() => setShowProvCfg(!showProvCfg)}>{t('Configure Sources')}</button>
           </div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 6 }}>
             <Card label={t('EOSB provision')} value={money(p.eosb_liability)} color="#7c3aed" sub={t('Saudi end-of-service')} />
@@ -218,12 +218,12 @@ export default function HrApp() {
           <div style={{ fontWeight: 700, marginBottom: 6, display: 'flex', gap: 10, alignItems: 'center' }}>
             {t('Defined vs processed')} · {d.period_label}
             <button type="button" className="bk-btn" style={{ fontWeight: 400 }}
-              onClick={() => api.hrDefinedDetail(d.company, d.as_of).then(setCheck).catch(() => {})}>{t('Check employees')}</button>
+              onClick={() => api.hrDefinedDetail(d.company, d.as_of).then(setCheck).catch(() => {})}>{t('Check Employees')}</button>
           </div>
           {check && (
             <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) setCheck(null); }}>
               <div className="theme-panel" role="dialog" style={{ width: 'min(980px, 100%)', maxHeight: '90vh', overflow: 'auto' }}>
-                <div className="theme-h"><h3>{t('Defined (master) payroll — per employee')} · {check.as_of}</h3>
+                <div className="theme-h"><h3>{t('Defined (Master) Payroll — Per Employee')} · {check.as_of}</h3>
                   <button type="button" className="cp-x" onClick={() => setCheck(null)}>×</button></div>
                 <p className="bk-hint">
                   {t('Counted')}: {check.counted_n} {t('employees')} = <b>{money(check.counted_total)}</b> · {t('Excluded')}: {check.excluded_n} = {money(check.excluded_total)}
@@ -231,7 +231,7 @@ export default function HrApp() {
                 </p>
                 <p className="bk-hint">{t('Counted: the latest Salary Structure Assignment in effect on the date (its Base), for employees still employed. Excluded: employees who have left, and assignments that start later.')}</p>
                 <div className="cp-table-wrap" style={{ maxHeight: '60vh' }}><table className="cp-table">
-                  <thead><tr><th>{t('Employee')}</th><th>{t('Status')}</th><th>{t('Effective from')}</th><th className="num">{t('Base')}</th><th>{t('Counted?')}</th></tr></thead>
+                  <thead><tr><th>{t('Employee')}</th><th>{t('Status')}</th><th>{t('Effective From')}</th><th className="num">{t('Base')}</th><th>{t('Counted?')}</th></tr></thead>
                   <tbody>{check.rows.map((r: any) => (
                     <tr key={r.employee} style={r.counted ? undefined : { color: '#9a948a' }}>
                       <td>{r.employee_name} <small>{r.employee}</small></td><td>{r.status}{r.relieving_date ? ` · ${r.relieving_date}` : ''}</td>
@@ -284,7 +284,7 @@ export default function HrApp() {
               <table className="table" style={{ width: '100%', fontSize: 13, maxWidth: 900 }}>
                 <thead><tr style={{ textAlign: 'left', borderBottom: '2px solid #d8d2c6' }}>
                   <th style={{ padding: '5px 8px' }}>{t('Month')}</th>
-                  <th style={{ padding: '5px 8px' }}>{t('Payroll run')}</th>
+                  <th style={{ padding: '5px 8px' }}>{t('Payroll Run')}</th>
                   <th style={{ padding: '5px 8px' }}>{t('For')}</th>
                   <th style={{ padding: '5px 8px' }}>{t('Posting')}</th>
                   <th style={{ padding: '5px 8px', textAlign: 'right' }}>{t('Employees')}</th>

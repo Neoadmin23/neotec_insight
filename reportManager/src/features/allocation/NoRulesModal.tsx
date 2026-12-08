@@ -40,7 +40,7 @@ export function NoRulesModal({ diag, company, onClose, onRetry }: Props) {
             <>
               <p>{t('The rule was deleted. The site keeps a record of it, so it can be restored with its settings intact:')}</p>
               <table className="cap-table">
-                <thead><tr><th>{t('Rule')}</th><th>{t('Deleted by')}</th><th>{t('When')}</th><th /></tr></thead>
+                <thead><tr><th>{t('Rule')}</th><th>{t('Deleted By')}</th><th>{t('When')}</th><th /></tr></thead>
                 <tbody>
                   {deleted.map((d) => (
                     <tr key={d.name}>
@@ -59,7 +59,7 @@ export function NoRulesModal({ diag, company, onClose, onRetry }: Props) {
             <>
               <p>{t('Head-count entries are still stored, but the rule they belong to no longer exists. Create a rule with exactly the same title and they reattach automatically:')}</p>
               <table className="cap-table">
-                <thead><tr><th>{t('Rule title to create')}</th><th className="num">{t('Entries kept')}</th><th /></tr></thead>
+                <thead><tr><th>{t('Rule Title to Create')}</th><th className="num">{t('Entries Kept')}</th><th /></tr></thead>
                 <tbody>
                   {orphans.map((o) => (
                     <tr key={o.rule}>
@@ -116,7 +116,7 @@ export function NoRulesModal({ diag, company, onClose, onRetry }: Props) {
           )}
 
           <div className="bk-foot cap-foot">
-            <button className="bk-btn" onClick={onRetry}>{t('Check again')}</button>
+            <button className="bk-btn" onClick={onRetry}>{t('Check Again')}</button>
             <button className="bk-btn bk-primary" onClick={onClose}>{t('Close')}</button>
           </div>
         </div>

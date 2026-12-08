@@ -98,13 +98,13 @@ export default function AnalysisPack() {
       <div className="ap-bar">
         <label>{t('From')} <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
         <label>{t('To')} <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
-        <label>{t('Compare with')}{' '}
+        <label>{t('Compare With')}{' '}
           <select value={compare} onChange={(e) => setCompare(e.target.value)}>
-            <option value="prior_year">{t('Same dates last year')}</option>
-            <option value="prior_period">{t('The period before')}</option>
+            <option value="prior_year">{t('Same Dates Last Year')}</option>
+            <option value="prior_period">{t('The Period Before')}</option>
           </select>
         </label>
-        {(from || to) && <button type="button" className="bk-btn" onClick={() => { setFrom(''); setTo(''); }}>{t('This fiscal year')}</button>}
+        {(from || to) && <button type="button" className="bk-btn" onClick={() => { setFrom(''); setTo(''); }}>{t('This Fiscal Year')}</button>}
         {ds && <span className="ap-period">{ds.company} · {ds.from_date} → {ds.to_date} · {t('vs')} {ds.compare_from} → {ds.compare_to}</span>}
       </div>
       <div className="ap-tiles">

@@ -32,7 +32,7 @@ export default function FinancialHealthCharts({ data }: { data: any }) {
     type: 'radar',
     data: {
       labels: sections.map((s: any) => t(s.name).replace(/ Health$/, '')),
-      datasets: [{ label: t('Section score'), data: sections.map((s: any) => s.score ?? 0),
+      datasets: [{ label: t('Section Score'), data: sections.map((s: any) => s.score ?? 0),
         backgroundColor: 'rgba(29,185,84,.18)', borderColor: COLOR, pointBackgroundColor: COLOR, borderWidth: 2 }],
     },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
@@ -47,7 +47,7 @@ export default function FinancialHealthCharts({ data }: { data: any }) {
   return (
     <div className="fh-graph">
       <div className="fh-card fh-radar">
-        <div className="fh-card-h">{t('Health profile')}</div>
+        <div className="fh-card-h">{t('Health Profile')}</div>
         <div style={{ height: 320 }}><canvas ref={radarRef} /></div>
       </div>
       {trend.length > 1 && (

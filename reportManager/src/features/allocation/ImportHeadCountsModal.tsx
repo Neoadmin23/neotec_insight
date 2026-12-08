@@ -40,15 +40,15 @@ export function ImportHeadCountsModal({ rule, year, onClose, onDone }: Props) {
     <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="theme-panel" role="dialog" style={{ maxWidth: 720 }}>
         <div className="theme-h">
-          <h3>{t('Paste figures')} — {rule} {year}</h3>
+          <h3>{t('Paste Figures')} — {rule} {year}</h3>
           <button className="fh-x" onClick={onClose} aria-label={t('Close')}>×</button>
         </div>
         <div className="cap-body">
           <div style={{ display: 'flex', gap: 16, marginBottom: 6 }}>
             <label className="chk"><input type="radio" checked={basis === 'head_count'}
-              onChange={() => { setBasis('head_count'); setRes(null); }} /> {t('Head count table')}</label>
+              onChange={() => { setBasis('head_count'); setRes(null); }} /> {t('Head Count Table')}</label>
             <label className="chk"><input type="radio" checked={basis === 'amount'}
-              onChange={() => { setBasis('amount'); setRes(null); }} /> {t('Amount table (taken out of the pool first)')}</label>
+              onChange={() => { setBasis('amount'); setRes(null); }} /> {t('Amount Table (Taken Out of the Pool First)')}</label>
           </div>
           <p className="bk-hint">
             {t('One cost centre per line: its name, then the months from Jan. Separate with commas or tabs (a copy from Excel works). Leave a month blank to skip it.')}

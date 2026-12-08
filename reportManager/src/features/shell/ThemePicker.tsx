@@ -94,7 +94,7 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
           <button className="fh-x" onClick={onClose} aria-label={t('Close')}>×</button>
         </div>
 
-        <div className="theme-sec-title">{t('Theme pack')}</div>
+        <div className="theme-sec-title">{t('Theme Pack')}</div>
         <div className="theme-grid">
           {THEMES.map((th) => (
             <button
@@ -114,7 +114,7 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        <div className="theme-sec-title">{t('From a palette')}</div>
+        <div className="theme-sec-title">{t('From a Palette')}</div>
         <p className="theme-hint">{t('Paste any hex list — with or without coverage percentages. The most saturated colour, weighted by coverage, becomes the accent; a palette with no colour in it stays neutral instead of being tinted.')}</p>
         <textarea
           className="theme-pal-input" rows={5} value={palText} spellCheck={false}
@@ -143,7 +143,7 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
         )}
         {palErr && <div className="theme-hint theme-err">{palErr}</div>}
 
-        <div className="theme-sec-title">{t('From your company logo')}</div>
+        <div className="theme-sec-title">{t('From Your Company Logo')}</div>
         <p className="theme-hint">{t('Insight reads the dominant colours of the logo and builds a matching palette — accent, tints and surfaces.')}</p>
         <div className="theme-logo-list">
           {companies.map((c) => (
@@ -165,7 +165,7 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
           {companies.length === 0 && <div className="theme-hint">{t('No companies found.')}</div>}
         </div>
 
-        <div className="theme-sec-title">{t('Or from any image')}</div>
+        <div className="theme-sec-title">{t('Or from Any Image')}</div>
         <p className="theme-hint">{t('No logo on the Company record? Pick any image — brand artwork, a brochure page, a photo — and the palette is generated instantly. The image never leaves your browser.')}</p>
         <label className={'theme-logo-btn theme-upload' + (activeLogoCompany === '__custom__' ? ' is-active' : '')}>
           <span className="theme-logo-img theme-logo-none" aria-hidden>🖼</span>
@@ -182,7 +182,7 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
         </label>
         {logoErr && <div className="theme-err">{logoErr}</div>}
       
-        <div className="theme-sec-title" style={{ marginTop: 14 }}>{t('Number format')}</div>
+        <div className="theme-sec-title" style={{ marginTop: 14 }}>{t('Number Format')}</div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="studio-mchip" onClick={() => { try { localStorage.setItem('ni-numfmt', 'western'); localStorage.setItem('ni-numfmt-user', '1'); } catch { /* */ } location.reload(); }}>1,234,567</button>
           <button className="studio-mchip" onClick={() => { try { localStorage.setItem('ni-numfmt', 'indian'); localStorage.setItem('ni-numfmt-user', '1'); } catch { /* */ } location.reload(); }}>12,34,567 ({t('lakh/crore')})</button>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CurrencySelect } from '../CurrencySelect';
 import { api } from '../../utils/api';
 import { t } from '../../utils/i18n';
 import { ExportBar } from '../ExportBar';
@@ -17,24 +18,24 @@ type Col = { key: string; label: string; num?: boolean };
 
 // v3.4.1 — every field the GL engine returns per entry
 const GL_COLS: Col[] = [
-  { key: 'posting_date', label: 'Date' }, { key: 'voucher_type', label: 'Voucher type' },
-  { key: 'voucher_no', label: 'Voucher no.' }, { key: 'account_label', label: 'Account' },
-  { key: 'party_type', label: 'Party type' }, { key: 'party', label: 'Party' },
-  { key: 'against', label: 'Against account' }, { key: 'against_voucher_type', label: 'Against voucher type' },
-  { key: 'against_voucher', label: 'Against voucher' }, { key: 'cost_center', label: 'Cost centre' },
+  { key: 'posting_date', label: 'Date' }, { key: 'voucher_type', label: 'Voucher Type' },
+  { key: 'voucher_no', label: 'Voucher No.' }, { key: 'account_label', label: 'Account' },
+  { key: 'party_type', label: 'Party Type' }, { key: 'party', label: 'Party' },
+  { key: 'against', label: 'Against Account' }, { key: 'against_voucher_type', label: 'Against Voucher Type' },
+  { key: 'against_voucher', label: 'Against Voucher' }, { key: 'cost_center', label: 'Cost Centre' },
   { key: 'project', label: 'Project' }, { key: 'department', label: 'Department' },
-  { key: 'finance_book', label: 'Finance book' }, { key: 'is_opening', label: 'Is opening' },
+  { key: 'finance_book', label: 'Finance Book' }, { key: 'is_opening', label: 'Is Opening' },
   { key: 'remarks', label: 'Remarks' }, { key: 'description', label: 'Description' },
-  { key: 'account_currency', label: 'Account currency' },
+  { key: 'account_currency', label: 'Account Currency' },
   { key: 'debit', label: 'Debit', num: true }, { key: 'credit', label: 'Credit', num: true },
-  { key: 'debit_in_account_currency', label: 'Debit (account currency)', num: true },
-  { key: 'credit_in_account_currency', label: 'Credit (account currency)', num: true },
+  { key: 'debit_in_account_currency', label: 'Debit (Account Currency)', num: true },
+  { key: 'credit_in_account_currency', label: 'Credit (Account Currency)', num: true },
   { key: 'balance', label: 'Balance', num: true },
 ];
 const AG_COLS: Col[] = [
-  { key: 'date', label: 'Date' }, { key: 'bill', label: 'Invoice' }, { key: 'age', label: 'Age (days)', num: true },
-  { key: 'slab', label: 'Bucket' }, { key: 'amount', label: 'Invoice amount', num: true },
-  { key: 'paid', label: 'Paid / adjusted', num: true }, { key: 'remaining', label: 'Outstanding', num: true },
+  { key: 'date', label: 'Date' }, { key: 'bill', label: 'Invoice' }, { key: 'age', label: 'Age (Days)', num: true },
+  { key: 'slab', label: 'Bucket' }, { key: 'amount', label: 'Invoice Amount', num: true },
+  { key: 'paid', label: 'Paid / Adjusted', num: true }, { key: 'remaining', label: 'Outstanding', num: true },
 ];
 const DEFAULTS: Record<Source, string[]> = {
   gl: ['posting_date', 'voucher_no', 'against_voucher', 'remarks', 'debit', 'credit', 'balance'],
@@ -70,6 +71,7 @@ export default function StatementApp() {
   const [acctOpen, setAcctOpen] = useState(false);
   const [data, setData] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  const [presCur, setPresCur] = useState('');            // v3.9.13 — presentation currency
   const [err, setErr] = useState('');
 
   useEffect(() => {
@@ -134,10 +136,11 @@ export default function StatementApp() {
           ignore_cr_dr_notes: glo.ignoreNotes ? 1 : 0,
           voucher_no: glo.voucherNo.trim() || null, against_voucher_no: glo.againstVoucherNo.trim() || null,
           customer: partyType === 'Customer' ? [party] : null, supplier: partyType === 'Supplier' ? [party] : null,
+          presentation_currency: presCur || null,
         } as any);
         setData({ kind: 'gl', ...r });
       } else {
-        const r = await api.billwise(company, partyType, [party], toDate, 'due', 'days', slabs);
+        const r = await api.billwise(company, partyType, [party], toDate, 'due', 'days', slabs, presCur || null);
         setData({ kind: 'ageing', ...r });
       }
     } catch (e: any) { setErr(String(e?.message || e)); setData(null); }
@@ -221,7 +224,7 @@ export default function StatementApp() {
             <select value={company} onChange={(e) => setCompany(e.target.value)}>
               {companies.map((c) => <option key={c.name} value={c.name}>{c.label || c.name}</option>)}
             </select></label>
-          <label><span className="flbl">{t('Party type')}</span>
+          <label><span className="flbl">{t('Party Type')}</span>
             <select value={partyType} onChange={(e) => { setPartyType(e.target.value as any); setParty(''); setData(null); }}>
               <option value="Customer">{t('Customer')}</option><option value="Supplier">{t('Supplier')}</option>
             </select></label>
@@ -231,22 +234,22 @@ export default function StatementApp() {
               <option value="">{t('Choose…')}</option>
               {parties.map((p) => <option key={p.name} value={p.name}>{p.label}</option>)}
             </select></label>
-          <label><span className="flbl">{t('Statement from')}</span>
+          <label><span className="flbl">{t('Statement From')}</span>
             <select value={source} onChange={(e) => setSource(e.target.value as Source)}>
-              <option value="gl">{t('General Ledger (transactions)')}</option>
-              <option value="ageing">{t('Ageing (open items)')}</option>
+              <option value="gl">{t('General Ledger (Transactions)')}</option>
+              <option value="ageing">{t('Ageing (Open Items)')}</option>
             </select></label>
           {source === 'gl' && (
             <div className="st-acct">
               <span className="flbl">{t('Accounts')}</span>
               <button type="button" className="bk-btn" onClick={() => setAcctOpen((v) => !v)}>
                 {acctSel.length ? `${acctSel.length} ${t('selected')}`
-                  : (partyType === 'Customer' ? t('All receivable accounts') : t('All payable accounts'))} ▾
+                  : (partyType === 'Customer' ? t('All Receivable Accounts') : t('All payable accounts'))} ▾
               </button>
               {acctOpen && (
                 <div className="st-acct-pop">
                   <input placeholder={t('Search accounts…')} value={acctQ} onChange={(e) => setAcctQ(e.target.value)} />
-                  <button type="button" className="cp-link" onClick={() => setAcctSel([])}>{t('Clear — use all receivable / payable')}</button>
+                  <button type="button" className="cp-link" onClick={() => setAcctSel([])}>{t('Clear — Use All Receivable / Payable')}</button>
                   <div className="st-acct-list">
                     {accts.filter((a) => !acctQ || a.label.toLowerCase().includes(acctQ.toLowerCase())).slice(0, 200).map((a) => (
                       <label key={a.name}>
@@ -261,13 +264,14 @@ export default function StatementApp() {
             </div>
           )}
           {source === 'gl' && (
-            <label><span className="flbl">{t('From date')}</span>
+            <label><span className="flbl">{t('From Date')}</span>
               <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></label>
           )}
-          <label><span className="flbl">{source === 'gl' ? t('To date') : t('As of')}</span>
+          <label><span className="flbl">{source === 'gl' ? t('To Date') : t('As Of')}</span>
             <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} /></label>
+          <CurrencySelect company={company} value={presCur} onChange={setPresCur} />
           {source === 'ageing' && (
-            <label><span className="flbl">{t('Slabs (days)')}</span>
+            <label><span className="flbl">{t('Slabs (Days)')}</span>
               <input value={slabs} onChange={(e) => setSlabs(e.target.value)} /></label>
           )}
           {source === 'gl' && (
@@ -297,7 +301,7 @@ export default function StatementApp() {
           <button type="button" className="bk-btn bk-primary" disabled={busy} onClick={run}>{busy ? t('Loading…') : t('Generate')}</button>
         </div>
         <ExportBar reportKey="statement" reportLabel={t('Statement of Account')} company={company}
-          companyLabel={companyLabel} disabled={!data} getDoc={getDoc}>
+          companyLabel={companyLabel} disabled={!data} getDoc={getDoc} presentation={data?.presentation}>
           <button type="button" onClick={() => setPicker((v) => !v)}>{t('Fields')}</button>
         </ExportBar>
         {picker && (

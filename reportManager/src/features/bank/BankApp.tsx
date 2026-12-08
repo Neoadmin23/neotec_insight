@@ -227,7 +227,7 @@ function SlipReview({ slip, onStage, onParty, onAccounts, onDirection, busy }: {
       {slip.raw_text && (
         <div style={{ marginTop: 6 }}>
           <button className="btn btn-xs btn-default" onClick={() => setShowText(!showText)}>
-            {showText ? t('Hide full slip text') : t('Show full slip text')}
+            {showText ? t('Hide Full Slip Text') : t('Show Full Slip Text')}
           </button>
           {showText && <pre style={{ maxHeight: 180, overflow: 'auto', background: '#f7f5f0', padding: 8, borderRadius: 6, fontSize: 11, marginTop: 6, whiteSpace: 'pre-wrap' }}>{slip.raw_text}</pre>}
         </div>
@@ -270,7 +270,7 @@ function SlipReview({ slip, onStage, onParty, onAccounts, onDirection, busy }: {
 
       <div style={{ marginTop: 14, display: 'flex', gap: 8 }}>
         <button className="btn btn-primary" disabled={busy || !!slip.payment_entry} onClick={onStage}>
-          {slip.payment_entry ? t('Draft created') : t('Stage Draft Payment Entry')}
+          {slip.payment_entry ? t('Draft Created') : t('Stage Draft Payment Entry')}
         </button>
         {slip.payment_entry && (
           <a className="btn btn-default" href={`${deskPrefix()}/payment-entry/${encodeURIComponent(slip.payment_entry)}`} target="_blank" rel="noreferrer">

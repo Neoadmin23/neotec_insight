@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CurrencyNote, CurrencySelect } from '../CurrencySelect';
 import { api } from '../../utils/api';
 import { t } from '../../utils/i18n';
 import { fmtD } from '../../utils/format';
@@ -17,6 +18,7 @@ export default function CashFlowTab() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [presCur, setPresCur] = useState('');            // v3.9.13 — presentation currency
   const [openSec, setOpenSec] = useState<Record<string, boolean>>({ wc: true, inv: true, fin: true });
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function CashFlowTab() {
 
   function load(c: string) {
     setLoading(true); setErr(null);
-    api.cashFlow(c || company || null, fromDate, toDate)
+    api.cashFlow(c || company || null, fromDate, toDate, presCur || null)
       .then((d) => { setData(d); if (d?.company && !company) setCompany(d.company); })
       .catch((e: any) => setErr(String(e?.message || e)))
       .finally(() => setLoading(false));
@@ -112,9 +114,10 @@ export default function CashFlowTab() {
         <label><span className="flbl">{t('To')}</span>
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
         </label>
+        <CurrencySelect company={company} value={presCur} onChange={setPresCur} />
         <div className="vat-quick">
-          <button onClick={() => quickPeriod('this_month')}>{t('This month')}</button>
-          <button onClick={() => quickPeriod('this_quarter')}>{t('This quarter')}</button>
+          <button onClick={() => quickPeriod('this_month')}>{t('This Month')}</button>
+          <button onClick={() => quickPeriod('this_quarter')}>{t('This Quarter')}</button>
           <button onClick={() => quickPeriod('ytd')}>{t('YTD')}</button>
         </div>
         <button className="vat-run" onClick={() => load(company)} disabled={loading}>
@@ -125,14 +128,15 @@ export default function CashFlowTab() {
 
       {err && <div className="studio-err">{err}</div>}
 
+      {data?.presentation && <div style={{ margin: '4px 0' }}><CurrencyNote p={data.presentation} /></div>}
       {data && !loading && (
         <>
           <div className="vat-kpis">
-            <div className="vat-kpi"><span className="vat-kpi-l">{t('Operating cash flow')}</span><span className="vat-kpi-v">{fmtD(data.operating.total, 2)} {cur}</span></div>
+            <div className="vat-kpi"><span className="vat-kpi-l">{t('Operating Cash Flow')}</span><span className="vat-kpi-v">{fmtD(data.operating.total, 2)} {cur}</span></div>
             <div className="vat-kpi"><span className="vat-kpi-l">{t('Investing')}</span><span className="vat-kpi-v">{fmtD(data.investing.total, 2)} {cur}</span></div>
             <div className="vat-kpi"><span className="vat-kpi-l">{t('Financing')}</span><span className="vat-kpi-v">{fmtD(data.financing.total, 2)} {cur}</span></div>
             <div className={'vat-kpi vat-kpi-net ' + (data.net_change >= 0 ? 'refund' : 'pay')}>
-              <span className="vat-kpi-l">{t('Net change in cash')}</span>
+              <span className="vat-kpi-l">{t('Net Change in Cash')}</span>
               <span className="vat-kpi-v">{fmtD(data.net_change, 2)} {cur}</span>
             </div>
           </div>
@@ -143,28 +147,28 @@ export default function CashFlowTab() {
             </thead>
             <tbody>
               <tr className="vat-section"><td colSpan={3}>{t('Cash flow from operating activities')}</td></tr>
-              <tr><td className="vat-box-num" /><td className="vat-box-label">{t('Net profit for the period')}</td>{amt(data.operating.net_profit)}</tr>
-              <tr><td className="vat-box-num" /><td className="vat-box-label">{t('Depreciation & amortisation (add-back)')}</td>{amt(data.operating.depreciation_addback)}</tr>
+              <tr><td className="vat-box-num" /><td className="vat-box-label">{t('Net Profit for the Period')}</td>{amt(data.operating.net_profit)}</tr>
+              <tr><td className="vat-box-num" /><td className="vat-box-label">{t('Depreciation & Amortisation (Add-Back)')}</td>{amt(data.operating.depreciation_addback)}</tr>
               {secHeader('wc', t('Changes in working capital'), (data.operating.working_capital || []).length)}
               {lineRows('wc', data.operating.working_capital)}
-              <tr className="vat-total-row"><td /><td className="vat-box-label">{t('Net cash from operating activities')}</td>{amt(data.operating.total)}</tr>
+              <tr className="vat-total-row"><td /><td className="vat-box-label">{t('Net Cash from Operating Activities')}</td>{amt(data.operating.total)}</tr>
 
               {secHeader('inv', t('Cash flow from investing activities'), (data.investing.lines || []).length)}
               {lineRows('inv', data.investing.lines)}
-              <tr className="vat-total-row"><td /><td className="vat-box-label">{t('Net cash from investing activities')}</td>{amt(data.investing.total)}</tr>
+              <tr className="vat-total-row"><td /><td className="vat-box-label">{t('Net Cash from Investing Activities')}</td>{amt(data.investing.total)}</tr>
 
               {secHeader('fin', t('Cash flow from financing activities'), (data.financing.lines || []).length)}
               {lineRows('fin', data.financing.lines)}
-              <tr className="vat-total-row"><td /><td className="vat-box-label">{t('Net cash from financing activities')}</td>{amt(data.financing.total)}</tr>
+              <tr className="vat-total-row"><td /><td className="vat-box-label">{t('Net Cash from Financing Activities')}</td>{amt(data.financing.total)}</tr>
 
               <tr className="vat-section"><td colSpan={3}>{t('Reconciliation to cash')}</td></tr>
-              <tr className="vat-total-row"><td /><td className="vat-box-label">{t('Net change in cash & equivalents')}</td>{amt(data.net_change)}</tr>
+              <tr className="vat-total-row"><td /><td className="vat-box-label">{t('Net Change in Cash & Equivalents')}</td>{amt(data.net_change)}</tr>
               {Math.abs(data.unclassified) >= 0.01 && (
-                <tr><td /><td className="vat-box-label">{t('Unclassified movement (opening entries / rounding)')}</td>{amt(data.unclassified)}</tr>
+                <tr><td /><td className="vat-box-label">{t('Unclassified Movement (Opening Entries / Rounding)')}</td>{amt(data.unclassified)}</tr>
               )}
-              <tr><td /><td className="vat-box-label">{t('Cash & equivalents — opening')}</td>{amt(data.cash.opening)}</tr>
+              <tr><td /><td className="vat-box-label">{t('Cash & Equivalents — Opening')}</td>{amt(data.cash.opening)}</tr>
               <tr className={'vat-grand ' + (data.cash.closing >= data.cash.opening ? 'refund' : 'pay')}>
-                <td /><td className="vat-box-label">{t('Cash & equivalents — closing')}</td>{amt(data.cash.closing)}
+                <td /><td className="vat-box-label">{t('Cash & Equivalents — Closing')}</td>{amt(data.cash.closing)}
               </tr>
             </tbody>
           </table>

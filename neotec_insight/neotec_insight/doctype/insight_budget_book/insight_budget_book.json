@@ -151,14 +151,14 @@
    "fieldtype": "Float",
    "default": "10",
    "label": "Default Growth %",
-   "description": "The default growth percentage applied to basis-year values. e.g. 10 means basis \u00d7 1.10. Can be negative for shrink."
+   "description": "The default growth percentage applied to basis-year values. e.g. 10 means basis × 1.10. Can be negative for shrink."
   },
   {
    "fieldname": "derive_overrides_json",
    "fieldtype": "Code",
    "options": "JSON",
-   "label": "Per-row growth overrides (JSON)",
-   "description": "Optional dict mapping row_key \u2192 growth%. Section row keys cascade to their source rows unless the source row has its own override. UI-managed; admins normally shouldnt edit by hand."
+   "label": "Per-Row Growth Overrides (JSON)",
+   "description": "Optional dict mapping row_key → growth%. Section row keys cascade to their source rows unless the source row has its own override. UI-managed; admins normally shouldnt edit by hand."
   },
   {
    "fieldname": "derive_last_run_at",
@@ -177,7 +177,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-01-01 00:00:00.000000",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Budget Book",

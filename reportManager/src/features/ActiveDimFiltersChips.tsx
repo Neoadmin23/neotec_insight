@@ -61,7 +61,7 @@ export function ActiveDimFiltersChips() {
         </span>
       ))}
       {active.length > 1 && (
-        <button className="dim-chips-clear-all" onClick={clearAll}>Clear all</button>
+        <button className="dim-chips-clear-all" onClick={clearAll}>Clear All</button>
       )}
     </div>
   );

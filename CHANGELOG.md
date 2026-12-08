@@ -1,3 +1,22 @@
+## v3.9.14 — 2026-12-08 — One presentation for every screen
+
+**Labels and headings, one style everywhere.** Field labels, column headers, section headings, buttons and short choices were a mix of ALL CAPITALS (forced by the stylesheet), Title Case and sentence case. They now follow one rule, ERPNext's: **Title Case** (*From Date*, *Cost Center*, *Show Zero Values*, *Net VAT Payable*), with acronyms kept (VAT, GL, FY, KPI, EBITDA, ZATCA, FB, ERPNext) and units in brackets left as they are (*Title Size (pt)*). Prompts and empty states (*Pick a document…*, *No rules defined*) and explanations stay as sentences.
+- Over 600 labels across the screens, 75 Desk field labels in 22 Insight DocTypes, and the labels the server sends were brought into line. The column headers of exports (Excel, PDF, print) follow from the same labels.
+- **Type scale.** One size and weight per role: field labels 12px medium, column headers 12px semibold, section titles 12.5px semibold, captions 11.5px. Text is no longer forced into capitals anywhere except small status badges (*Draft*, *High*…). The smallest 9–10px labels are gone.
+- **Controls.** Every text box looks like every select (raw browser inputs on the ageing and statement filters are styled); selects on the ageing / VAT / cash-flow filter bars no longer clip their text; a checkbox now sits on the same line as its text on every screen; numeric column headers line up with their numbers; multi-select placeholders read *All Cost Centers* in the normal face instead of small italics.
+- **Arabic** keeps every translation: the dictionary lookup ignores case, so a label that changed only its capitals finds its Arabic.
+- **Kept that way:** a build check fails if a sentence-case field label, column header or heading, or an uppercase rule outside a status badge, comes back.
+
+## v3.9.13 — 2026-12-08 — P&L ends with Net Profit; a currency choice on every report
+
+**Fix — the P&L by dimension / combination exports had no Profit or Loss line.** Their Excel and Print ended with one *Total* that added income and expenses together (the reported export: 23,264,337.27 = 6,985,070.83 revenue + 16,279,266.44 expenses). They now end, like the screen, with **Total Income**, **Total Expense** and **Net Profit / Net Loss** (Income − Expense; the reported export: Net Loss 9,294,195.61), for the total column and every dimension column. Trial Balance and Balance Sheet pivots keep their own totals.
+
+**New — presentation currency on every report.** The currency choice the Trial Balance, Balance Sheet and P&L already had is now on the General Ledger, the report Run tab (custom statements, with their budgets and prior years), AR/AP Ageing and Bill-wise, the Cash Flow statement and the Statement of Account. One rule everywhere: every figure converts at one rate, the latest ERPNext Currency Exchange rate on or before the report's end date (or the inverse of the opposite rate). Report formulas are worked out after converting, so a percentage row stays a percentage. The screen and every export (Excel, PDF, print) say which currency and rate were used.
+- A missing rate is said plainly and the figures stay in the company's currency; nothing is converted at a guessed rate.
+- A genuine 1.0 rate (e.g. a pegged currency) is now treated as a rate. The Trial Balance, Balance Sheet and P&L used to call it "no rate found".
+- AR/AP ageing shown in party currency is not converted again.
+- Statutory returns (VAT, Zakat) stay in the company's currency.
+
 ## v3.9.12 — 2026-11-25 — General Ledger: every selected account, no request-size error
 
 **Fix — "API report.general_ledger failed: 400 — Request Line is too large (4560 > 4094)".** The ledger sent the selected accounts in the URL; 25 accounts with long (Arabic) names passed the web server's 4,094-byte limit. The ledger now goes by POST (no length limit), and any other Insight request whose URL would be too long switches to POST automatically.

@@ -117,7 +117,7 @@ export function LetterheadPickerModal({ open, report, company, actionLabel, onCo
         </div>
         <div className="lh-modal-foot">
           <button onClick={onCancel} className="lh-modal-cancel">Cancel</button>
-          <button onClick={withoutLetterhead} className="lh-modal-skip">Without letterhead</button>
+          <button onClick={withoutLetterhead} className="lh-modal-skip">Without Letterhead</button>
           <button
             onClick={confirm}
             className="primary-btn"

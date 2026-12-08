@@ -225,7 +225,7 @@
   {
    "fieldname": "cb_ref",
    "fieldtype": "Section Break",
-   "label": "References (reconciliation key)"
+   "label": "References (Reconciliation Key)"
   },
   {
    "fieldname": "bank_reference",
@@ -338,7 +338,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-06-23 00:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Bank Slip",

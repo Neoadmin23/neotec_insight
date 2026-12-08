@@ -14,7 +14,7 @@ export default class GridErrorBoundary extends Component<{ children: ReactNode }
           <strong style={{ fontFamily: 'inherit' }}>Report render error (please screenshot this box):</strong>
           {'\n\n'}{String(this.state.err?.message || this.state.err)}
           {'\n\n'}{String(this.state.err?.stack || '').split('\n').slice(0, 6).join('\n')}
-          {'\n\n'}<button onClick={() => this.setState({ err: null })} style={{ fontFamily: 'inherit' }}>Try re-render</button>
+          {'\n\n'}<button onClick={() => this.setState({ err: null })} style={{ fontFamily: 'inherit' }}>Try Re-Render</button>
         </div>
       );
     }

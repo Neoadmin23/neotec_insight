@@ -42,11 +42,11 @@ export function AiDesign({ onBoard, onClose }: { onBoard: (d: BoardDraft) => voi
         <div className="studio-rel-form">
           <div className="cp-seg" role="tablist">
             <button type="button" className={kind === 'board' ? 'on' : ''} onClick={() => { setKind('board'); setDraft(null); }}>{t('Dashboard')}</button>
-            <button type="button" className={kind === 'statement' ? 'on' : ''} onClick={() => { setKind('statement'); setDraft(null); }}>{t('Financial statement')}</button>
+            <button type="button" className={kind === 'statement' ? 'on' : ''} onClick={() => { setKind('statement'); setDraft(null); }}>{t('Financial Statement')}</button>
           </div>
           {kind === 'statement' && (
             <select value={st} onChange={(e) => setSt(e.target.value)}>
-              <option value="pnl">{t('Profit and loss')}</option><option value="balance_sheet">{t('Balance sheet')}</option>
+              <option value="pnl">{t('Profit and Loss')}</option><option value="balance_sheet">{t('Balance Sheet')}</option>
             </select>
           )}
           <textarea rows={3} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={examples[0]} />
@@ -65,12 +65,12 @@ export function AiDesign({ onBoard, onClose }: { onBoard: (d: BoardDraft) => voi
             )}
             {!!draft.warnings?.length && <ul className="ad-warn">{draft.warnings.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul>}
             {draft.coverage?.missing_top?.length > 0 && (
-              <details><summary>{t('Active accounts not in the statement')} ({draft.coverage.missing_active})</summary>
+              <details><summary>{t('Active Accounts Not in the Statement')} ({draft.coverage.missing_active})</summary>
                 <ul className="ad-warn">{draft.coverage.missing_top.map((m: any) => <li key={m.account}>{m.account} · {Number(m.activity).toLocaleString()}</li>)}</ul>
               </details>
             )}
             <div className="cp-table-wrap ad-rows"><table className="cp-table">
-              <thead><tr><th>{t('Row')}</th><th>{t('Kind')}</th><th>{t('Built from')}</th></tr></thead>
+              <thead><tr><th>{t('Row')}</th><th>{t('Kind')}</th><th>{t('Built From')}</th></tr></thead>
               <tbody>{(draft.definition?.rows || []).map((r: any) => (
                 <tr key={r.key} className={'ad-' + r.kind}>
                   <td>{r.label} <small>{r.key}</small></td><td>{t(r.kind)}</td>
@@ -80,7 +80,7 @@ export function AiDesign({ onBoard, onClose }: { onBoard: (d: BoardDraft) => voi
                 </tr>))}</tbody>
             </table></div>
             {saved ? <div className="alloc-ok">✓ {t('Draft report created (inactive)')}: {saved}. {t('Open Reports → Rows to refine and activate it.')}</div>
-              : <button type="button" className="bk-btn bk-primary" disabled={!!draft.errors?.length} onClick={save}>{t('Create draft report')}</button>}
+              : <button type="button" className="bk-btn bk-primary" disabled={!!draft.errors?.length} onClick={save}>{t('Create Draft Report')}</button>}
           </div>
         )}
       </div>

@@ -2541,6 +2541,13 @@ def list_parties(party_type="Supplier", search=None, company=None, limit=50):
     return [{"name": r["name"], "label": r.get(name_field) or r["name"]} for r in rows]
 
 
+
+def _present(res, company, currency, as_of, keys):
+    """v3.9.13 — the report in the chosen presentation currency (see utils.presentation)."""
+    from neotec_insight.neotec_insight.utils.presentation import apply
+    return apply(res, company, currency, as_of, keys)
+
+
 @insight_api()
 def general_ledger(
     company=None,
@@ -2574,6 +2581,7 @@ def general_ledger(
     ignore_cr_dr_notes=0,
     voucher_no=None,
     against_voucher_no=None,
+    presentation_currency=None,         # v3.9.13 — any currency, at the to-date rate
 ):
     """ERPNext-style grouped General Ledger.
 
@@ -2619,6 +2627,7 @@ def general_ledger(
     voucher_no = (voucher_no or "").strip() if isinstance(voucher_no, str) else None
     against_voucher_no = (against_voucher_no or "").strip() if isinstance(against_voucher_no, str) else None
     _require_read()
+    from neotec_insight.neotec_insight.utils import presentation as _pres
     if isinstance(accounts, str):
         try:
             accounts = json.loads(accounts)
@@ -3052,7 +3061,7 @@ def general_ledger(
             blocks, base_where, {**params, "td": to_date}, from_date,
             opening_cond=None if disable_opening_balance_calculation else opening_cond)
 
-    return {
+    _res = {
         "accounts": blocks,
         "report_total": {
             "debit": tot_debit, "credit": tot_credit,
@@ -3085,6 +3094,7 @@ def general_ledger(
             "voucher_types": _gl_voucher_types(where_before_exclusions, params, from_date, to_date),
         },
     }
+    return _present(_res, eff_company, presentation_currency, to_date, _pres.GL_KEYS)
 
 
 def _gl_sums_per_account_month(
@@ -3246,6 +3256,7 @@ def run_report(
     period_from_date: str | None = None,
     period_to_date: str | None = None,
     alloc_multi: str | None = None,   # v3.8.3 — allocation with several cost centres (read in execution)
+    presentation_currency: str | None = None,   # v3.9.13 — any currency, at the period-end rate
 ) -> dict:
     _require_read()
     from neotec_insight.neotec_insight.utils.periods import build_period_groups
@@ -3287,6 +3298,17 @@ def run_report(
     pfd = period_from_date if pm == "date_range" else None
     ptd = period_to_date if pm == "date_range" else None
 
+    # v3.9.13 — presentation currency: one rate, at the end of the period shown
+    from neotec_insight.neotec_insight.utils.presentation import presentation as _presentation
+    if pm == "date_range" and ptd:
+        _pres_end = ptd
+    else:
+        from neotec_insight.neotec_insight.utils.fiscal_year import fy_month_range_to_date_range
+        _pres_end = fy_month_range_to_date_range(doc.company, fy, mf, mt,
+                                                 fy_start_month_override=fy_override)[1]
+    _pres_info = _presentation(doc.company, presentation_currency, _pres_end)
+    _rate = 1.0 if _pres_info["rate_missing"] else float(_pres_info["conversion_rate"])
+
     cache_key = _execution_cache_key(
         report_name=doc.name,
         user=frappe.session.user,
@@ -3314,6 +3336,7 @@ def run_report(
         period_mode=pm,
         period_from_date=pfd,
         period_to_date=ptd,
+        presentation=[_pres_info["presentation_currency"], _rate],
     )
     if cint(use_cache):
         cached = frappe.cache().get_value(cache_key)
@@ -3342,6 +3365,7 @@ def run_report(
         period_mode=pm,
         period_from_date=pfd,
         period_to_date=ptd,
+        conversion_rate=_rate,
     )
 
     priors = []
@@ -3383,6 +3407,7 @@ def run_report(
                         flag_to_accounts=flag_to_accounts,
                         dimension_filters=dim_filters_safe,
                         fy_start_month_override=fy_override,
+                        conversion_rate=_rate,
                     )["rows"],
                 }
             )
@@ -3433,6 +3458,7 @@ def run_report(
                         period_mode="date_range",
                         period_from_date=ppfd,
                         period_to_date=pptd,
+                        conversion_rate=_rate,
                     )["rows"],
                 }
             )
@@ -3455,6 +3481,7 @@ def run_report(
             prior_year_rows=priors[0]["rows"] if priors else None,
             company=doc.company,
             fy_start_month_override=fy_override,
+            conversion_rate=_rate,
         )
 
     # v1.9.59/v1.9.60 — pass company AND optional override so month labels
@@ -3512,6 +3539,7 @@ def run_report(
         # and month, so a failed calculation is never read as a real zero.
         "formula_errors": {**(current.get("formula_errors") or {}),
                            **{f"budget:{k}": v for k, v in ((budget or {}).get("formula_errors") or {}).items()}},
+        "presentation": _pres_info,           # v3.9.13 — currency and rate of every figure
         "binding_meta": flag_binding_meta(doc.name, flag_to_accounts, definition.get("rows", [])),
         "period_groups": period_groups["groups"],
         "performance": {"execution_ms": int((time.perf_counter() - started) * 1000), "cache_hit": False},
@@ -3643,6 +3671,7 @@ def _load_budget(
     branch: str | None = None,
     company: str | None = None,
     fy_start_month_override: int | None = None,
+    conversion_rate: float = 1.0,      # v3.9.13 — presentation currency
 ) -> dict:
     """Load the budget for a report by resolving a Budget Book.
 
@@ -3725,6 +3754,8 @@ def _load_budget(
             by_row.setdefault(c["row_key"], {})[int(c["month"])] = float(c["amount"] or 0.0)
         budget_source = "book"
     # else: no book at all → by_row stays empty, all rows fall back to FY-1 × 1.10.
+    if conversion_rate != 1.0:          # v3.9.13 — budget cells in the presentation currency
+        by_row = {k: {m: v * conversion_rate for m, v in ms.items()} for k, ms in by_row.items()}
 
     # v1.9.56 — the FY-1 × 1.10 in-memory fallback is REMOVED. Every value in
     # a BUDGET column now comes from a real Insight Budget Cell document. If
@@ -3765,6 +3796,8 @@ def _load_budget(
                 rule=row["allocation_rule"], fiscal_year=fiscal_year,
                 months=months, cost_center=cost_center,
                 company=company, fy_start_month_override=fy_start_month_override)
+            if conversion_rate != 1.0:
+                monthly = {m: v * conversion_rate for m, v in monthly.items()}
             # v2.85.0 — the same visibility rule the actuals obey.
             #
             # `_load_budget` had no notion of show_when, so a row hidden on the
@@ -6567,7 +6600,7 @@ def run_trial_balance_multi_period(
         _, end_d = fy_month_range_to_date_range(
             company, fy, 0, 11, fy_start_month_override=fy_override
         )
-        periods.append({"key": "y", "label": "Year-end", "end_date": end_d.isoformat()})
+        periods.append({"key": "y", "label": "Year-End", "end_date": end_d.isoformat()})
 
     # Load chart of accounts; constrain by root_types if BS or specified.
     coa = _load_chart_of_accounts(company)

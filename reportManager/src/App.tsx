@@ -66,7 +66,7 @@ const DEFAULT_SECTIONS: NavSection[] = [
       { ws: 'dashboard', label: 'Dashboard' },
       { ws: 'health', label: 'Financial Health' },
       { ws: 'designer', label: 'Designer', title: 'Build your own dashboards: drag and resize visuals over analyses and Studio reports, with page filters and click-to-filter' },
-      { ws: 'spend', label: 'Expense audit', title: 'Company spending from bank statements: cost centres, recurring charges, internal moves removed' },
+      { ws: 'spend', label: 'Expense Audit', title: 'Company spending from bank statements: cost centres, recurring charges, internal moves removed' },
       { ws: 'insights', label: 'Analysis', title: 'Profit bridge, what moved profit, common-size statements, working-capital cycle, DuPont, concentration and journal checks' },
       { ws: 'classification', label: 'Classification',
         title: 'Tag an account once — COGS, Cash, Investing, Financing, Provisions and your own labels. Financial Health, Cash Flow and Zakat all obey it' },

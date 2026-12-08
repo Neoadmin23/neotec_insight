@@ -45,14 +45,14 @@ export function RowsTab({ report, onChange }: Props) {
     const prefix = kind === 'section' ? 'sec_' : kind === 'source' ? 'src_'
       : kind === 'allocation' ? 'alc_' : 'fml_';
     const key = prefix + Math.random().toString(36).slice(2, 7);
-    return kind === 'source' ? { key, kind, label: 'New source', accounts: [], sign: 'normal' }
-      : kind === 'formula' ? { key, kind, label: 'New formula', formula: '' }
+    return kind === 'source' ? { key, kind, label: 'New Source', accounts: [], sign: 'normal' }
+      : kind === 'formula' ? { key, kind, label: 'New Formula', formula: '' }
       // v2.61.0 — an allocation row draws its monthly figures from an
       // Allocation Rule and behaves like a source row everywhere else, so
       // formulas can reference it by key with no special syntax.
-      : kind === 'allocation' ? { key, kind, label: 'New allocation', allocation_rule: '',
+      : kind === 'allocation' ? { key, kind, label: 'New Allocation', allocation_rule: '',
                                   sign: 'normal', show_when: 'cost_center' }
-      : { key, kind, label: 'New section' };
+      : { key, kind, label: 'New Section' };
   }
 
   /** Insert a new row at a chosen index. afterKey = '' means top / start. */
@@ -286,7 +286,7 @@ function InsertRowDialog({
 
         {kind === 'section' ? (
           <label className="ni-field">
-            <span className="flbl">Place after section</span>
+            <span className="flbl">Place After Section</span>
             <select value={afterKey} onChange={(e) => setAfterKey(e.target.value)}>
               <option value="">— At the very top —</option>
               {sections.map((s) => (
@@ -297,7 +297,7 @@ function InsertRowDialog({
         ) : (
           <>
             <label className="ni-field">
-              <span className="flbl">Into section</span>
+              <span className="flbl">Into Section</span>
               <select value={sectionKey} onChange={(e) => { setSectionKey(e.target.value); setAfterKey(''); }}>
                 {sections.length === 0 && <option value="">— No sections yet —</option>}
                 {sections.map((s) => (
@@ -306,7 +306,7 @@ function InsertRowDialog({
               </select>
             </label>
             <label className="ni-field">
-              <span className="flbl">Place after</span>
+              <span className="flbl">Place After</span>
               <select value={afterKey} onChange={(e) => setAfterKey(e.target.value)}>
                 <option value="">— At the start of the section —</option>
                 {sectionRows.map((r) => (
@@ -326,7 +326,7 @@ function InsertRowDialog({
 
         <div className="ni-modal-actions">
           <button onClick={onCancel}>Cancel</button>
-          <button className="primary-btn" onClick={confirm}>Add here</button>
+          <button className="primary-btn" onClick={confirm}>Add Here</button>
         </div>
       </div>
     </div>
@@ -398,7 +398,7 @@ function RowEditor({ row, all, report, onChange, onRenameKey, onDelete, onMove }
             </span>
           </label>
         )}
-        <label className="row-hidden-toggle" style={{ display:'inline-flex', alignItems:'center', gap:6, marginLeft:10, fontSize:12 }}><input type="checkbox" checked={!!row.hidden} onChange={(e) => onChange({ ...row, hidden: e.target.checked })} /> {t('Hide from display (still counts in totals)')}</label>
+        <label className="row-hidden-toggle" style={{ display:'inline-flex', alignItems:'center', gap:6, marginLeft:10, fontSize:12 }}><input type="checkbox" checked={!!row.hidden} onChange={(e) => onChange({ ...row, hidden: e.target.checked })} /> {t('Hide from Display (Still Counts in Totals)')}</label>
         <label><span className="flbl">Key</span><input value={row.key} disabled /></label>
         <label><span className="flbl">Kind</span><input value={row.kind} disabled /></label>
         {/* v2.76.0 — visibility on any row kind. The case it exists for: with
@@ -424,7 +424,7 @@ function RowEditor({ row, all, report, onChange, onRenameKey, onDelete, onMove }
             </span>
           </label>
         )}
-        <label><span className="flbl">Hide row when</span>
+        <label><span className="flbl">Hide Row When</span>
           <select value={(row as any).hide_if || ''}
             onChange={(e) => onChange({ ...row, hide_if: e.target.value || undefined } as DefinitionRow)}>
             <option value="">Never</option>
@@ -661,7 +661,7 @@ function AccountPicker({ report, flag: _flag, currentRowKey, allRows, onClose, o
           </label>
 
           <div className="picker-copyfrom">
-            <span className="flbl" style={{ marginRight: 6 }}>Copy accounts from</span>
+            <span className="flbl" style={{ marginRight: 6 }}>Copy Accounts From</span>
             <select
               defaultValue=""
               disabled={copyBusy}
@@ -844,7 +844,7 @@ function RowScopeEditor({
   return (
     <div className="row-scope">
       <div className="row-scope-head">
-        <span className="flbl">Dimension scope</span>
+        <span className="flbl">Dimension Scope</span>
         <select
           value={dimType}
           onChange={(e) => {
@@ -854,7 +854,7 @@ function RowScopeEditor({
             commit(t, []);
           }}
         >
-          <option value="">— Whole company —</option>
+          <option value="">— Whole Company —</option>
           {allTypes.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         {dimType && (
@@ -1018,12 +1018,12 @@ function RowStyleEditor({ style, onChange }: {
  */
 const T_SIDE_OPTIONS: Array<{ value: '' | TAccountSide; label: string; group: string }> = [
   { value: '',                label: '— Exclude from T-Account —',     group: '' },
-  { value: 'debit_trading',   label: 'Trading · Debit (left)',         group: 'Trading' },
-  { value: 'credit_trading',  label: 'Trading · Credit (right)',       group: 'Trading' },
-  { value: 'gp_balancer',     label: 'Trading · Gross Profit balancer', group: 'Trading' },
-  { value: 'debit_pl',        label: 'P&L · Debit (left)',             group: 'P&L' },
-  { value: 'credit_pl',       label: 'P&L · Credit (right)',           group: 'P&L' },
-  { value: 'np_balancer',     label: 'P&L · Net Profit balancer',      group: 'P&L' },
+  { value: 'debit_trading',   label: 'Trading · Debit (Left)',         group: 'Trading' },
+  { value: 'credit_trading',  label: 'Trading · Credit (Right)',       group: 'Trading' },
+  { value: 'gp_balancer',     label: 'Trading · Gross Profit Balancer', group: 'Trading' },
+  { value: 'debit_pl',        label: 'P&L · Debit (Left)',             group: 'P&L' },
+  { value: 'credit_pl',       label: 'P&L · Credit (Right)',           group: 'P&L' },
+  { value: 'np_balancer',     label: 'P&L · Net Profit Balancer',      group: 'P&L' },
 ];
 
 
@@ -1052,10 +1052,10 @@ function AllocationRowEditor({ row, onChange }: {
   return (
     <div className="row-sub">
       <label>
-        <span className="flbl">Allocation rule</span>
+        <span className="flbl">Allocation Rule</span>
         <select value={(row as any).allocation_rule || ''}
           onChange={(e) => onChange({ ...row, allocation_rule: e.target.value } as DefinitionRow)}>
-          <option value="">— select —</option>
+          <option value="">— Select —</option>
           {rules.map((r) => <option key={r.name} value={r.name}>{r.title}</option>)}
         </select>
         {/* An empty dropdown with no explanation reads as broken rather than
@@ -1075,7 +1075,7 @@ function AllocationRowEditor({ row, onChange }: {
         <span className="flbl">Sign</span>
         <select value={(row as any).sign || 'normal'}
           onChange={(e) => onChange({ ...row, sign: e.target.value } as DefinitionRow)}>
-          <option value="normal">Normal (adds to cost)</option>
+          <option value="normal">Normal (Adds to Cost)</option>
           <option value="invert">Invert</option>
         </select>
       </label>
@@ -1137,7 +1137,7 @@ function TAccountRowEditor({ row, allRows, onChange }: {
       </div>
       <div className="form-grid-3">
         <label>
-          <span className="flbl">T-side</span>
+          <span className="flbl">T-Side</span>
           <select
             value={side}
             onChange={(e) => onChange({ ...row, t_side: (e.target.value || null) as TAccountSide | null })}
@@ -1162,7 +1162,7 @@ function TAccountRowEditor({ row, allRows, onChange }: {
               </select>
             </label>
             <label>
-              <span className="flbl">Less label (optional)</span>
+              <span className="flbl">Less Label (Optional)</span>
               <input
                 value={row.less_label || ''}
                 placeholder={row.less_row_key ? 'Defaults to deduction row label' : '(disabled — no deduction)'}

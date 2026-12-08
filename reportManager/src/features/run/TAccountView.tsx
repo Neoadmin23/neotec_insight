@@ -61,7 +61,7 @@ export function TAccountView({ run, report, monthsAll, decimals }: Props) {
   if (classifiedRows.length === 0) {
     return (
       <div className="taccount-empty">
-        <div className="taccount-empty-title">T-Account view not configured</div>
+        <div className="taccount-empty-title">T-Account View Not Configured</div>
         <p>
           This report has presentation set to <strong>T-Account</strong>, but none of its rows declare a
           <code> t_side</code> classification. The T-Account view needs each row to be tagged as one of:

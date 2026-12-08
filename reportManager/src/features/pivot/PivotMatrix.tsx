@@ -74,7 +74,7 @@ export function PivotMatrix({ result, visibleDims, hideZero, totalLast }: Props)
         <table className="pivot-matrix">
           <thead>
             <tr>
-              <th className="pivot-row-head">P&amp;L line</th>
+              <th className="pivot-row-head">P&amp;L Line</th>
               {totalFirst && (
                 <th
                   className={'pivot-col-total ' + (sortCol === '__total__' ? `sort-${sortDir}` : '')}

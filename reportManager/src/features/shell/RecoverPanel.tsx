@@ -61,7 +61,7 @@ export function RecoverPanel() {
   return (
     <>
       <section>
-        <div className="flbl" style={{ marginBottom: 6 }}>{t('Report versions')}</div>
+        <div className="flbl" style={{ marginBottom: 6 }}>{t('Report Versions')}</div>
         <select value={report} onChange={(e) => setReport(e.target.value)} style={{ minWidth: 280, marginBottom: 8 }}>
           {reports.map((r: any) => <option key={r.name} value={r.name}>{r.report_name || r.name}</option>)}
         </select>
@@ -90,7 +90,7 @@ export function RecoverPanel() {
       </section>
 
       <section style={{ borderTop: '1px solid var(--border,#eee)', paddingTop: 14 }}>
-        <div className="flbl" style={{ marginBottom: 6 }}>{t('Account mappings of this report')}</div>
+        <div className="flbl" style={{ marginBottom: 6 }}>{t('Account Mappings of This Report')}</div>
         {maps && (
           <p style={{ fontSize: 12.5, margin: '0 0 6px' }}>
             {t('Mapped accounts now')}: <b style={{ color: maps.current ? undefined : '#b3261e' }}>{maps.current}</b>
@@ -118,7 +118,7 @@ export function RecoverPanel() {
       </section>
 
       <section style={{ borderTop: '1px solid var(--border,#eee)', paddingTop: 14 }}>
-        <div className="flbl" style={{ marginBottom: 6 }}>{t('Deleted records')}</div>
+        <div className="flbl" style={{ marginBottom: 6 }}>{t('Deleted Records')}</div>
         {summary && !summary.length && <p className="bk-hint">{t('Nothing deleted.')}</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
           {summary?.map((s: any) => (

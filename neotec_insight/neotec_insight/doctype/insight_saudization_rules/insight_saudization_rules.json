@@ -34,30 +34,30 @@
   {
    "fieldname": "intro",
    "fieldtype": "HTML",
-   "label": "Read me",
+   "label": "Read Me",
    "options": "<p><b>Verify every value in Qiwa.</b> Nitaqat weightings, the minimum wage for a full Saudi count, which nationalities count as Saudi, and the band thresholds for your economic activity are set by MHRSD and change over time. The values below are commonly published defaults, not official figures for your company. Insight's result is an estimate for management, not the official band.</p>"
   },
   {
    "fieldname": "section_people",
    "fieldtype": "Section Break",
-   "label": "Who counts as Saudi"
+   "label": "Who Counts as Saudi"
   },
   {
    "fieldname": "nationality_field",
    "fieldtype": "Data",
-   "label": "Employee nationality field",
+   "label": "Employee Nationality Field",
    "description": "Fieldname on Employee. Blank = find it automatically (nationality, custom_nationality…)."
   },
   {
    "fieldname": "saudi_values",
    "fieldtype": "Small Text",
-   "label": "Values meaning Saudi",
+   "label": "Values Meaning Saudi",
    "default": "Saudi\nSaudi Arabia\nSaudi Arabian\nKSA\nسعودي\nالسعودية"
   },
   {
    "fieldname": "counted_as_saudi_values",
    "fieldtype": "Small Text",
-   "label": "Other nationalities counted as Saudi",
+   "label": "Other Nationalities Counted as Saudi",
    "default": "Bahrain\nKuwait\nOman\nQatar\nUnited Arab Emirates",
    "description": "Commonly published: GCC nationals. Verify in Qiwa."
   },
@@ -69,43 +69,43 @@
   {
    "fieldname": "part_time_values",
    "fieldtype": "Small Text",
-   "label": "Employment types that are part-time",
+   "label": "Employment Types That Are Part-Time",
    "default": "Part-time\nPart Time"
   },
   {
    "fieldname": "part_time_weight",
    "fieldtype": "Float",
-   "label": "Weight of a part-time Saudi",
+   "label": "Weight of a Part-Time Saudi",
    "default": "0.5"
   },
   {
    "fieldname": "disability_field",
    "fieldtype": "Data",
-   "label": "Employee disability field (Check)",
+   "label": "Employee Disability Field (Check)",
    "description": "Blank = not used."
   },
   {
    "fieldname": "disabled_weight",
    "fieldtype": "Float",
-   "label": "Weight of a Saudi with a disability",
+   "label": "Weight of a Saudi with a Disability",
    "default": "4"
   },
   {
    "fieldname": "section_wage",
    "fieldtype": "Section Break",
-   "label": "Wage rules"
+   "label": "Wage Rules"
   },
   {
    "fieldname": "salary_source",
    "fieldtype": "Select",
-   "label": "Monthly wage from",
+   "label": "Monthly Wage From",
    "options": "Salary Structure Assignment\nEmployee field\nNot used",
    "default": "Salary Structure Assignment"
   },
   {
    "fieldname": "wage_field",
    "fieldtype": "Data",
-   "label": "Employee wage field",
+   "label": "Employee Wage Field",
    "description": "Only when wage comes from an Employee field (e.g. ctc). Monthly amount.",
    "depends_on": "eval:doc.salary_source=='Employee field'"
   },
@@ -117,30 +117,30 @@
   {
    "fieldname": "min_wage_full",
    "fieldtype": "Currency",
-   "label": "Monthly wage for a full count",
+   "label": "Monthly Wage for a Full Count",
    "default": "4000"
   },
   {
    "fieldname": "min_wage_floor",
    "fieldtype": "Currency",
-   "label": "Monthly wage below which a Saudi does not count",
+   "label": "Monthly Wage Below Which a Saudi Does Not Count",
    "default": "0"
   },
   {
    "fieldname": "weight_below_full",
    "fieldtype": "Float",
-   "label": "Weight between the floor and the full-count wage",
+   "label": "Weight Between the Floor and the Full-Count Wage",
    "default": "0.5"
   },
   {
    "fieldname": "section_bands",
    "fieldtype": "Section Break",
-   "label": "Band thresholds for your activity and size (from Qiwa)"
+   "label": "Band Thresholds for Your Activity and Size (from Qiwa)"
   },
   {
    "fieldname": "activity",
    "fieldtype": "Data",
-   "label": "Economic activity / size"
+   "label": "Economic Activity / Size"
   },
   {
    "fieldname": "column_break_b",
@@ -150,28 +150,28 @@
   {
    "fieldname": "platinum",
    "fieldtype": "Percent",
-   "label": "Platinum from %"
+   "label": "Platinum From %"
   },
   {
    "fieldname": "high_green",
    "fieldtype": "Percent",
-   "label": "High Green from %"
+   "label": "High Green From %"
   },
   {
    "fieldname": "medium_green",
    "fieldtype": "Percent",
-   "label": "Medium Green from %"
+   "label": "Medium Green From %"
   },
   {
    "fieldname": "low_green",
    "fieldtype": "Percent",
-   "label": "Low Green from %",
+   "label": "Low Green From %",
    "description": "Below Low Green is Red."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-21 00:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Saudization Rules",

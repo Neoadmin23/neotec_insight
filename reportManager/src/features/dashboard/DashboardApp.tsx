@@ -464,7 +464,7 @@ export function DashboardApp() {
               <div className="dash-variance" key="variance">
                 <div className="dash-variance-head dash-block-head">
                   <div>
-                    <h3 className="dash-variance-title">{t('Biggest variances vs budget')}</h3>
+                    <h3 className="dash-variance-title">{t('Biggest Variances vs Budget')}</h3>
                     <span className="dash-sub">The lines that moved furthest from plan — largest gap first.</span>
                   </div>
                   <ViewModeToggle mode={varianceView} onChange={setVarianceView} />
@@ -628,22 +628,22 @@ function LiquidityBlock({ liquidity, projMonths, onProjMonths, projBaseline, onP
       {/* Cash summary tiles */}
       <div className="dash-liq-summary">
         <div className="dash-liq-stat">
-          <span className="dash-liq-stat-lbl">{t('Cash on hand')}</span>
+          <span className="dash-liq-stat-lbl">{t('Cash on Hand')}</span>
           <span className="dash-liq-stat-val" style={{ color: latestClosing < 0 ? 'var(--neg,#a32d2d)' : undefined }}>
             {fmtD(latestClosing, 0)}
           </span>
           <Sparkline data={closingSeries} />
         </div>
         <div className="dash-liq-stat">
-          <span className="dash-liq-stat-lbl">Cash in (year)</span>
+          <span className="dash-liq-stat-lbl">Cash in (Year)</span>
           <span className="dash-liq-stat-val up-text">{fmtD(totalInflow, 0)}</span>
         </div>
         <div className="dash-liq-stat">
-          <span className="dash-liq-stat-lbl">Cash out (year)</span>
+          <span className="dash-liq-stat-lbl">Cash Out (Year)</span>
           <span className="dash-liq-stat-val down-text">{fmtD(totalOutflow, 0)}</span>
         </div>
         <div className="dash-liq-stat">
-          <span className="dash-liq-stat-lbl">Receivables outstanding</span>
+          <span className="dash-liq-stat-lbl">Receivables Outstanding</span>
           <span className="dash-liq-stat-val">{fmtD(recTotal, 0)}</span>
           {recTotal > 0 && (
             <span className="dash-sub">{fmtPct(overdue / recTotal)} overdue</span>
@@ -651,7 +651,7 @@ function LiquidityBlock({ liquidity, projMonths, onProjMonths, projBaseline, onP
         </div>
         {pay && (
           <div className="dash-liq-stat">
-            <span className="dash-liq-stat-lbl">Payables outstanding</span>
+            <span className="dash-liq-stat-lbl">Payables Outstanding</span>
             <span className="dash-liq-stat-val">{fmtD(payTotal, 0)}</span>
             <span className="dash-sub">
               Net position {fmtD(recTotal - payTotal, 0)}
@@ -702,7 +702,7 @@ function LiquidityBlock({ liquidity, projMonths, onProjMonths, projBaseline, onP
               value={recStyle}
               onChange={setRecStyle}
               options={[
-                { key: 'bar', label: 'Stacked bar', icon: 'layout-rows' },
+                { key: 'bar', label: 'Stacked Bar', icon: 'layout-rows' },
                 { key: 'donut', label: 'Donut', icon: 'chart-donut' },
                 { key: 'pie', label: 'Pie', icon: 'chart-pie' },
               ]}
@@ -718,7 +718,7 @@ function LiquidityBlock({ liquidity, projMonths, onProjMonths, projBaseline, onP
       ) : (
         <div className="dash-liq-ageing">
           <div className="dash-liq-age-cell">
-            <span className="dash-liq-age-lbl">{t('Not yet due')}</span>
+            <span className="dash-liq-age-lbl">{t('Not Yet Due')}</span>
             <span className="dash-liq-age-val">{fmtD(rec.not_due || 0, 0)}</span>
           </div>
           {(rec.buckets || []).map((b: any) => (
@@ -746,7 +746,7 @@ function LiquidityBlock({ liquidity, projMonths, onProjMonths, projBaseline, onP
                   value={payStyle}
                   onChange={setPayStyle}
                   options={[
-                    { key: 'bar', label: 'Stacked bar', icon: 'layout-rows' },
+                    { key: 'bar', label: 'Stacked Bar', icon: 'layout-rows' },
                     { key: 'donut', label: 'Donut', icon: 'chart-donut' },
                     { key: 'pie', label: 'Pie', icon: 'chart-pie' },
                   ]}
@@ -762,7 +762,7 @@ function LiquidityBlock({ liquidity, projMonths, onProjMonths, projBaseline, onP
           ) : (
             <div className="dash-liq-ageing">
               <div className="dash-liq-age-cell">
-                <span className="dash-liq-age-lbl">{t('Not yet due')}</span>
+                <span className="dash-liq-age-lbl">{t('Not Yet Due')}</span>
                 <span className="dash-liq-age-val">{fmtD(pay.not_due || 0, 0)}</span>
               </div>
               {(pay.buckets || []).map((b: any) => (
@@ -868,18 +868,18 @@ function ProjectionView({ projection, projMonths, onProjMonths, projBaseline, on
             </div>
           </div>
           <div className="dash-proj-horizon">
-            <span className="flbl">{t('Expense baseline')}</span>
+            <span className="flbl">{t('Expense Baseline')}</span>
             <div className="dash-proj-hbtns">
               <button
                 className={'dash-proj-hbtn' + (projBaseline === 'committed' ? ' on' : '')}
                 onClick={() => onProjBaseline('committed')}
                 title="Use only invoices that already exist — most conservative"
-              >{t('Committed only')}</button>
+              >{t('Committed Only')}</button>
               <button
                 className={'dash-proj-hbtn' + (projBaseline === 'prior_year' ? ' on' : '')}
                 onClick={() => onProjBaseline('prior_year')}
                 title="Add same-period prior-year expenses on top of committed payables — best for seasonal businesses"
-              >Prior year</button>
+              >Prior Year</button>
               <button
                 className={'dash-proj-hbtn' + (projBaseline === 'trailing_3m' ? ' on' : '')}
                 onClick={() => onProjBaseline('trailing_3m')}
@@ -894,7 +894,7 @@ function ProjectionView({ projection, projMonths, onProjMonths, projBaseline, on
                 className={'dash-proj-hbtn' + (collMode === 'best_case' ? ' on' : '')}
                 onClick={() => onCollMode('best_case')}
                 title="Assume 100% of receivables collect on their due date. The most optimistic — useful as a 'best case'."
-              >{t('Best case')}</button>
+              >{t('Best Case')}</button>
               <button
                 className={'dash-proj-hbtn' + (collMode === 'realistic' ? ' on' : '')}
                 onClick={() => onCollMode('realistic')}
@@ -1038,7 +1038,7 @@ function RatiosBlock({ ratios }: { ratios: any }) {
   return (
     <div className="dash-ratios">
       <div className="dash-variance-head">
-        <h3 className="dash-variance-title">{t('Financial ratios')}</h3>
+        <h3 className="dash-variance-title">{t('Financial Ratios')}</h3>
         <span className="dash-sub">
           Profitability, liquidity and efficiency — measured against healthy benchmarks.
         </span>
@@ -1080,12 +1080,12 @@ function RatiosBlock({ ratios }: { ratios: any }) {
  * bucket. Defaults match the backend's sensible Big-Four-style values.
  */
 const DEFAULT_COLL_SCHEDULE: Record<string, { pct: number; weights: number[]; label: string }> = {
-  not_due:    { pct: 1.00, weights: [0.5, 0.5],                        label: 'Not yet due' },
-  b0_30:      { pct: 0.90, weights: [0.6, 0.4],                        label: '0–30 days overdue' },
-  b30_60:     { pct: 0.75, weights: [0.4, 0.4, 0.2],                   label: '30–60 days overdue' },
-  b60_90:     { pct: 0.60, weights: [0.3, 0.3, 0.2, 0.2],              label: '60–90 days overdue' },
-  b90_180:    { pct: 0.40, weights: [0.2, 0.2, 0.2, 0.2, 0.2],         label: '90–180 days overdue' },
-  b180_plus:  { pct: 0.20, weights: [0.15, 0.15, 0.15, 0.15, 0.2, 0.2], label: '180+ days overdue' },
+  not_due:    { pct: 1.00, weights: [0.5, 0.5],                        label: 'Not Yet Due' },
+  b0_30:      { pct: 0.90, weights: [0.6, 0.4],                        label: '0–30 Days Overdue' },
+  b30_60:     { pct: 0.75, weights: [0.4, 0.4, 0.2],                   label: '30–60 Days Overdue' },
+  b60_90:     { pct: 0.60, weights: [0.3, 0.3, 0.2, 0.2],              label: '60–90 Days Overdue' },
+  b90_180:    { pct: 0.40, weights: [0.2, 0.2, 0.2, 0.2, 0.2],         label: '90–180 Days Overdue' },
+  b180_plus:  { pct: 0.20, weights: [0.15, 0.15, 0.15, 0.15, 0.2, 0.2], label: '180+ Days Overdue' },
 };
 
 function CollectionAssumptionsPanel({ schedule, onChange, projMonths }: {
@@ -1153,9 +1153,9 @@ function CollectionAssumptionsPanel({ schedule, onChange, projMonths }: {
           <table className="coll-table">
             <thead>
               <tr>
-                <th>{t('Ageing bucket')}</th>
+                <th>{t('Ageing Bucket')}</th>
                 <th className="num">{t('Collection %')}</th>
-                <th>Month spread (relative weights)</th>
+                <th>Month Spread (Relative Weights)</th>
               </tr>
             </thead>
             <tbody>
@@ -1237,12 +1237,12 @@ function CollectionAssumptionsPanel({ schedule, onChange, projMonths }: {
  * per ageing bucket. Older overdue pays sooner by default (supplier pressure).
  */
 const DEFAULT_PAY_SCHEDULE: Record<string, { weights: number[]; label: string }> = {
-  not_due:    { weights: [0.5, 0.5],                          label: 'Not yet due' },
-  b0_30:      { weights: [0.7, 0.3],                          label: '0–30 days overdue' },
-  b30_60:     { weights: [0.6, 0.3, 0.1],                     label: '30–60 days overdue' },
-  b60_90:     { weights: [0.5, 0.3, 0.2],                     label: '60–90 days overdue' },
-  b90_180:    { weights: [0.3, 0.25, 0.2, 0.15, 0.1],         label: '90–180 days overdue' },
-  b180_plus:  { weights: [0.2, 0.2, 0.2, 0.15, 0.15, 0.1],    label: '180+ days overdue' },
+  not_due:    { weights: [0.5, 0.5],                          label: 'Not Yet Due' },
+  b0_30:      { weights: [0.7, 0.3],                          label: '0–30 Days Overdue' },
+  b30_60:     { weights: [0.6, 0.3, 0.1],                     label: '30–60 Days Overdue' },
+  b60_90:     { weights: [0.5, 0.3, 0.2],                     label: '60–90 Days Overdue' },
+  b90_180:    { weights: [0.3, 0.25, 0.2, 0.15, 0.1],         label: '90–180 Days Overdue' },
+  b180_plus:  { weights: [0.2, 0.2, 0.2, 0.15, 0.15, 0.1],    label: '180+ Days Overdue' },
 };
 
 function PaymentAssumptionsPanel({ schedule, onChange, projMonths }: {
@@ -1302,8 +1302,8 @@ function PaymentAssumptionsPanel({ schedule, onChange, projMonths }: {
           <table className="coll-table">
             <thead>
               <tr>
-                <th>{t('Ageing bucket')}</th>
-                <th>Month spread (relative weights)</th>
+                <th>{t('Ageing Bucket')}</th>
+                <th>Month Spread (Relative Weights)</th>
               </tr>
             </thead>
             <tbody>
@@ -1419,7 +1419,7 @@ function AgeingChart({ notDue, buckets, label }: {
   buckets: Array<{ key: string; label: string; amount: number }>;
   label: string;
 }) {
-  const all = [{ key: 'not_due', label: 'Not due', amount: notDue }, ...buckets];
+  const all = [{ key: 'not_due', label: 'Not Due', amount: notDue }, ...buckets];
   const total = all.reduce((s, b) => s + (b.amount || 0), 0);
   if (total <= 0) return <div className="dash-sub" style={{ padding: '8px 0' }}>No {label} to chart.</div>;
   // Cool blue for "not due," progressively warmer reds as overdue grows.
@@ -1545,7 +1545,7 @@ function AgeingPie({ notDue, buckets, hole }: {
   buckets: Array<{ key: string; label: string; amount: number }>;
   hole: number;       // 0 = pie, 0.55 = donut
 }) {
-  const all = [{ key: 'not_due', label: 'Not due', amount: notDue }, ...buckets]
+  const all = [{ key: 'not_due', label: 'Not Due', amount: notDue }, ...buckets]
     .filter((b) => (b.amount || 0) > 0);
   const total = all.reduce((s, b) => s + (b.amount || 0), 0);
   if (total <= 0) {
@@ -1799,7 +1799,7 @@ function SensitivityBlock({ company, fy, projMonths, projBaseline, collMode, cur
     <div className="dash-card sensitivity-block">
       <div className="dash-block-head">
         <div>
-          <h3 className="dash-variance-title">Stress test — what could break cash</h3>
+          <h3 className="dash-variance-title">Stress Test — What Could Break Cash</h3>
           <span className="dash-sub">
             Move the sliders to see how the projection responds. Sensitivity is exploratory — values aren't saved.
           </span>

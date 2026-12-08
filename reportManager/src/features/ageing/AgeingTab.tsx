@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CurrencyNote, CurrencySelect } from '../CurrencySelect';
 import { api } from '../../utils/api';
 import { t } from '../../utils/i18n';
 import { fmtD } from '../../utils/format';
@@ -51,7 +52,9 @@ export default function AgeingTab() {
     party_account: erp.party_account.trim() || null, cost_center: erp.cost_center.trim() || null,
     finance_book: erp.finance_book.trim() || null, party_group: erp.party_group.trim() || null,
     include_default_book_entries: erp.include_default_book_entries ? 1 : 0,
-    in_party_currency: erp.in_party_currency ? 1 : 0, ignore_err: erp.ignore_err ? 1 : 0 });
+    in_party_currency: erp.in_party_currency ? 1 : 0, ignore_err: erp.ignore_err ? 1 : 0,
+    presentation_currency: presCur || null });         // v3.9.13
+  const [presCur, setPresCur] = useState('');
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -105,7 +108,7 @@ export default function AgeingTab() {
     const rows = [...hdr, head.join(',')]
       .concat(data.rows.map((r: any, i: number) => line(r, i + 1)))
       .concat(data.others ? [line(data.others, '')] : [])
-      .concat([line({ ...data.total, label: 'TOTAL' }, '')]);
+      .concat([line({ ...data.total, label: 'Total' }, '')]);
     const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -132,7 +135,7 @@ export default function AgeingTab() {
     <div className="vat-wrap">
       <div className="vat-hero">
         <div>
-          <h1>{side === 'Customer' ? t('AR Ageing') : t('AP Ageing')} <span className="vat-badge">{alloc === 'actual' ? t('Actual allocation') : t('FIFO')}</span></h1>
+          <h1>{side === 'Customer' ? t('AR Ageing') : t('AP Ageing')} <span className="vat-badge">{alloc === 'actual' ? t('Actual Allocation') : t('FIFO')}</span></h1>
           <p>{t('Receivables and payables aged into your own slabs — days or calendar months — with payments allocated to the oldest items first and advances shown as negatives.')}</p>
         </div>
       </div>
@@ -156,9 +159,10 @@ export default function AgeingTab() {
             {companies.map((c) => <option key={c.name} value={c.name}>{c.label}</option>)}
           </select>
         </label>
-        <label><span className="flbl">{t('As of')}</span>
+        <label><span className="flbl">{t('As Of')}</span>
           <input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} /></label>
-        <label><span className="flbl">{t('Ageing by')}</span>
+        <CurrencySelect company={company} value={presCur} onChange={setPresCur} />
+        <label><span className="flbl">{t('Ageing By')}</span>
           <select value={mode} onChange={(e) => switchMode(e.target.value as any)}>
             <option value="days">{t('Days')}</option>
             <option value="months">{t('Months')}</option>
@@ -171,17 +175,17 @@ export default function AgeingTab() {
         <label><span className="flbl">{t('Allocation')}</span>
           <select value={alloc} onChange={(e) => setAlloc(e.target.value as any)}
             title={t('Actual: each payment settles the invoice it was applied to (Payment Entry references) — matches Bill-wise. FIFO: oldest-first estimate for ledgers without references.')}>
-            <option value="actual">{t('Actual (as linked)')}</option>
-            <option value="fifo">{t('FIFO (estimate)')}</option>
+            <option value="actual">{t('Actual (as Linked)')}</option>
+            <option value="fifo">{t('FIFO (Estimate)')}</option>
           </select>
         </label>
-        <label><span className="flbl">{t('Based on')}</span>
+        <label><span className="flbl">{t('Based On')}</span>
           <select value={basedOn} onChange={(e) => setBasedOn(e.target.value as any)}>
-            <option value="due">{t('Due date')}</option>
-            <option value="posting">{t('Posting date')}</option>
+            <option value="due">{t('Due Date')}</option>
+            <option value="posting">{t('Posting Date')}</option>
           </select>
         </label>
-        <label><span className="flbl">{side === 'Customer' ? t('Receivable account') : t('Payable account')}</span>
+        <label><span className="flbl">{side === 'Customer' ? t('Receivable Account') : t('Payable Account')}</span>
           <input value={erp.party_account} placeholder={t('All')} onChange={(e) => setE('party_account', e.target.value)} /></label>
         <label><span className="flbl">{t('Cost Center')}</span>
           <input value={erp.cost_center} placeholder={t('All')} onChange={(e) => setE('cost_center', e.target.value)} /></label>
@@ -200,12 +204,12 @@ export default function AgeingTab() {
             <option value="5">{t('Top 5')}</option>
             <option value="10">{t('Top 10')}</option>
             <option value="20">{t('Top 20')}</option>
-            <option value="0">{t('All parties')}</option>
+            <option value="0">{t('All Parties')}</option>
           </select>
         </label>
         <div className="vat-quick">
           <button className={view === 'summary' ? 'on' : ''} onClick={() => setView('summary')}>{t('Summary')}</button>
-          <button className={view === 'billwise' ? 'on' : ''} onClick={() => setView('billwise')}>{t('Bill-wise')}</button>
+          <button className={view === 'billwise' ? 'on' : ''} onClick={() => setView('billwise')}>{t('Bill-Wise')}</button>
         </div>
         <PartyTreePicker side={side} selected={treeSel} onChange={setTreeSel} />
         {view === 'summary' && (
@@ -215,7 +219,7 @@ export default function AgeingTab() {
             </button>
             {exclOpen && (
               <div className="navgrp-menu" style={{ minWidth: 320 }}>
-                <div className="navgrp-title">{t('Parties kept off the report (dispute / legal hold)')}</div>
+                <div className="navgrp-title">{t('Parties Kept Off the Report (Dispute / Legal Hold)')}</div>
                 {excl.map((p) => (
                   <div key={p} className="navgrp-item" style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>{p}</span>
@@ -247,15 +251,17 @@ export default function AgeingTab() {
             window.open('/api/method/neotec_insight.neotec_insight.api.packs.generate_pack'
               + `?slug=ar_ap_ageing&company=${q(company || '')}&from_date=${q(asOf)}&to_date=${q(asOf)}`
               + `&overrides=${q(ov)}`, '_blank');
-          }}>⬇ {t('Download pack')}</button>
+          }}>⬇ {t('Download Pack')}</button>
       </div>
 
       {err && <div className="studio-err">{err}</div>}
 
       {view === 'billwise' && (
-        <BillwiseView company={company} side={side} asOf={asOf} basedOn={basedOn} mode={mode} slabs={slabs} treeSel={treeSel} />
+        <BillwiseView company={company} side={side} asOf={asOf} basedOn={basedOn} mode={mode} slabs={slabs} treeSel={treeSel}
+          presentationCurrency={presCur} />
       )}
 
+      {data?.presentation && <div style={{ margin: '4px 0' }}><CurrencyNote p={data.presentation} /></div>}
       {view === 'summary' && data && !loading && (
         <>
           <div className="vat-kpis">
@@ -266,7 +272,7 @@ export default function AgeingTab() {
               </div>
             ))}
             <div className={'vat-kpi vat-kpi-net ' + (data.total.outstanding >= 0 ? 'pay' : 'refund')}>
-              <span className="vat-kpi-l">{t('Total outstanding')}</span>
+              <span className="vat-kpi-l">{t('Total Outstanding')}</span>
               <span className="vat-kpi-v">{fmtD(data.total.outstanding, 2)} {cur}</span>
             </div>
           </div>
@@ -285,7 +291,7 @@ export default function AgeingTab() {
             <tbody>
               {data.rows.map((r: any) => <tr key={r.party}>{rowCells(r)}</tr>)}
               {data.others && <tr style={{ fontStyle: 'italic' }}>{rowCells(data.others)}</tr>}
-              <tr className="vat-grand pay">{rowCells({ ...data.total, label: t('TOTAL') })}</tr>
+              <tr className="vat-grand pay">{rowCells({ ...data.total, label: t('Total') })}</tr>
             </tbody>
           </table>
 

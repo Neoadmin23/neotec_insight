@@ -64,7 +64,7 @@ export default function GlDrillModal({ args, onClose }: { args: GlDrillArgs; onC
       <div className="gl-modal" onClick={(e) => e.stopPropagation()}>
         <div className="gl-head">
           <div>
-            <div className="gl-title">{t('GL entries')}</div>
+            <div className="gl-title">{t('GL Entries')}</div>
             <div className="gl-sub">{args.title || ''}</div>
           </div>
           <button className="gl-x" onClick={onClose} aria-label={t('Close')}>×</button>

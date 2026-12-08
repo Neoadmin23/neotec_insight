@@ -192,19 +192,19 @@
   {
    "fieldname": "hide_zero_accounts",
    "fieldtype": "Check",
-   "label": "Hide zero-value accounts in drill-down",
+   "label": "Hide Zero-Value Accounts in Drill-Down",
    "default": "0"
   },
   {
    "fieldname": "hide_group_accounts",
    "fieldtype": "Check",
-   "label": "Hide group accounts in drill-down (show only posting accounts)",
+   "label": "Hide Group Accounts in Drill-Down (Show Only Posting Accounts)",
    "default": "0"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-01-01 00:00:00.000000",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Report Definition",

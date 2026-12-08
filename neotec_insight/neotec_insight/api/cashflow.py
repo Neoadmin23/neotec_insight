@@ -97,8 +97,15 @@ def _cash_balance(company, cash_accounts, upto_date):
     return flt(r[0]["b"], 2) if r else 0.0
 
 
+from neotec_insight.neotec_insight.utils.presentation import apply as _present  # noqa: E402
+
+# v3.9.13 — money fields of the cash flow statement
+CASH_FLOW_KEYS = frozenset({"net_profit", "depreciation_addback", "depreciation_expense_detected",
+                            "working_capital_total", "total", "amount", "net_change", "unclassified",
+                            "opening", "closing", "actual_change"})
+
 @insight_api()
-def cash_flow(company=None, from_date=None, to_date=None):
+def cash_flow(company=None, from_date=None, to_date=None, presentation_currency=None):
     """Statement of Cash Flows (indirect) for the period."""
     company = company or _default_company()
     if not company:
@@ -168,7 +175,7 @@ def cash_flow(company=None, from_date=None, to_date=None):
                                  add_days(from_date, -1))
     closing_cash = _cash_balance(company, cash_accts, to_date)
 
-    return {
+    _res = {
         "company": company,
         "period": {"from_date": from_date, "to_date": to_date},
         "currency": frappe.db.get_value("Company", company, "default_currency") or "SAR",
@@ -196,6 +203,7 @@ def cash_flow(company=None, from_date=None, to_date=None):
             "Opening entries and Period Closing Vouchers are excluded; any difference between the classified total and the actual cash movement (e.g. opening entries dated inside the period) is shown as Unclassified rather than hidden.",
         ],
     }
+    return _present(_res, company, presentation_currency, to_date, CASH_FLOW_KEYS)
 
 
 @insight_api()

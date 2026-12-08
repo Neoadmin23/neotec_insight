@@ -65,19 +65,19 @@ export function fmtFyLabel(fyStartMonth: number | undefined, fiscalYear: number)
 export const FY_RANGE = [2022, 2023, 2024, 2025, 2026];
 
 export const GRANULARITY_OPTIONS: { value: string; label: string }[] = [
-  { value: 'month', label: 'Monthly only' },
-  { value: 'quarter', label: 'Quarterly only' },
-  { value: 'half', label: 'Half-yearly only' },
-  { value: 'ytd', label: 'YTD only' },
+  { value: 'month', label: 'Monthly Only' },
+  { value: 'quarter', label: 'Quarterly Only' },
+  { value: 'half', label: 'Half-Yearly Only' },
+  { value: 'ytd', label: 'YTD Only' },
   { value: 'month_quarter', label: 'Monthly + Quarterly' },
-  { value: 'month_half', label: 'Monthly + Half-yearly' },
-  { value: 'quarter_half', label: 'Quarterly + Half-yearly' },
-  { value: 'month_quarter_half', label: 'Monthly + Quarterly + Half-yearly' },
+  { value: 'month_half', label: 'Monthly + Half-Yearly' },
+  { value: 'quarter_half', label: 'Quarterly + Half-Yearly' },
+  { value: 'month_quarter_half', label: 'Monthly + Quarterly + Half-Yearly' },
   // v1.9.49 — interleaved Quarter / Quarter-YTD columns for board packs and
   // investment-holding financial statements. Renders as: Q1 (also YTD), Q2,
   // Q2 YTD, Q3, Q3 YTD, Q4, Q4 YTD — matching the conventional comparative
   // quarterly statement layout.
-  { value: 'quarter_ytd', label: 'Quarterly + Quarter-YTD (interleaved)' },
+  { value: 'quarter_ytd', label: 'Quarterly + Quarter-YTD (Interleaved)' },
 ];
 
 /** v2.36.0 — digit grouping: 'western' 1,234,567 or 'indian' 12,34,567

@@ -62,12 +62,12 @@
   {
    "fieldname": "recipients",
    "fieldtype": "Small Text",
-   "label": "Email Recipients (comma-separated)"
+   "label": "Email Recipients (Comma-Separated)"
   },
   {
    "fieldname": "whatsapp_numbers",
    "fieldtype": "Small Text",
-   "label": "WhatsApp Numbers (comma-separated, +9665…)"
+   "label": "WhatsApp Numbers (Comma-Separated, +9665…)"
   },
   {
    "fieldname": "file_format",
@@ -103,7 +103,7 @@
   }
  ],
  "links": [],
- "modified": "2026-10-15 09:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "module": "Neotec Insight",
  "name": "Insight Report Schedule",
  "owner": "Administrator",

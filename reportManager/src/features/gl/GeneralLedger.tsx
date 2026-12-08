@@ -7,6 +7,7 @@ import { setActiveCompany } from '../../utils/activeCompany';
 import type { ReportDoc, DocRow } from '../../utils/reportdoc';
 import { childrenByParent, sortByTree, treeRank } from '../../utils/accountTree';
 import { batches, mergeLedgers } from '../../utils/glBatches';
+import { CurrencySelect, presentationNote } from '../CurrencySelect';
 import { api } from '../../utils/api';
 import { t, arName, loadArabicLabels, mergeLabels } from '../../utils/i18n';
 import { ArName } from '../../components/ArName';
@@ -65,10 +66,10 @@ export type BalanceStyle = 'drcr' | 'minus' | 'minus_red' | 'paren' | 'paren_red
 
 export const BALANCE_STYLES: { value: BalanceStyle; label: string; sample: string }[] = [
   { value: 'drcr',      label: 'Dr / Cr',              sample: '1,250.00Cr' },
-  { value: 'minus',     label: 'Minus sign',           sample: '-1,250.00' },
-  { value: 'minus_red', label: 'Minus sign, in red',   sample: '-1,250.00' },
+  { value: 'minus',     label: 'Minus Sign',           sample: '-1,250.00' },
+  { value: 'minus_red', label: 'Minus Sign, in Red',   sample: '-1,250.00' },
   { value: 'paren',     label: 'Brackets',             sample: '(1,250.00)' },
-  { value: 'paren_red', label: 'Brackets, in red',     sample: '(1,250.00)' },
+  { value: 'paren_red', label: 'Brackets, in Red',     sample: '(1,250.00)' },
 ];
 
 function balText(raw: number, dec: number, style: BalanceStyle): string {
@@ -203,7 +204,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
   }, [company]);
 
   const withBlank = (list: { name: string; label?: string }[]) =>
-    [{ name: '__BLANK__', label: t('(No value)') }, ...(list || [])];
+    [{ name: '__BLANK__', label: t('(No Value)') }, ...(list || [])];
 
   // account search (debounced)
   useEffect(() => {
@@ -405,6 +406,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
   const perPage = pageSize > 0 ? pageSize : Math.max(1, selected.length);
   const pageCount = Math.max(1, Math.ceil(selected.length / perPage));
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [presCur, setPresCur] = useState('');            // v3.9.13 — presentation currency
   const runSeq = useRef(0);
 
   async function run(pg = page) {
@@ -466,6 +468,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
         ignore_cr_dr_notes: erpIgnoreNotes ? 1 : 0,
         voucher_no: voucherNo.trim() || null,
         against_voucher_no: againstVoucherNo.trim() || null,
+        presentation_currency: presCur || null,
       });
   }
 
@@ -475,6 +478,8 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
   function erpNotes(): string[] {
     const f = data?.filters || {};
     const out: string[] = [];
+    const cur = presentationNote(data?.presentation);
+    if (cur) out.push(cur);
     if (f.finance_book) out.push(t('Finance Book') + ': ' + f.finance_book);
     if (f.voucher_no) out.push(t('Voucher No') + ': ' + f.voucher_no);
     if (f.against_voucher_no) out.push(t('Against Voucher No') + ': ' + f.against_voucher_no);
@@ -618,10 +623,10 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
               {companies.map((c) => <option key={c.name} value={c.name}>{arName(c.name, c.label || c.name)}</option>)}
             </select>
           </label>
-          <label><span className="flbl">{t('From date')}</span>
+          <label><span className="flbl">{t('From Date')}</span>
             <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
           </label>
-          <label><span className="flbl">{t('To date')}</span>
+          <label><span className="flbl">{t('To Date')}</span>
             <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
           </label>
           <label><span className="flbl">{t('Decimals')}</span>
@@ -633,7 +638,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
               underlying figure is identical in every style, and debits stay
               positive throughout, so an export still sums the way it did
               before. Remembered per browser. */}
-          <label><span className="flbl">{t('Balance shown as')}</span>
+          <label><span className="flbl">{t('Balance Shown As')}</span>
             <select value={balStyle} onChange={(e) => setBalStyle(e.target.value as BalanceStyle)}
               title={t('How credit balances are displayed — applies to this and every other ledger')}>
               {BALANCE_STYLES.map((b) => (
@@ -676,7 +681,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
               </button>
             )}
             {selected.length > 1 && (
-              <button className="gl-chip" onClick={() => setSelected([])}>{t('Clear all')}</button>
+              <button className="gl-chip" onClick={() => setSelected([])}>{t('Clear All')}</button>
             )}
             {selected.length > pageSize && (
               <button className="gl-chip" onClick={() => setTocOpen((o) => !o)}>
@@ -696,7 +701,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
           <div className="gl-search">
             <input value={acctSearch} onChange={(e) => setAcctSearch(e.target.value)} placeholder={t('Search') + '…'} />
             <button type="button" className="gl-tree-btn" onClick={() => (treeOpen ? setTreeOpen(false) : openTree())}>
-              <i className="ti ti-list-tree" aria-hidden /> {treeOpen ? t('Hide tree') : t('Browse tree')}
+              <i className="ti ti-list-tree" aria-hidden /> {treeOpen ? t('Hide Tree') : t('Browse Tree')}
             </button>
             {searching && <span className="gl-hint">…</span>}
             {acctResults.length > 0 && (
@@ -730,11 +735,13 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
         </div>
 
         <div className="gl-opts">
-          <label className="gl-cbx"><input type="checkbox" checked={optPageBreak} onChange={(e) => setOptPageBreak(e.target.checked)} /> {t('Print each account on separate page')}</label>
-          <label className="gl-cbx"><input type="checkbox" checked={optNoTxn} onChange={(e) => setOptNoTxn(e.target.checked)} /> {t('Show accounts without transactions')}</label>
-          <label className="gl-cbx"><input type="checkbox" checked={optZeroClosing} onChange={(e) => setOptZeroClosing(e.target.checked)} /> {t('Show accounts with zero closing balance')}</label>
-          <label className="gl-cbx"><input type="checkbox" checked={optOnlyOpening} onChange={(e) => setOptOnlyOpening(e.target.checked)} /> {t('Show accounts having only opening balance')}</label>
-          <label className="gl-cbx"><input type="checkbox" checked={optSplit} onChange={(e) => setOptSplit(e.target.checked)} /> {t('Show each other account on its own line')}</label>
+          <label className="gl-cbx"><input type="checkbox" checked={optPageBreak} onChange={(e) => setOptPageBreak(e.target.checked)} /> {t('Print Each Account on Separate Page')}</label>
+          <label className="gl-cbx"><input type="checkbox" checked={optNoTxn} onChange={(e) => setOptNoTxn(e.target.checked)} /> {t('Show Accounts Without Transactions')}</label>
+          <label className="gl-cbx"><input type="checkbox" checked={optZeroClosing} onChange={(e) => setOptZeroClosing(e.target.checked)} /> {t('Show Accounts with Zero Closing Balance')}</label>
+          <label className="gl-cbx"><input type="checkbox" checked={optOnlyOpening} onChange={(e) => setOptOnlyOpening(e.target.checked)} /> {t('Show Accounts Having Only Opening Balance')}</label>
+          <label className="gl-cbx"><input type="checkbox" checked={optSplit} onChange={(e) => setOptSplit(e.target.checked)} /> {t('Show Each Other Account on Its Own Line')}</label>
+          <label className="gl-cbx gl-groupby">{t('Currency')}
+            <CurrencySelect company={company} value={presCur} onChange={setPresCur} label={false} /></label>
           {/* v3.8.6 — ERPNext's General Ledger options */}
           {financeBooks.length > 0 && (
             <label className="gl-cbx gl-groupby">{t('Finance Book')}
@@ -760,7 +767,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
             <input value={againstVoucherNo} onChange={(e) => setAgainstVoucherNo(e.target.value)} style={{ width: 150 }} />
           </label>
           {!isParty && (
-            <label className="gl-cbx gl-groupby">{t('Group by')}
+            <label className="gl-cbx gl-groupby">{t('Group By')}
               <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as any)}>
                 <option value="account">{t('Account')}</option>
                 <option value="party">{t('Party')}</option>
@@ -822,7 +829,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
               </select>
             </span>
           )}
-          <ExportBar reportKey="general_ledger" reportLabel={t('General Ledger')}
+          <ExportBar presentation={data?.presentation} reportKey="general_ledger" reportLabel={t('General Ledger')}
             company={company}
             companyLabel={companyLabel}
             disabled={!data}
@@ -838,7 +845,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
 
         {showColPicker && (
           <div className="gl-colpick">
-            <span className="flbl">{t('Pick fields')}</span>
+            <span className="flbl">{t('Pick Fields')}</span>
             {/* v3.4.1 — print order: the list order is the column order on
                 screen and in Print, PDF and Excel */}
             <div className="st-picker">
@@ -875,7 +882,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
         {showAdv && (
           <div className="gl-colpick gl-adv">
             <div className="gl-adv-sec">
-              <span className="flbl">{t('Exclude document types')}</span>
+              <span className="flbl">{t('Exclude Document Types')}</span>
               <div className="gl-col-grid">
                 {vtypes.length === 0 && <span className="studio-hint">{t('Run the ledger to see which document types it contains.')}</span>}
                 {vtypes.map((v) => (
@@ -889,7 +896,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
             </div>
 
             <div className="gl-adv-sec">
-              <span className="flbl">{t('Exclude individual documents')}</span>
+              <span className="flbl">{t('Exclude Individual Documents')}</span>
               <input className="gl-adv-input" placeholder={t('SRT-12-25-004, SRT-12-25-009 — comma separated')}
                 value={exVouchers.join(', ')}
                 onChange={(e) => setExVouchers(e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} />
@@ -901,7 +908,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
               </div>}
 
             <div className="gl-adv-sec">
-              <span className="flbl">{t('Columns from the source document')}</span>
+              <span className="flbl">{t('Columns from the Source Document')}</span>
               {vtypes.filter((v) => !exTypes.includes(v)).map((dt) => (
                 <div key={dt} className="gl-adv-dt">
                   <strong>{dt}</strong>
@@ -933,7 +940,7 @@ export function GeneralLedger({ reportName, mode = 'accounts' }: { reportName?: 
             </div>
 
             <div className="gl-adv-sec">
-              <span className="flbl">{t('Combine into one column')}</span>
+              <span className="flbl">{t('Combine into One Column')}</span>
               <div className="gl-col-grid">
                 {[...ALL_COLUMNS.filter((c) => !c.num), ...dynCols.filter((d) => d.key !== '__combined__')].map((c) => (
                   <label key={c.key} className="gl-cbx">

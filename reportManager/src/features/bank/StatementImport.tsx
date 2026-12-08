@@ -177,10 +177,10 @@ export default function StatementImport() {
 
             <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
               <label style={{ fontSize: 13 }}>
-                <input type="radio" checked={level === 'batch'} onChange={() => setLevel('batch')} /> {t('Per batch (deposit)')}
+                <input type="radio" checked={level === 'batch'} onChange={() => setLevel('batch')} /> {t('Per Batch (Deposit)')}
               </label>
               <label style={{ fontSize: 13 }}>
-                <input type="radio" checked={level === 'transaction'} onChange={() => setLevel('transaction')} /> {t('Per transaction')}
+                <input type="radio" checked={level === 'transaction'} onChange={() => setLevel('transaction')} /> {t('Per Transaction')}
               </label>
               <button className="btn btn-primary" disabled={!!busy || !bankAccount} onClick={doImport}>
                 {t('Import as Bank Transactions')}

@@ -1,5 +1,6 @@
 // v2.91.0 — SheetJS and jsPDF load when an export is clicked, not with the
 // app: together they were most of the 2 MB main bundle every user downloaded.
+import { pnlPivotTotals } from './pivotTotals';
 import type { jsPDF as JsPDFType } from 'jspdf';
 type AutoTableFn = typeof import('jspdf-autotable').default;
 const loadPdfLibs = () => Promise.all([import('jspdf'), import('jspdf-autotable')])
@@ -131,6 +132,13 @@ function exportSubtitle(run: RunResult, co: string, costCentres?: string[]): str
   if (f.segment && f.segment.trim() !== (co || '').trim()) parts.push(f.segment);
   parts.push(f.comparison_mode === 'vs_budget' ? 'Actual vs Budget' : 'Actuals only');
   if (f.granularity) parts.push(f.granularity);
+  // v3.9.13 — the currency of the figures, when not the company's
+  const p: any = (run as any).presentation;
+  if (p && p.presentation_currency && p.presentation_currency !== p.company_currency) {
+    parts.push(`${p.presentation_currency} @ ${Number(p.conversion_rate).toPrecision(6)}`);
+  } else if (p && p.rate_missing) {
+    parts.push(`${p.company_currency} (no ${p.requested_currency} rate)`);
+  }
   return parts.join(' \u00b7 ');
 }
 
@@ -1568,12 +1576,19 @@ interface PivotExportRow {
 interface PivotExportResult {
   accounts: PivotExportRow[];
   dimensions: { name: string; label: string }[];
+  // P&L pivots carry the server's own Income / Expense / Net Profit (v3.9.13)
+  summary?: {
+    total?: { total_income?: number; total_expense?: number; net_profit?: number };
+    by_dim?: Record<string, { total_income?: number; total_expense?: number; net_profit?: number }>;
+  };
 }
+
+export type PivotTotalsMode = 'grand' | 'balancesheet' | 'pnl';
 
 function pivotGrid(
   result: PivotExportResult,
   decimals: number,
-  totalsMode: 'grand' | 'balancesheet' = 'grand',
+  totalsMode: PivotTotalsMode = 'grand',
 ): GridCell[][] {
   const dims = result.dimensions;
   const grid: GridCell[][] = [];
@@ -1646,6 +1661,16 @@ function pivotGrid(
       }
       grid.push(diffRow);
     }
+  } else if (totalsMode === 'pnl') {
+    for (const t of pnlPivotTotals(result)) {
+      const bg = t.net ? TB_COLORS.totalBg : TB_COLORS.groupBg;
+      const r: GridCell[] = [
+        { text: t.label, bold: true, bg },
+        { text: round(t.total), numeric: true, align: 'right', bold: true, bg },
+      ];
+      for (const d of dims) r.push({ text: round(t.by_dim[d.name] || 0), numeric: true, align: 'right', bold: true, bg });
+      grid.push(r);
+    }
   } else {
     grid.push(mkTotRow('Total', leaves));
   }
@@ -1656,7 +1681,7 @@ export function exportDimensionPivotXlsx(
   result: PivotExportResult,
   fileName = 'report_dimension.xlsx',
   decimals = 2,
-  totalsMode: 'grand' | 'balancesheet' = 'grand',
+  totalsMode: PivotTotalsMode = 'grand',
 ) {
   const grid = pivotGrid(result, decimals, totalsMode);
   downloadBlob(gridToXlsxBlob(grid), fileName);
@@ -1667,7 +1692,7 @@ export function printDimensionPivot(
   headerHtml: string,
   result: PivotExportResult,
   decimals = 2,
-  totalsMode: 'grand' | 'balancesheet' = 'grand',
+  totalsMode: PivotTotalsMode = 'grand',
 ) {
   const dims = result.dimensions;
   const nf = (v: number) => {
@@ -1708,6 +1733,12 @@ export function printDimensionPivot(
           - liabEq.reduce((s, a) => s + (a.by_dim?.[d.name] || 0), 0);
         body += `<td style="color:#a02323;font-weight:700">${Math.abs(v) > 0.005 ? nf(v) : '—'}</td>`;
       }
+      body += '</tr>';
+    }
+  } else if (totalsMode === 'pnl') {
+    for (const t of pnlPivotTotals(result)) {
+      body += `<tr class="tot"><td>${escHtml(t.label)}</td><td>${nf(t.total)}</td>`;
+      for (const d of dims) body += `<td>${nf(t.by_dim[d.name] || 0)}</td>`;
       body += '</tr>';
     }
   } else {
@@ -1798,10 +1829,10 @@ export function printManagementPack(d: MgmtPackData, letterhead?: LetterheadPayl
       .concat([`<tr class="tot"><td>Total</td><td>${nf(rec.total || 0)}</td></tr>`])
       .join('');
     liquidityHtml = `
-      <h3>Cash movement</h3>
+      <h3>Cash Movement</h3>
       ${cm.length ? `<table><thead><tr><th>Month</th><th>Opening</th><th>Cash In</th><th>Cash Out</th><th>Closing</th></tr></thead><tbody>${cashRows}</tbody></table>`
         : '<p class="muted">No Cash/Bank accounts found.</p>'}
-      <h3>Receivables ageing</h3>
+      <h3>Receivables Ageing</h3>
       <table><thead><tr><th>Bucket</th><th>Amount</th></tr></thead><tbody>${ageRows}</tbody></table>`;
 
     // Payables ageing.
@@ -1812,7 +1843,7 @@ export function printManagementPack(d: MgmtPackData, letterhead?: LetterheadPayl
           `<tr><td>${escHtml(b.label)} days</td><td>${nf(b.amount || 0)}</td></tr>`))
         .concat([`<tr class="tot"><td>Total</td><td>${nf(pay.total || 0)}</td></tr>`])
         .join('');
-      liquidityHtml += `<h3>Payables ageing</h3>
+      liquidityHtml += `<h3>Payables Ageing</h3>
         <table><thead><tr><th>Bucket</th><th>Amount</th></tr></thead><tbody>${payRows}</tbody></table>`;
     }
 
@@ -1822,7 +1853,7 @@ export function printManagementPack(d: MgmtPackData, letterhead?: LetterheadPayl
         <td>${MN[r.month] || r.month} ${String(r.year).slice(2)}</td>
         <td>${nf(r.opening)}</td><td>${nf(r.expected_in)}</td>
         <td>${nf(r.expected_out)}</td><td><b>${nf(r.closing)}</b></td></tr>`).join('');
-      liquidityHtml += `<h3>Forward cash projection</h3>
+      liquidityHtml += `<h3>Forward Cash Projection</h3>
         <table><thead><tr><th>Month</th><th>Opening</th><th>Expected In</th><th>Expected Out</th><th>Projected Closing</th></tr></thead>
         <tbody>${pr}</tbody></table>`;
     }
@@ -2020,7 +2051,7 @@ export function exportDashboardXlsx(d: MgmtPackData, fileName = 'dashboard.xlsx'
       if (!src) return;
       grid.push([title(label)]);
       grid.push([hdr('Bucket'), hdr('Amount')]);
-      grid.push([{ text: 'Not yet due' }, num(src.not_due || 0)]);
+      grid.push([{ text: 'Not Yet Due' }, num(src.not_due || 0)]);
       for (const b of (src.buckets || [])) {
         grid.push([
           { text: b.label + ' days' },

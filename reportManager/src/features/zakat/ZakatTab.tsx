@@ -70,7 +70,7 @@ export default function ZakatTab() {
             {companies.map((x) => <option key={x.name} value={x.name}>{x.label}</option>)}
           </select>
         </label>
-        <label><span className="flbl">{t('Zakat year from')}</span>
+        <label><span className="flbl">{t('Zakat Year From')}</span>
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
         </label>
         <label><span className="flbl">{t('To')}</span>
@@ -90,9 +90,9 @@ export default function ZakatTab() {
       {data && !loading && c && (
         <>
           <div className="vat-kpis">
-            <div className="vat-kpi"><span className="vat-kpi-l">{t('Zakat base')}</span><span className="vat-kpi-v">{fmtD(data.base, 2)} {cur}</span></div>
+            <div className="vat-kpi"><span className="vat-kpi-l">{t('Zakat Base')}</span><span className="vat-kpi-v">{fmtD(data.base, 2)} {cur}</span></div>
             <div className="vat-kpi"><span className="vat-kpi-l">{t('Rate')}</span><span className="vat-kpi-v">{data.rate_pct}%</span></div>
-            <div className="vat-kpi vat-kpi-net pay"><span className="vat-kpi-l">{t('Zakat due (estimate)')}</span><span className="vat-kpi-v">{fmtD(data.zakat_due, 2)} {cur}</span></div>
+            <div className="vat-kpi vat-kpi-net pay"><span className="vat-kpi-l">{t('Zakat Due (Estimate)')}</span><span className="vat-kpi-v">{fmtD(data.zakat_due, 2)} {cur}</span></div>
           </div>
 
           <table className="vat-form">
@@ -104,7 +104,7 @@ export default function ZakatTab() {
                 {amt(c.equity_excl_profit)}
               </tr>
               {detail('eq', c.equity_lines)}
-              <tr><td className="vat-box-num" /><td className="vat-box-label">{t('Adjusted net profit for the zakat year')}</td>{amt(c.net_profit)}</tr>
+              <tr><td className="vat-box-num" /><td className="vat-box-label">{t('Adjusted Net Profit for the Zakat Year')}</td>{amt(c.net_profit)}</tr>
               <tr><td className="vat-box-num" />
                 <td className="vat-box-label">{toggler('fin', t('Long-term funding & provisions'), (c.financing || []).length)}</td>
                 {amt(c.financing_total)}
@@ -120,12 +120,12 @@ export default function ZakatTab() {
 
               <tr className="vat-section"><td colSpan={3}>{t('Result')}</td></tr>
               {data.floored_at_profit && (
-                <tr><td /><td className="vat-box-label">{t('Equity-method base (before profit floor)')}</td>{amt(data.base_raw)}</tr>
+                <tr><td /><td className="vat-box-label">{t('Equity-Method Base (Before Profit Floor)')}</td>{amt(data.base_raw)}</tr>
               )}
               <tr className="vat-total-row"><td /><td className="vat-box-label">
-                {t('Zakat base')}{data.floored_at_profit ? ' — ' + t('floored at adjusted profit') : ''}
+                {t('Zakat Base')}{data.floored_at_profit ? ' — ' + t('floored at adjusted profit') : ''}
               </td>{amt(data.base, true)}</tr>
-              <tr className="vat-grand pay"><td /><td className="vat-box-label">{t('Zakat due')} ({data.rate_pct}%)</td>{amt(data.zakat_due, true)}</tr>
+              <tr className="vat-grand pay"><td /><td className="vat-box-label">{t('Zakat Due')} ({data.rate_pct}%)</td>{amt(data.zakat_due, true)}</tr>
             </tbody>
           </table>
 

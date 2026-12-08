@@ -635,8 +635,8 @@ def vat_return(company=None, from_date=None, to_date=None):
     purch_adjustment = round(sum(l["adjustment"] for l in purchase_lines), 2)
     purch_vat = round(sum(l["vat"] for l in purchase_lines), 2)
 
-    box6 = {"box": 6, "label": "Total sales", "amount": sales_amount, "adjustment": sales_adjustment, "vat": round(sales_vat, 2), "system": True}
-    box12 = {"box": 12, "label": "Total purchases", "amount": purch_amount, "adjustment": purch_adjustment, "vat": round(purch_vat, 2), "system": True}
+    box6 = {"box": 6, "label": "Total Sales", "amount": sales_amount, "adjustment": sales_adjustment, "vat": round(sales_vat, 2), "system": True}
+    box12 = {"box": 12, "label": "Total Purchases", "amount": purch_amount, "adjustment": purch_adjustment, "vat": round(purch_vat, 2), "system": True}
 
     box13 = round(sales_vat + rc_due - purch_vat, 2)
     net = {

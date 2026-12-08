@@ -56,7 +56,7 @@ export default function ScheduleModal({ reports, onClose }: { reports: any[]; on
         {!edit && (
           <>
             <table className="studio-table" style={{ width: '100%' }}>
-              <thead><tr><th>{t('Report')}</th><th>{t('Frequency')}</th><th>{t('Recipients')}</th><th>{t('Last run')}</th><th /></tr></thead>
+              <thead><tr><th>{t('Report')}</th><th>{t('Frequency')}</th><th>{t('Recipients')}</th><th>{t('Last Run')}</th><th /></tr></thead>
               <tbody>
                 {list.map((s) => (
                   <tr key={s.name} style={{ opacity: s.enabled ? 1 : 0.45 }}>
@@ -66,7 +66,7 @@ export default function ScheduleModal({ reports, onClose }: { reports: any[]; on
                     <td title={s.last_status || ''}>{s.last_run ? String(s.last_run).slice(0, 16) : '—'}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <button className="studio-ghost" onClick={() => setEdit(s)}>{t('Edit')}</button>{' '}
-                      <button className="studio-ghost" onClick={() => runNow(s.name)} disabled={busy}>{t('Run now')}</button>{' '}
+                      <button className="studio-ghost" onClick={() => runNow(s.name)} disabled={busy}>{t('Run Now')}</button>{' '}
                       <button className="studio-ghost" onClick={() => remove(s.name)}>✕</button>
                     </td>
                   </tr>
@@ -75,7 +75,7 @@ export default function ScheduleModal({ reports, onClose }: { reports: any[]; on
               </tbody>
             </table>
             <div style={{ marginTop: 12 }}>
-              <button className="studio-run" onClick={() => setEdit({ ...BLANK, report: reports[0]?.slug || '' })}>+ {t('New schedule')}</button>
+              <button className="studio-run" onClick={() => setEdit({ ...BLANK, report: reports[0]?.slug || '' })}>+ {t('New Schedule')}</button>
             </div>
           </>
         )}
@@ -101,16 +101,16 @@ export default function ScheduleModal({ reports, onClose }: { reports: any[]; on
               </label>
             )}
             {edit.frequency === 'Monthly' && (
-              <label><span className="flbl">{t('Day of month')}</span>
+              <label><span className="flbl">{t('Day of Month')}</span>
                 <input type="number" min={1} max={31} value={edit.day_of_month}
                   onChange={(e) => upd({ day_of_month: parseInt(e.target.value) || 1 })} />
               </label>
             )}
-            <label><span className="flbl">{t('Email recipients')}</span>
+            <label><span className="flbl">{t('Email Recipients')}</span>
               <input value={edit.recipients} placeholder="cfo@company.com, ceo@company.com"
                 onChange={(e) => upd({ recipients: e.target.value })} />
             </label>
-            <label><span className="flbl">{t('WhatsApp numbers')}</span>
+            <label><span className="flbl">{t('WhatsApp Numbers')}</span>
               <input value={edit.whatsapp_numbers} placeholder="+9665XXXXXXXX"
                 onChange={(e) => upd({ whatsapp_numbers: e.target.value })} />
             </label>
@@ -127,7 +127,7 @@ export default function ScheduleModal({ reports, onClose }: { reports: any[]; on
               <input type="checkbox" checked={!!edit.enabled} onChange={(e) => upd({ enabled: e.target.checked ? 1 : 0 })} /> {t('Enabled')}
             </label>
             <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-              <button className="studio-run" onClick={save} disabled={busy}>{busy ? t('Saving…') : t('Save schedule')}</button>
+              <button className="studio-run" onClick={save} disabled={busy}>{busy ? t('Saving…') : t('Save Schedule')}</button>
               <button className="studio-ghost" onClick={() => setEdit(null)}>{t('Cancel')}</button>
             </div>
           </div>

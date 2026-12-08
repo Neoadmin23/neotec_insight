@@ -58,7 +58,7 @@ export function FormatMapper({ onClose, onSaved }: { onClose: () => void; onSave
   return (
     <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="theme-panel fm-panel" role="dialog" aria-label={t('Bank format mapper')}>
-        <div className="theme-h"><h3>{t('Bank format mapper')}</h3><button type="button" className="cp-x" onClick={onClose}>×</button></div>
+        <div className="theme-h"><h3>{t('Bank Format Mapper')}</h3><button type="button" className="cp-x" onClick={onClose}>×</button></div>
         <div className="br-bar">
           <label className="bk-btn bk-primary">{busy === t('Reading…') ? busy : t('1 · Upload a sample statement PDF')}
             <input type="file" accept="application/pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} /></label>
@@ -72,7 +72,7 @@ export function FormatMapper({ onClose, onSaved }: { onClose: () => void; onSave
 
         {!!info?.candidates?.length && (
           <>
-            <h4 className="pl-h">{t('2 · Column header line')}</h4>
+            <h4 className="pl-h">{t('2 · Column Header Line')}</h4>
             {info.candidates.map((c: any, i: number) => (
               <label key={i} className={'fm-cand' + (i === cand ? ' on' : '')}>
                 <input type="radio" checked={i === cand} onChange={() => pickCandidate(i)} />
@@ -82,13 +82,13 @@ export function FormatMapper({ onClose, onSaved }: { onClose: () => void; onSave
           </>
         )}
 
-        <h4 className="pl-h">{t('3 · Which header word starts each column')}</h4>
+        <h4 className="pl-h">{t('3 · Which Header Word Starts Each Column')}</h4>
         <div className="pl-grid">
           {COLS.map(([k, lbl, req]) => (
             <label key={k}>{t(lbl)}{req ? ' *' : ''}
               {labels.length ? (
                 <select value={spec.columns[k] || ''} onChange={(e) => setSpec({ ...spec, columns: { ...spec.columns, [k]: e.target.value } })}>
-                  <option value="">{req ? t('— choose —') : t('— not on this statement —')}</option>
+                  <option value="">{req ? t('— Choose —') : t('— Not on This Statement —')}</option>
                   {labels.map((l) => <option key={l} value={l}>{l.replace(/#(\d+)$/, ' (#$1)')}</option>)}
                 </select>
               ) : (
@@ -99,22 +99,22 @@ export function FormatMapper({ onClose, onSaved }: { onClose: () => void; onSave
           ))}
         </div>
 
-        <h4 className="pl-h">{t('4 · Dates, order and page footer')}</h4>
+        <h4 className="pl-h">{t('4 · Dates, Order and Page Footer')}</h4>
         <div className="pl-grid">
-          <label>{t('Date format')}
+          <label>{t('Date Format')}
             <select value={spec.date_format} onChange={(e) => setSpec({ ...spec, date_format: e.target.value })}>
               {(info?.date_formats || ['%d/%m/%Y', '%d-%m-%Y', '%Y-%m-%d', '%d/%m/%y', '%d-%b-%Y', '%m/%d/%Y', '%d.%m.%Y']).map((f: string) => (
                 <option key={f} value={f}>{f.replace('%d', 'DD').replace('%m', 'MM').replace('%Y', 'YYYY').replace('%y', 'YY').replace('%b', 'Mon')}</option>))}
             </select></label>
-          <label>{t('Lines are listed')}
+          <label>{t('Lines Are Listed')}
             <select value={spec.order} onChange={(e) => setSpec({ ...spec, order: e.target.value })}>
-              <option value="auto">{t('Detect from the balances')}</option>
-              <option value="newest_first">{t('Newest first')}</option>
-              <option value="oldest_first">{t('Oldest first')}</option>
+              <option value="auto">{t('Detect from the Balances')}</option>
+              <option value="newest_first">{t('Newest First')}</option>
+              <option value="oldest_first">{t('Oldest First')}</option>
             </select></label>
-          <label>{t('Ignore words starting with (one per line)')}
+          <label>{t('Ignore Words Starting with (One per Line)')}
             <textarea rows={2} value={spec.footer_markers} onChange={(e) => setSpec({ ...spec, footer_markers: e.target.value })} /></label>
-          <label>{t('Column tolerance (pt)')}
+          <label>{t('Column Tolerance (pt)')}
             <input type="number" value={spec.slack} onChange={(e) => setSpec({ ...spec, slack: Number(e.target.value) || 10 })} /></label>
         </div>
 
@@ -150,7 +150,7 @@ export function FormatMapper({ onClose, onSaved }: { onClose: () => void; onSave
             onChange={(e) => setSpec({ ...spec, format_name: e.target.value })} />
           <input placeholder={t('Bank')} value={spec.bank_name} onChange={(e) => setSpec({ ...spec, bank_name: e.target.value })} />
           <button type="button" className="bk-btn bk-primary" disabled={!test?.ok || !spec.format_name || !!busy} onClick={doSave}
-            title={t('Saved only when the sample proves')}>{t('Save format')}</button>
+            title={t('Saved only when the sample proves')}>{t('Save Format')}</button>
         </div>
       </div>
     </div>

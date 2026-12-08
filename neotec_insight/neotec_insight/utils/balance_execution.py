@@ -15,6 +15,8 @@ from __future__ import annotations
 from typing import Any
 
 import frappe
+
+from neotec_insight.neotec_insight.utils.presentation import lookup_rate
 from frappe.utils import flt, getdate
 
 
@@ -549,10 +551,9 @@ def run_trial_balance_engine(
     conversion_rate = 1.0
     rate_missing = False
     if presentation_currency and presentation_currency != company_currency:
-        conversion_rate = get_conversion_rate(company_currency, presentation_currency, as_of_date)
-        if conversion_rate == 1.0:
-            # Could be a genuine 1:1 peg, but more likely no rate on file.
-            rate_missing = True
+        # v3.9.13 — a missing rate is reported; a genuine 1.0 rate is not a gap
+        _rate = lookup_rate(company_currency, presentation_currency, as_of_date)
+        conversion_rate, rate_missing = (1.0, True) if _rate is None else (_rate, False)
     if conversion_rate != 1.0:
         amount_keys = ("opening_debit", "opening_credit", "period_debit",
                        "period_credit", "closing_debit", "closing_credit")
@@ -685,7 +686,7 @@ def run_trial_balance_parties_engine(
     # Single-rate currency conversion to match the parent report.
     company_currency = get_company_currency(company)
     if presentation_currency and presentation_currency != company_currency:
-        rate = get_conversion_rate(company_currency, presentation_currency, as_of_date)
+        rate = lookup_rate(company_currency, presentation_currency, as_of_date) or 1.0
         if rate != 1.0:
             keys = ("opening_debit", "opening_credit", "period_debit",
                     "period_credit", "closing_debit", "closing_credit")
@@ -961,9 +962,9 @@ def run_balance_sheet_engine(
     conversion_rate = 1.0
     rate_missing = False
     if presentation_currency and presentation_currency != company_currency:
-        conversion_rate = get_conversion_rate(company_currency, presentation_currency, as_of_date)
-        if conversion_rate == 1.0:
-            rate_missing = True
+        # v3.9.13 — a missing rate is reported; a genuine 1.0 rate is not a gap
+        _rate = lookup_rate(company_currency, presentation_currency, as_of_date)
+        conversion_rate, rate_missing = (1.0, True) if _rate is None else (_rate, False)
     if conversion_rate != 1.0:
         for r in accounts:
             r["current"] = round(r["current"] * conversion_rate, 2)
@@ -1321,9 +1322,9 @@ def run_pnl_statement_engine(
     conversion_rate = 1.0
     rate_missing = False
     if presentation_currency and presentation_currency != company_currency:
-        conversion_rate = get_conversion_rate(company_currency, presentation_currency, to_date)
-        if conversion_rate == 1.0:
-            rate_missing = True
+        # v3.9.13 — a missing rate is reported; a genuine 1.0 rate is not a gap
+        _rate = lookup_rate(company_currency, presentation_currency, to_date)
+        conversion_rate, rate_missing = (1.0, True) if _rate is None else (_rate, False)
     if conversion_rate != 1.0:
         for r in accounts:
             r["amount"] = round(r["amount"] * conversion_rate, 2)
@@ -1456,9 +1457,9 @@ def run_pnl_statement_pivot_engine(
     conversion_rate = 1.0
     rate_missing = False
     if presentation_currency and presentation_currency != company_currency:
-        conversion_rate = get_conversion_rate(company_currency, presentation_currency, to_date)
-        if conversion_rate == 1.0:
-            rate_missing = True
+        # v3.9.13 — a missing rate is reported; a genuine 1.0 rate is not a gap
+        _rate = lookup_rate(company_currency, presentation_currency, to_date)
+        conversion_rate, rate_missing = (1.0, True) if _rate is None else (_rate, False)
 
     # Leaf rows with per-dimension amounts.
     leaf_by_dim: dict[str, dict[str, float]] = {}
@@ -1638,9 +1639,9 @@ def run_pnl_statement_combo_pivot_engine(
     conversion_rate = 1.0
     rate_missing = False
     if presentation_currency and presentation_currency != company_currency:
-        conversion_rate = get_conversion_rate(company_currency, presentation_currency, to_date)
-        if conversion_rate == 1.0:
-            rate_missing = True
+        # v3.9.13 — a missing rate is reported; a genuine 1.0 rate is not a gap
+        _rate = lookup_rate(company_currency, presentation_currency, to_date)
+        conversion_rate, rate_missing = (1.0, True) if _rate is None else (_rate, False)
 
     leaf_by_combo: dict[str, dict[str, float]] = {}
     for a in coa:
@@ -1787,9 +1788,9 @@ def run_trial_balance_pivot_engine(
     conversion_rate = 1.0
     rate_missing = False
     if presentation_currency and presentation_currency != company_currency:
-        conversion_rate = get_conversion_rate(company_currency, presentation_currency, as_of_date)
-        if conversion_rate == 1.0:
-            rate_missing = True
+        # v3.9.13 — a missing rate is reported; a genuine 1.0 rate is not a gap
+        _rate = lookup_rate(company_currency, presentation_currency, as_of_date)
+        conversion_rate, rate_missing = (1.0, True) if _rate is None else (_rate, False)
 
     leaf_by_dim: dict[str, dict[str, float]] = {}
     for a in coa:
@@ -1910,9 +1911,9 @@ def run_balance_sheet_pivot_engine(
     conversion_rate = 1.0
     rate_missing = False
     if presentation_currency and presentation_currency != company_currency:
-        conversion_rate = get_conversion_rate(company_currency, presentation_currency, as_of_date)
-        if conversion_rate == 1.0:
-            rate_missing = True
+        # v3.9.13 — a missing rate is reported; a genuine 1.0 rate is not a gap
+        _rate = lookup_rate(company_currency, presentation_currency, as_of_date)
+        conversion_rate, rate_missing = (1.0, True) if _rate is None else (_rate, False)
 
     leaf_by_dim: dict[str, dict[str, float]] = {}
     for a in coa:
@@ -2043,9 +2044,9 @@ def run_balance_sheet_combo_pivot_engine(
     conversion_rate = 1.0
     rate_missing = False
     if presentation_currency and presentation_currency != company_currency:
-        conversion_rate = get_conversion_rate(company_currency, presentation_currency, as_of_date)
-        if conversion_rate == 1.0:
-            rate_missing = True
+        # v3.9.13 — a missing rate is reported; a genuine 1.0 rate is not a gap
+        _rate = lookup_rate(company_currency, presentation_currency, as_of_date)
+        conversion_rate, rate_missing = (1.0, True) if _rate is None else (_rate, False)
 
     leaf_by_combo: dict[str, dict[str, float]] = {}
     for a in coa:

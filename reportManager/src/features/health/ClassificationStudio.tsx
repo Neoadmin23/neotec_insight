@@ -92,7 +92,7 @@ export default function ClassificationStudio({ company, onSaved, onClose, embedd
           <input placeholder={t('Search account, name or number…')} value={search}
             onChange={(e) => setSearch(e.target.value)} style={{ flex: 1 }} />
           <select value={root} onChange={(e) => setRoot(e.target.value)}>
-            <option value="">{t('All roots')}</option>
+            <option value="">{t('All Roots')}</option>
             {['Asset', 'Liability', 'Equity', 'Income', 'Expense'].map((x) => <option key={x} value={x}>{t(x)}</option>)}
           </select>
           <span className="studio-hint">{shown.length}/{rows.length}</span>
@@ -101,7 +101,7 @@ export default function ClassificationStudio({ company, onSaved, onClose, embedd
         <div className="cls-table-wrap">
           <table className="studio-table" style={{ width: '100%' }}>
             <thead><tr>
-              <th>{t('Account')}</th><th>{t('Type')}</th><th>{t('Counted as')}</th><th style={{ width: 240 }}>{t('Set')}</th>
+              <th>{t('Account')}</th><th>{t('Type')}</th><th>{t('Counted As')}</th><th style={{ width: 240 }}>{t('Set')}</th>
             </tr></thead>
             <tbody>
               {shown.map((r) => {

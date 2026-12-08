@@ -330,7 +330,7 @@ def mapping_sources(report):
     if dl:
         sources.append({"kind": "deleted", "ref": "", "count": len(dl),
                         "when": f"{dl[-1]['when']} → {dl[0]['when']}",
-                        "label": "Deleted Document log"})
+                        "label": "Deleted Document Log"})
     try:
         from neotec_insight.neotec_insight.utils import snapshots
         if snapshots._store_ready():

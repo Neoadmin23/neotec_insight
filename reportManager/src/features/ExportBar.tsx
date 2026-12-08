@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { presentationNote } from './CurrencySelect';
 import { t } from '../utils/i18n';
 import BrandKitModal from './shell/BrandKitModal';
 import { csvDoc, imageDoc, pdfDoc, printDoc, xlsxDoc, type ReportDoc } from '../utils/reportdoc';
@@ -36,11 +37,20 @@ interface Props {
   omit?: Array<'xlsx' | 'csv' | 'pdf' | 'print' | 'image'>;
   /** Extra buttons rendered before the outputs (Run, Fields, …). */
   children?: React.ReactNode;
+  /** v3.9.13 — the result's presentation-currency info; named on every export */
+  presentation?: any;
 }
 
 type Job = '' | 'pdf' | 'image' | 'xlsx';
 
-export function ExportBar({ getDoc, company, companyLabel, disabled, omit = [], children, reportKey, reportLabel }: Props) {
+export function ExportBar({ getDoc: getDocRaw, company, companyLabel, disabled, omit = [], children, reportKey, reportLabel, presentation }: Props) {
+  // v3.9.13 — every export says which currency (and rate) its figures are in
+  const getDoc = (): ReportDoc | null => {
+    const d = getDocRaw();
+    const note = presentationNote(presentation);
+    if (!d || !note || (d.subtitle || '').includes(note)) return d;
+    return { ...d, subtitle: d.subtitle ? `${d.subtitle} · ${note}` : note };
+  };
   // v3.4.0 — per-report layout and letterhead
   const key = reportKey || 'report';
   const [layoutOpen, setLayoutOpen] = useState(false);
@@ -117,7 +127,7 @@ export function ExportBar({ getDoc, company, companyLabel, disabled, omit = [], 
       {colsOpen && (
         <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) setColsOpen(null); }}>
           <div className="theme-panel" role="dialog" aria-label={t('Columns to export')} style={{ width: 'min(420px, 100%)' }}>
-            <div className="theme-h"><h3>{t('Columns to print and export')}</h3>
+            <div className="theme-h"><h3>{t('Columns to Print and Export')}</h3>
               <button type="button" className="cp-x" onClick={() => setColsOpen(null)}>×</button></div>
             <p className="bk-hint">{t('Applies to Print, PDF, Excel, CSV and Image for this report. The first column always stays.')}</p>
             {colsOpen.map((l) => (
@@ -131,7 +141,7 @@ export function ExportBar({ getDoc, company, companyLabel, disabled, omit = [], 
               </label>
             ))}
             <div className="pl-actions">
-              <button type="button" className="bk-btn" onClick={() => { setHiddenCols([]); saveHidden(key, []); }}>{t('Show all')}</button>
+              <button type="button" className="bk-btn" onClick={() => { setHiddenCols([]); saveHidden(key, []); }}>{t('Show All')}</button>
               <button type="button" className="bk-btn bk-primary" onClick={() => setColsOpen(null)}>{t('Done')}</button>
             </div>
           </div>

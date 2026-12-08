@@ -59,7 +59,7 @@ function fmt(n: number | undefined | null): string {
 }
 
 const TIER_LABEL: Record<string, string> = {
-  high: 'High', medium: 'Medium', low: 'Low', conflict: 'Conflict', none: 'No match',
+  high: 'High', medium: 'Medium', low: 'Low', conflict: 'Conflict', none: 'No Match',
 };
 
 export function CashFlowClassificationView({ fiscalYear, company, bankAccounts }:
@@ -170,7 +170,7 @@ export function CashFlowClassificationView({ fiscalYear, company, bankAccounts }
               {loading ? t('Loading…') : t('Refresh')}
             </button>
             <button className="cff-btn-sm" onClick={mine} disabled={mining}>
-              {mining ? t('Mining…') : t('Mine new rules from history')}
+              {mining ? t('Mining…') : t('Mine New Rules from History')}
             </button>
             {highCount > 0 && (
               <button className="cff-btn-primary" onClick={batchConfirmHighConfidence}>
@@ -200,7 +200,7 @@ export function CashFlowClassificationView({ fiscalYear, company, bankAccounts }
                       {r.cost_center && <span> · {r.cost_center}</span>}
                       <span> · {r.posting_date}</span>
                       <span className={`cff-dir-tag ${r.inferred_type === 'Cash Out' ? 'out' : 'in'}`}>
-                        {r.inferred_type === 'Cash Out' ? t('OUT') : t('IN')}
+                        {r.inferred_type === 'Cash Out' ? t('Out') : t('In')}
                       </span>
                       <span className="cff-queue-amt">{fmt(r.debit || r.credit)}</span>
                     </div>
@@ -249,7 +249,7 @@ export function CashFlowClassificationView({ fiscalYear, company, bankAccounts }
         <>
           <div className="cff-toolbar">
             <select className="cff-input" value={ruleFilter} onChange={(e) => setRuleFilter(e.target.value)}>
-              <option value="">{t('All statuses')}</option>
+              <option value="">{t('All Statuses')}</option>
               <option value="Candidate">{t('Candidate')}</option>
               <option value="Under Review">{t('Under Review')}</option>
               <option value="Approved">{t('Approved')}</option>
@@ -258,7 +258,7 @@ export function CashFlowClassificationView({ fiscalYear, company, bankAccounts }
               <option value="Retired">{t('Retired')}</option>
             </select>
             <button className="cff-btn-sm" onClick={mine} disabled={mining}>
-              {mining ? t('Mining…') : t('Mine new rules from history')}
+              {mining ? t('Mining…') : t('Mine New Rules from History')}
             </button>
           </div>
           <div className="cff-rules-list">
@@ -281,7 +281,7 @@ export function CashFlowClassificationView({ fiscalYear, company, bankAccounts }
                 )}
                 <div className="cff-rule-actions">
                   {rule.status === 'Candidate' && (
-                    <button className="cff-btn-sm" onClick={() => setRuleStatus(rule.name, 'Under Review')}>{t('Start review')}</button>
+                    <button className="cff-btn-sm" onClick={() => setRuleStatus(rule.name, 'Under Review')}>{t('Start Review')}</button>
                   )}
                   {rule.status === 'Under Review' && (
                     <>

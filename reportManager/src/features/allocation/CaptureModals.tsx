@@ -22,9 +22,9 @@ import { t } from '../../utils/i18n';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const ACTION_LABEL: Record<string, string> = {
-  write: 'write', update: 'update', unchanged: 'unchanged',
-  kept: 'kept — set by hand', frozen: 'frozen', drift: 'drift',
-  excluded: 'excluded', amount: 'amount table — not captured',
+  write: 'Write', update: 'Update', unchanged: 'Unchanged',
+  kept: 'Kept — set by hand', frozen: 'Frozen', drift: 'Drift',
+  excluded: 'Excluded', amount: 'Amount table — not captured',
 };
 
 interface Props { rule: string; year: number; ccLabel: (cc: string) => string; onClose: () => void; onSaved: () => void; }
@@ -97,7 +97,7 @@ export function CaptureModal({ rule, year, ccLabel, onClose, onSaved }: Props) {
     <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="theme-panel cap-panel" role="dialog" aria-label={t('Capture head count')}>
         <div className="theme-h">
-          <h3>{t('Capture head count')} — {year}</h3>
+          <h3>{t('Capture Head Count')} — {year}</h3>
           <button className="fh-x" onClick={onClose} aria-label={t('Close')}>×</button>
         </div>
         <div className="cap-body">
@@ -153,7 +153,7 @@ export function CaptureModal({ rule, year, ccLabel, onClose, onSaved }: Props) {
                     } catch (e: any) { setErr(e?.message || t('Could not freeze.')); }
                     finally { setLocking(false); }
                   }}>
-                  {locking ? t('Freezing…') : t('Freeze these months')}
+                  {locking ? t('Freezing…') : t('Freeze These Months')}
                 </button>
               </div>
             </div>
@@ -186,7 +186,7 @@ export function CaptureModal({ rule, year, ccLabel, onClose, onSaved }: Props) {
               </div>
               <table className="cap-table">
                 <thead><tr>
-                  <th>{t('Cost centre')}</th><th className="num">{t('Stored')}</th>
+                  <th>{t('Cost Centre')}</th><th className="num">{t('Stored')}</th>
                   <th className="num">{t('Counted')}</th><th className="num">Δ</th><th>{t('Action')}</th>
                 </tr></thead>
                 <tbody>
@@ -232,11 +232,11 @@ export function CaptureModal({ rule, year, ccLabel, onClose, onSaved }: Props) {
               </label>
             )}
             <span className="cap-sum">
-              {Object.entries(totals).map(([k, v]) => `${v} ${t(ACTION_LABEL[k] || k)}`).join(' · ')}
+              {Object.entries(totals).map(([k, v]) => `${v} ${t(ACTION_LABEL[k] || k).toLowerCase()}`).join(' · ')}
             </span>
             {msg && <span className="alloc-ok">{msg}</span>}
             <button className="bk-btn bk-primary" disabled={busy || !months.length} onClick={commit}>
-              {busy ? t('Writing…') : t('Accept and write')}
+              {busy ? t('Writing…') : t('Accept and Write')}
             </button>
           </div>
         </div>
@@ -261,8 +261,8 @@ export function EvidenceModal({ rule, costCenter, ccLabel, year, month, onClose 
     const rows = data?.members || [];
     const isLead = data?.source === 'crm_leads';
     const head = isLead
-      ? ['ID', 'Lead', 'Business line', 'Status', 'Assigned on', 'Assigned to', 'Cost centre']
-      : ['ID', 'Name', 'Department', 'Designation', 'Joined', 'Left', 'Cost centre'];
+      ? ['ID', 'Lead', 'Business Line', 'Status', 'Assigned On', 'Assigned To', 'Cost Centre']
+      : ['ID', 'Name', 'Department', 'Designation', 'Joined', 'Left', 'Cost Centre'];
     const body = rows.map((m: any) => isLead
       ? [m.id, m.name, m.department, m.designation, m.assigned_on || m.joined, m.owner, m.cost_center]
       : [m.id, m.name, m.department, m.designation, m.joined, m.left, m.cost_center]);
@@ -313,8 +313,8 @@ export function EvidenceModal({ rule, costCenter, ccLabel, year, month, onClose 
               <table className="cap-table ev-table">
                 <thead><tr>
                   <th>{data.source === 'crm_leads' ? t('Lead') : t('Employee')}</th>
-                  <th>{data.source === 'crm_leads' ? t('Assigned to') : t('Department')}</th>
-                  <th>{data.source === 'crm_leads' ? t('Assigned on') : t('Joined')}</th>
+                  <th>{data.source === 'crm_leads' ? t('Assigned To') : t('Department')}</th>
+                  <th>{data.source === 'crm_leads' ? t('Assigned On') : t('Joined')}</th>
                   <th>{data.source === 'crm_leads' ? t('Status') : t('Left')}</th>
                 </tr></thead>
                 <tbody>
@@ -359,7 +359,7 @@ export function EvidenceModal({ rule, costCenter, ccLabel, year, month, onClose 
               )}
 
               <div className="bk-foot">
-                <button className="bk-btn" onClick={exportCsv}>{t('Export list')}</button>
+                <button className="bk-btn" onClick={exportCsv}>{t('Export List')}</button>
                 <button className="bk-btn bk-primary" onClick={onClose}>{t('Close')}</button>
               </div>
             </>
@@ -392,7 +392,7 @@ export function UnassignedModal({ rule, year, onClose }: {
   }, [rule, year]);
 
   function exportCsv() {
-    const head = ['Employee ID', 'Name', 'Department', 'Designation', 'Joined', 'Left', 'Months affected'];
+    const head = ['Employee ID', 'Name', 'Department', 'Designation', 'Joined', 'Left', 'Months Affected'];
     const body = (data?.people || []).map((p: any) => [
       p.id, p.name, p.department, p.designation, p.joined, p.left,
       (p.months || []).map((m: number) => MONTHS[m - 1]).join(' '),
@@ -413,7 +413,7 @@ export function UnassignedModal({ rule, year, onClose }: {
     <div className="theme-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="theme-panel cap-panel" role="dialog" aria-label={t('Employees without a cost centre')}>
         <div className="theme-h">
-          <h3>{t('Employees without a cost centre')} — {year}</h3>
+          <h3>{t('Employees Without a Cost Centre')} — {year}</h3>
           <button className="fh-x" onClick={onClose} aria-label={t('Close')}>×</button>
         </div>
         <div className="cap-body">
@@ -489,7 +489,7 @@ export function UnassignedModal({ rule, year, onClose }: {
               </table>
 
               <div className="bk-foot">
-                <button className="bk-btn" onClick={exportCsv}>{t('Export list')}</button>
+                <button className="bk-btn" onClick={exportCsv}>{t('Export List')}</button>
                 <button className="bk-btn bk-primary" onClick={onClose}>{t('Close')}</button>
               </div>
             </>

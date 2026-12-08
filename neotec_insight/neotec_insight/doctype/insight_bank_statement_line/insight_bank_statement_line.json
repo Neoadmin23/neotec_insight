@@ -78,7 +78,7 @@
   {
    "fieldname": "balance_ok",
    "fieldtype": "Check",
-   "label": "Balance proven",
+   "label": "Balance Proven",
    "read_only": 1
   },
   {
@@ -91,7 +91,7 @@
   {
    "fieldname": "match_json",
    "fieldtype": "Small Text",
-   "label": "Matched entries",
+   "label": "Matched Entries",
    "read_only": 1
   },
   {
@@ -103,7 +103,7 @@
   {
    "fieldname": "match_source",
    "fieldtype": "Data",
-   "label": "Matched by",
+   "label": "Matched By",
    "read_only": 1
   },
   {
@@ -131,7 +131,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-25 15:00:00.000000",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Neotec Insight",
  "name": "Insight Bank Statement Line",

@@ -104,9 +104,9 @@ export default function ExportPacks() {
           <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></label>
         <label><span className="flbl">{t('To')}</span>
           <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} /></label>
-        <button className="vat-run" onClick={generate}>{t('Generate workbook')}</button>
-        <button className="vat-ghost" onClick={() => openEditor(slug)} disabled={!slug}>{t('Edit pack')}</button>
-        <button className="vat-ghost" onClick={() => openEditor()}>+ {t('New pack')}</button>
+        <button className="vat-run" onClick={generate}>{t('Generate Workbook')}</button>
+        <button className="vat-ghost" onClick={() => openEditor(slug)} disabled={!slug}>{t('Edit Pack')}</button>
+        <button className="vat-ghost" onClick={() => openEditor()}>+ {t('New Pack')}</button>
         {slug && <button className="vat-ghost" onClick={() => removePack(slug)}>{t('Delete')}</button>}
       </div>
       {msg && <div className="studio-err">{msg}</div>}
@@ -224,7 +224,7 @@ export default function ExportPacks() {
               sel.value = '';
             }}>+ {t('Add')}</button>
             <span style={{ flex: 1 }} />
-            <button className="studio-run" onClick={savePack}>{t('Save pack')}</button>
+            <button className="studio-run" onClick={savePack}>{t('Save Pack')}</button>
             <button className="studio-ghost" onClick={() => setEditing(null)}>{t('Cancel')}</button>
           </div>
         </div>

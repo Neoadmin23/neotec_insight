@@ -170,7 +170,7 @@
   {
    "fieldname": "include_on_leave",
    "fieldtype": "Check",
-   "label": "Count employees on long leave",
+   "label": "Count Employees on Long Leave",
    "default": "1",
    "depends_on": "eval:doc.driver_source=='employee_headcount'"
   },
@@ -204,7 +204,7 @@
   {
    "fieldname": "lead_assigned_only",
    "fieldtype": "Check",
-   "label": "Count assigned leads only",
+   "label": "Count Assigned Leads Only",
    "default": "1",
    "depends_on": "eval:doc.driver_source=='crm_leads'",
    "description": "Only leads that have actually been assigned to someone. Assignment means a ToDo record — lead_owner defaults to whoever created the lead, so it is not evidence of assignment."
@@ -228,14 +228,14 @@
   {
    "fieldname": "lead_include_disabled",
    "fieldtype": "Check",
-   "label": "Include disabled leads",
+   "label": "Include Disabled Leads",
    "default": "0",
    "depends_on": "eval:doc.driver_source=='crm_leads'"
   },
   {
    "fieldname": "lead_split_units",
    "fieldtype": "Check",
-   "label": "Split across Business Lead Units",
+   "label": "Split Across Business Lead Units",
    "default": "0",
    "depends_on": "eval:doc.driver_source=='crm_leads'",
    "description": "When the Business Lead Unit table is filled, count the lead once per unit instead of once on its business line."
@@ -260,7 +260,7 @@
   {
    "fieldname": "credit_back",
    "fieldtype": "Check",
-   "label": "Credit the source cost centre",
+   "label": "Credit the Source Cost Centre",
    "default": "1",
    "description": "On: the source cost centre is credited with everything it gave away, so it nets to zero and the consolidated total is unchanged. Off: receiving cost centres are charged and the source keeps its cost, which double-counts at company level unless handled in the report formula."
   },
@@ -291,7 +291,7 @@
   }
  ],
  "links": [],
- "modified": "2026-10-13 12:00:00",
+ "modified": "2026-12-08 18:00:00.000000",
  "module": "Neotec Insight",
  "name": "Insight Allocation Rule",
  "owner": "Administrator",
